@@ -1,0 +1,48 @@
+name: I4A browser smoke (no deployment)
+on:
+  pull_request:
+    branches: [internet4all-website]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.head_ref == 'i4a-browser-audit-2026-12-02' || github.ref_name == 'i4a-browser-audit-2026-12-02'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      I4A_RELEASE_AUTHORIZED: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/i4a-browser --no-audit --no-fund playwright@1.56.1
+          /tmp/i4a-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Render actual Astro pages
+        shell: bash
+        run: |
+          mkdir -p browser-evidence
+          git rev-parse HEAD > browser-evidence/commit.txt
+          npm run dev -- --host 127.0.0.1 --port 4321 > browser-evidence/astro.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS --max-time 10 http://127.0.0.1:4321/ -o /dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS --max-time 30 http://127.0.0.1:4321/ -o /dev/null
+          node scripts/i4a-browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i4a-real-browser-evidence
+          path: browser-evidence/
+          retention-days: 1
+          if-no-files-found: warn
