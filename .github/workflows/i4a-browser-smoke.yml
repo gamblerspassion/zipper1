@@ -22,9 +22,10 @@ jobs:
           node-version: '22'
       - name: Verify and extract exact Astro-generated files
         run: |
-          echo '8ec14673f23086635a42838588263d265fc36fc293402401ee26084d762bcb71  .browser-audit/compiled-browser-sample.zip' | sha256sum -c -
+          base64 -d .browser-audit/landing-first.zip.b64 > /tmp/landing-first.zip
+          echo 'a7552bdeb9850d17ba4d0d48a7f1f6d6650f6cf46f37f12922ec709f8c031040  /tmp/landing-first.zip' | sha256sum -c -
           mkdir -p audit-site browser-evidence
-          unzip -q .browser-audit/compiled-browser-sample.zip -d audit-site
+          unzip -q /tmp/landing-first.zip -d audit-site
           cp audit-site/audit-routes.json browser-evidence/
       - name: Install Chromium
         run: |
