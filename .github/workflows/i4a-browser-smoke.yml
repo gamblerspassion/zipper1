@@ -22,7 +22,7 @@ jobs:
           node-version: '22'
       - name: Verify and extract exact Astro-generated files
         run: |
-          echo '8cf5a4fc9c360dce1e68ff0f49a55befae2fc2cdd3a64ddd830b7bb20195f65f  .browser-audit/compiled-browser-sample.zip' | sha256sum -c -
+          echo '8ec14673f23086635a42838588263d265fc36fc293402401ee26084d762bcb71  .browser-audit/compiled-browser-sample.zip' | sha256sum -c -
           mkdir -p audit-site browser-evidence
           unzip -q .browser-audit/compiled-browser-sample.zip -d audit-site
           cp audit-site/audit-routes.json browser-evidence/

@@ -21,7 +21,7 @@ async function settle(page){
  const browser=await chromium.launch({headless:true});
  const results=[];
  try{
- for(const width of [390,1440]){
+ for(const width of [320,390,768,1440]){
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
   await context.route('**/*',route=>{
    const req=route.request(),u=new URL(req.url());
@@ -42,14 +42,14 @@ async function settle(page){
      const visible=e=>{for(let n=e;n;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||Number(s.opacity)<.95)return false;}return laidOut(e);};
      const main=document.querySelector('main');
      const reveals=[...document.querySelectorAll('.reveal')].filter(laidOut);
-     const sections=[...main.querySelectorAll('h2')].filter(visible).map(e=>e.innerText.trim()).filter(Boolean);
-     return {title:document.title,h1:[...main.querySelectorAll('h1')].filter(visible).map(e=>e.innerText.trim()),main:!!main,sectionHeadings:sections,revealCount:reveals.length,hiddenReveals:reveals.filter(e=>!visible(e)).length,scrollWidth:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth),viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,robots:document.querySelector('meta[name=robots]')?.content,canonical:document.querySelector('link[rel=canonical]')?.href,brokenImages:[...document.images].filter(e=>visible(e)&&e.complete&&!e.naturalWidth&&e.getAttribute('src')).map(e=>e.getAttribute('src')).slice(0,30)};
+     const offers=[...main.querySelectorAll('.i4a-offer-row')].filter(visible).map(e=>{const m=e.querySelector('.pc-col-metrics'),a=e.querySelector('.pc-col-actions'),t=[...e.querySelectorAll('.pc-metric-value strong')].map(n=>({text:n.innerText,overflow:n.scrollWidth>n.clientWidth+1,rect:n.getBoundingClientRect().toJSON(),font:getComputedStyle(n).fontSize}));const card=e.getBoundingClientRect();return {width:card.width,height:card.height,metrics:m?.getBoundingClientRect().toJSON(),actions:a?.getBoundingClientRect().toJSON(),texts:t};}); const decorativeMaps=main.querySelectorAll('.local-shop-hero .shopping-geography').length; const sections=[...main.querySelectorAll('h2')].filter(visible).map(e=>e.innerText.trim()).filter(Boolean);
+     return {offers,decorativeMaps,title:document.title,h1:[...main.querySelectorAll('h1')].filter(visible).map(e=>e.innerText.trim()),main:!!main,sectionHeadings:sections,revealCount:reveals.length,hiddenReveals:reveals.filter(e=>!visible(e)).length,scrollWidth:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth),viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,robots:document.querySelector('meta[name=robots]')?.content,canonical:document.querySelector('link[rel=canonical]')?.href,brokenImages:[...document.images].filter(e=>visible(e)&&e.complete&&!e.naturalWidth&&e.getAttribute('src')).map(e=>e.getAttribute('src')).slice(0,30)};
     });
     Object.assign(row,m,{status:res?.status()});
-    row.pass=row.status===200&&row.h1.length===1&&row.main&&row.robots==='noindex, nofollow'&&row.scrollWidth<=width+1&&!row.hiddenReveals&&!errors.length&&!failedAssets.length&&!row.brokenImages.length;
+    row.pass=row.status===200&&row.h1.length===1&&row.main&&row.robots==='noindex, nofollow'&&row.scrollWidth<=width+1&&!row.hiddenReveals&&!errors.length&&!failedAssets.length&&!row.brokenImages.length&&!row.decorativeMaps&&row.offers.length>0&&!row.offers.some(o=>o.texts.some(t=>t.overflow)||(width<=768&&(o.metrics?.width<o.width*.9||o.actions?.width<o.width*.9)));
     const label=path.replace(/^\/+|\/+$/g,'').replaceAll('/','__')||'home';
     await page.screenshot({path:out+'/'+width+'-'+label+'.png',fullPage:true,timeout:30000});
-    await page.screenshot({path:out+'/'+width+'-'+label+'-viewport.png',timeout:30000});
+    await page.screenshot({path:out+'/'+width+'-'+label+'-viewport.png',timeout:30000}); if(width===390||width===1440){const first=page.locator('.i4a-offer-row').first(); if(await first.count()){await first.scrollIntoViewIfNeeded();await page.screenshot({path:out+'/'+width+'-'+label+'-offers.png',timeout:30000});const button=first.locator('.pc-view-plans-btn');await button.click({timeout:5000});const dialog=page.locator('.pc-modal-overlay:visible .pc-modal');await dialog.waitFor({state:'visible',timeout:5000});await page.screenshot({path:out+'/'+width+'-'+label+'-plans.png',timeout:30000});await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden',timeout:5000});row.modalPassed=true;}}
    }catch(e){row.failure=String(e);row.pass=false;}
    results.push(row);await page.close();
    fs.writeFileSync(out+'/results.json',JSON.stringify(results,null,2));
