@@ -1,0 +1,51 @@
+name: I4A exact compiled browser audit (no deployment)
+on:
+  pull_request:
+    branches: [internet4all-website]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: i4a-compiled-audit
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.head_ref == 'i4a-browser-audit-2026-12-02' || github.ref_name == 'i4a-browser-audit-2026-12-02'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and extract exact Astro-generated files
+        run: |
+          base64 -d .browser-audit/landing-first.zip.b64 > /tmp/landing-first.zip
+          echo 'a7552bdeb9850d17ba4d0d48a7f1f6d6650f6cf46f37f12922ec709f8c031040  /tmp/landing-first.zip' | sha256sum -c -
+          mkdir -p audit-site browser-evidence
+          unzip -q /tmp/landing-first.zip -d audit-site
+          cp audit-site/audit-routes.json browser-evidence/
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/i4a-browser --no-audit --no-fund playwright@1.56.1
+          /tmp/i4a-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser audit of exact compiled pages
+        shell: bash
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory audit-site > browser-evidence/server.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4321/audit-routes.json -o /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/i4a-compiled-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i4a-exact-compiled-browser-evidence
+          path: browser-evidence/
+          retention-days: 3
+          if-no-files-found: error
