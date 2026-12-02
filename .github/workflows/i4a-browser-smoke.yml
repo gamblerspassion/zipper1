@@ -1,18 +1,18 @@
-name: I4A browser smoke (no deployment)
+name: I4A exact compiled browser audit (no deployment)
 on:
   pull_request:
     branches: [internet4all-website]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: i4a-compiled-audit
+  cancel-in-progress: true
 jobs:
   browser:
     if: github.head_ref == 'i4a-browser-audit-2026-12-02' || github.ref_name == 'i4a-browser-audit-2026-12-02'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      I4A_RELEASE_AUTHORIZED: 'false'
-      ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,52 +20,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check out existing redevelopment checkpoint
-        uses: actions/checkout@v4
-        with:
-          repository: independentsalesnmarketing/zipper
-          ref: 1cb6bdd2f04e8decbaf8a55227c47bce28263727
-          path: redevelopment
-          persist-credentials: false
-      - name: Install locked dependencies and export offline bundle
-        working-directory: redevelopment
+      - name: Verify and extract exact Astro-generated files
         run: |
-          echo 'b599406de79ece5059de7122209d3577557bac193dfd324246c3cdd64d97498f  package-lock.json' | sha256sum -c -
-          npm ci --no-audit --no-fund
-          mkdir -p ../offline-dependencies
-          tar -czf ../offline-dependencies/node_modules.tar.gz node_modules
-          sha256sum package-lock.json > ../offline-dependencies/lock.sha256
-          node -v > ../offline-dependencies/node-version.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: i4a-locked-offline-dependencies
-          path: offline-dependencies/
-          retention-days: 1
-          compression-level: 0
-      - name: Install browser
+          echo '8cf5a4fc9c360dce1e68ff0f49a55befae2fc2cdd3a64ddd830b7bb20195f65f  .browser-audit/compiled-browser-sample.zip' | sha256sum -c -
+          mkdir -p audit-site browser-evidence
+          unzip -q .browser-audit/compiled-browser-sample.zip -d audit-site
+          cp audit-site/audit-routes.json browser-evidence/
+      - name: Install Chromium
         run: |
           npm install --prefix /tmp/i4a-browser --no-audit --no-fund playwright@1.56.1
           /tmp/i4a-browser/node_modules/.bin/playwright install --with-deps chromium
-      - name: Render actual Astro pages
+      - name: Browser audit of exact compiled pages
         shell: bash
-        working-directory: redevelopment
         run: |
-          cp ../scripts/i4a-browser-smoke.cjs scripts/i4a-browser-smoke.cjs
-          mkdir -p browser-evidence
-          git rev-parse HEAD > browser-evidence/commit.txt
-          npm run dev -- --host 127.0.0.1 --port 4321 > browser-evidence/astro.log 2>&1 &
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory audit-site > browser-evidence/server.log 2>&1 &
           SERVER=$!
           trap 'kill "$SERVER" 2>/dev/null || true' EXIT
-          for i in $(seq 1 90); do
-            if curl -fsS --max-time 10 http://127.0.0.1:4321/ -o /dev/null; then break; fi
-            sleep 2
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4321/audit-routes.json -o /dev/null; then break; fi
+            sleep 1
           done
-          curl -fsS --max-time 30 http://127.0.0.1:4321/ -o /dev/null
-          node scripts/i4a-browser-smoke.cjs
+          node scripts/i4a-compiled-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: i4a-real-browser-evidence
-          path: redevelopment/browser-evidence/
-          retention-days: 1
-          if-no-files-found: warn
+          name: i4a-exact-compiled-browser-evidence
+          path: browser-evidence/
+          retention-days: 3
+          if-no-files-found: error
