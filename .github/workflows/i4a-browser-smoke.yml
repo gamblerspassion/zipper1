@@ -20,14 +20,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --no-audit --no-fund
+      - name: Check out existing redevelopment checkpoint
+        uses: actions/checkout@v4
+        with:
+          repository: independentsalesnmarketing/zipper
+          ref: 1cb6bdd2f04e8decbaf8a55227c47bce28263727
+          path: redevelopment
+          persist-credentials: false
+      - name: Install locked dependencies and export offline bundle
+        working-directory: redevelopment
+        run: |
+          echo 'b599406de79ece5059de7122209d3577557bac193dfd324246c3cdd64d97498f  package-lock.json' | sha256sum -c -
+          npm ci --no-audit --no-fund
+          mkdir -p ../offline-dependencies
+          tar -czf ../offline-dependencies/node_modules.tar.gz node_modules
+          sha256sum package-lock.json > ../offline-dependencies/lock.sha256
+          node -v > ../offline-dependencies/node-version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i4a-locked-offline-dependencies
+          path: offline-dependencies/
+          retention-days: 1
+          compression-level: 0
       - name: Install browser
         run: |
           npm install --prefix /tmp/i4a-browser --no-audit --no-fund playwright@1.56.1
           /tmp/i4a-browser/node_modules/.bin/playwright install --with-deps chromium
       - name: Render actual Astro pages
         shell: bash
+        working-directory: redevelopment
         run: |
+          cp ../scripts/i4a-browser-smoke.cjs scripts/i4a-browser-smoke.cjs
           mkdir -p browser-evidence
           git rev-parse HEAD > browser-evidence/commit.txt
           npm run dev -- --host 127.0.0.1 --port 4321 > browser-evidence/astro.log 2>&1 &
@@ -43,6 +66,6 @@ jobs:
         if: always()
         with:
           name: i4a-real-browser-evidence
-          path: browser-evidence/
+          path: redevelopment/browser-evidence/
           retention-days: 1
           if-no-files-found: warn
