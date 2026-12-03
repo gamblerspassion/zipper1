@@ -35,6 +35,8 @@ printf '%s  %s\n' 'cdc27e40c88dbe2372fa40fa7cdd56aa5071163b0b607566bd822e9f495d7
 node ../corrections/apply-approved-cards-v4.mjs
 printf '%s  %s\n' '4880ba5c4fa81e28c7c79daf72f806412e3e98fcb0b55106c6fd338f7700b334' '../corrections/geographic-recovery/apply-phase2-integrated.mjs' | sha256sum -c -
 node ../corrections/geographic-recovery/apply-phase2-integrated.mjs
+printf '%s  %s\n' '012138fda61213ebbb11963a7a34815f5a1161009ad407f44c58d52f5963911c' '../corrections/geographic-recovery/apply-phase3-content.mjs' | sha256sum -c -
+node ../corrections/geographic-recovery/apply-phase3-content.mjs
 npm ci --no-audit --no-fund
-node --test tests/corrections.test.mjs
+node --test tests/corrections.test.mjs tests/geographic-recovery-content.test.mjs
 npm run build
