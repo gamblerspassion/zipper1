@@ -33,6 +33,8 @@ console.log('Verified correction overlay: '+Object.keys(m).length+' files');
 JS
 printf '%s  %s\n' 'cdc27e40c88dbe2372fa40fa7cdd56aa5071163b0b607566bd822e9f495d76c7' '../corrections/approved-cards-v4.json' | sha256sum -c -
 node ../corrections/apply-approved-cards-v4.mjs
+printf '%s  %s\n' '4880ba5c4fa81e28c7c79daf72f806412e3e98fcb0b55106c6fd338f7700b334' '../corrections/geographic-recovery/apply-phase2-integrated.mjs' | sha256sum -c -
+node ../corrections/geographic-recovery/apply-phase2-integrated.mjs
 npm ci --no-audit --no-fund
 node --test tests/corrections.test.mjs
 npm run build
