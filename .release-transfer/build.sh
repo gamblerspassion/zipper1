@@ -19,7 +19,7 @@ console.log('Verified all 1222 deployment-source files.');
 JS
 # Apply the verified signup, receiver, favicon and performance changes.
 cd ..
-printf '%s  %s\n' 'cd96c5428f42b714cc0e678d2c34956916c53c4746e9c3859f19d290ac2c74d0' 'corrections/changes.patch' | sha256sum -c -
+printf '%s  %s\n' 'ad9878dcb52e4e1de5a0261b327a9c331cec45544a0a7589866a6aa19ff6b02d' 'corrections/changes.patch' | sha256sum -c -
 printf '%s  %s\n' 'f0debd50802f9b83fbb4cdef14ee2784f87dd37722d87ed6d25062e4f98718e8' 'corrections/favicons.zip' | sha256sum -c -
 patch -p1 -d release --batch --forward < corrections/changes.patch
 unzip -oq corrections/favicons.zip 'public/*' -d release

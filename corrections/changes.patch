@@ -193,10 +193,7 @@
   return clean;
 --- a/src/lib/client/submit-lead.ts
 +++ b/src/lib/client/submit-lead.ts
-@@ -2,9 +2,10 @@
- import {deliverLead} from './lead-receipt.mjs';
- import {prepareLead} from './lead-payload.mjs';
- const SHEET_URL = import.meta.env.PUBLIC_LEAD_WEBHOOK_URL || '';
+@@ -5,6 +5,7 @@
  const ACKNOWLEDGEMENT = import.meta.env.PUBLIC_LEAD_ACKNOWLEDGEMENT === 'true';
  export interface LeadData {
    form_type: 'signup' | 'contact';
