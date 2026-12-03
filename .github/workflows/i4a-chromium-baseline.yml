@@ -1,0 +1,70 @@
+name: I4A Chromium baseline audit
+on:
+  push:
+    branches: [i4a-final-qa-2026-12-03]
+    paths: ['.github/workflows/i4a-chromium-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Start actual Astro development server
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/astro.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4321/ | grep -q '^200$'; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/astro.log
+          exit 1
+      - name: Real browser navigation (read-only, no leads)
+        run: |
+          mkdir -p qa
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json, os
+          base='http://127.0.0.1:4321'
+          report=[]
+          paths=['/','/providers/','/check-availability/','/zip-results/?zip=45240','/coverage-map/','/quiz/','/bill-analyzer/','/speed-test/','/provider/frontier/','/internet-providers/cincinnati-oh/','/compare/','/deals/','/blog/']
+          with sync_playwright() as p:
+            browser=p.chromium.launch()
+            for w in [320,390,768,1440]:
+              ctx=browser.new_context(viewport={'width':w,'height':900},service_workers='block')
+              ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and r.request.method in ('GET','HEAD') else r.abort())
+              for i,path in enumerate(paths):
+                page=ctx.new_page(); errors=[];bad=[]
+                page.on('pageerror',lambda e:errors.append(str(e)))
+                page.on('response',lambda r:bad.append([r.status,r.url]) if r.url.startswith(base+'/') and r.status>=400 else None)
+                rec={'path':path,'width':w}
+                try:
+                  res=page.goto(base+path,wait_until='domcontentloaded',timeout=45000)
+                  page.wait_for_timeout(400)
+                  rec.update(page.evaluate("""()=>({title:document.title,h1:document.querySelectorAll('h1').length,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)})"""))
+                  rec['status']=res.status
+                  page.screenshot(path=f'qa/{w}-{i}.png')
+                  rec['pass']=res.ok and rec['overflow']<=1 and rec['h1']==1 and not errors and not bad
+                except Exception as e: rec.update({'pass':False,'exception':str(e)})
+                rec.update({'errors':errors,'bad':bad});report.append(rec);page.close()
+                open('qa/report.json','w').write(json.dumps({'commit':os.environ.get('GITHUB_SHA'),'checks':report},indent=2))
+              ctx.close()
+            browser.close()
+          print(json.dumps({'checks':len(report),'pass':sum(x['pass'] for x in report)},indent=2))
+          if not all(x['pass'] for x in report): raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromium-baseline-evidence
+          path: |
+            qa/
+            /tmp/astro.log
+          retention-days: 3
