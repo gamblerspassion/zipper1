@@ -17,5 +17,19 @@ for (const [path, hash] of Object.entries(manifest)) {
 }
 console.log('Verified all 1222 deployment-source files.');
 JS
+# Apply only the favicon and performance changes.
+cd ..
+printf '%s  %s\n' 'c794947b92af4e981901c236ba6bf7138a2a5dd114a469dc5861236ea7540219' 'corrections/changes.patch' | sha256sum -c -
+printf '%s  %s\n' 'f0debd50802f9b83fbb4cdef14ee2784f87dd37722d87ed6d25062e4f98718e8' 'corrections/favicons.zip' | sha256sum -c -
+patch -p1 -d release --batch --forward < corrections/changes.patch
+unzip -oq corrections/favicons.zip 'public/*' -d release
+cd release
+node --input-type=module - <<'JS'
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const m=JSON.parse(fs.readFileSync('../corrections/manifest.json','utf8'));
+for(const [p,h] of Object.entries(m))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw new Error('Correction mismatch '+p);
+console.log('Verified correction overlay: '+Object.keys(m).length+' files');
+JS
 npm ci --no-audit --no-fund
 npm run build

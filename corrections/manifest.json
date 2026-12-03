@@ -1,0 +1,21 @@
+{
+  "src/lib/commercial-market.mjs": "87e6422a8d479de01ae053e71977ec01ece59f77fda044cc3f48c4c9a790bf49",
+  "public/android-chrome-192x192.png": "b4c4341f870cba5baeaf3e4a4abf608042df079f8a1cd379ecece673324934bc",
+  "public/android-chrome-512x512.png": "7b58346b352cfb6423443606db651e7bb76849af8c31a0fe716f77d3404940aa",
+  "public/android-maskable-192x192.png": "1a5e63d992808dbef5e99a7c73bf20be348742bf35f0833bc022d666748e0035",
+  "public/android-maskable-512x512.png": "9663c6bb09a9efb95dd7fef6cd24a0394b0bd005bba1fe1ed9656733e9b667f9",
+  "public/apple-touch-icon.png": "5506e1bdec9d077e906693666a00c179055562153fc4be31549d9ad96937f54c",
+  "public/favicon-128x128.png": "c16921e091c8b02f31570c2f77718b2c9382c13d4009dd1b2050144c5017d137",
+  "public/favicon-16x16.png": "f39425bf99bd690d264338fffe52107876fc526dddd5f7a76b6903640c5b5a54",
+  "public/favicon-180x180.png": "691144d6a5948ed09d812a2380b882ce102651ee456efa30498e84ed60c7f72d",
+  "public/favicon-192x192.png": "b4c4341f870cba5baeaf3e4a4abf608042df079f8a1cd379ecece673324934bc",
+  "public/favicon-256x256.png": "7c199cf23e7ea1c8758a8ccbe3df77e0f63c0773389743e8c04c710538ca9c28",
+  "public/favicon-32x32.png": "10118efdc37d19e5293c724e07c9910ae48a49057ceb25e8066b7ff686aed78e",
+  "public/favicon-48x48.png": "61a216812cd71ef56cd0f0050cee1dd71d5d10e8a1a0635e4b16b72321f06ce2",
+  "public/favicon-512x512.png": "7b58346b352cfb6423443606db651e7bb76849af8c31a0fe716f77d3404940aa",
+  "public/favicon-64x64.png": "91448f3a65948b2c562fbdae47b0acea1cdc77bb6475bcdb946ed1404b6281ae",
+  "public/favicon-96x96.png": "fcef8280e5b051df023a1bad527de36a4a05feed6b9d978e42b9a2e089fea109",
+  "public/favicon.ico": "0886dbc92805b03cf2a63fb645e9ddd0386b22fdf74563338cd3441ca16e7425",
+  "public/favicon.svg": "508c3b8e71e6699b2d951b9e7f6b0247f3148a392d1d1ad1f44c1b79cab9a0e8",
+  "public/site.webmanifest": "fc3300fd0ce7746f04f83cf2c2d0a538c795576ca0e2231acd41a82c152e8db6"
+}

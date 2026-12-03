@@ -1,0 +1,14 @@
+--- a/src/lib/commercial-market.mjs
++++ b/src/lib/commercial-market.mjs
+@@ -56,8 +56,9 @@
+ let editorial;
+ export function getCityEditorialEvidence(path){editorial??=load('city-editorial-evidence.json.gz');return editorial[String(path).replace(/\/$/,'')]??null;}
+ 
++let nationalMasks;
+ export function getNationalAdvertisedMarket(){
+- const masks=new Map();
+- for(const row of Object.values(data.zip))for(const [i,mask] of row[2])masks.set(i,(masks.get(i)||0)|mask);
++ if(!nationalMasks){nationalMasks=new Map();for(const row of Object.values(data.zip))for(const [i,mask] of row[2])nationalMasks.set(i,(nationalMasks.get(i)||0)|mask);}
++ const masks=nationalMasks;
+  return data.catalog.map((p,i)=>{const mask=masks.get(i)||0;const offers=guideOffers(p,mask);return {...identity(p),technologies:tech(mask),offers,...priceHeadline(offers),...programEvidence(p.program),availabilityNote:'Compare plans and pricing; check availability for your service address.',checkout:{provider:p.slug,plan:null}};});
+ }
