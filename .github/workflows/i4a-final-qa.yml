@@ -1,0 +1,33 @@
+name: Internet4All final QA environment
+on:
+  push:
+    branches: [i4a-final-qa-2026-12-03]
+permissions:
+  contents: read
+jobs:
+  qa-environment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Package dependencies for exact cumulative source build
+        run: |
+          sha256sum package-lock.json > lock.sha256
+          node --version > runtime.txt
+          tar -czf dependencies.tgz node_modules
+          sha256sum dependencies.tgz > dependencies.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i4a-qa-dependencies
+          path: |
+            dependencies.tgz
+            dependencies.sha256
+            lock.sha256
+            runtime.txt
+          retention-days: 1
+          compression-level: 0
