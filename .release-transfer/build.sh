@@ -37,6 +37,8 @@ printf '%s  %s\n' '4880ba5c4fa81e28c7c79daf72f806412e3e98fcb0b55106c6fd338f7700b
 node ../corrections/geographic-recovery/apply-phase2-integrated.mjs
 printf '%s  %s\n' '012138fda61213ebbb11963a7a34815f5a1161009ad407f44c58d52f5963911c' '../corrections/geographic-recovery/apply-phase3-content.mjs' | sha256sum -c -
 node ../corrections/geographic-recovery/apply-phase3-content.mjs
+printf '%s  %s\n' '1de24e52c56f4f1ae15f2467b82d58b3c85641ecfb4b7445e4c977f76726ff13' '../corrections/geographic-recovery/apply-phase3-expansion.mjs' | sha256sum -c -
+node ../corrections/geographic-recovery/apply-phase3-expansion.mjs
 npm ci --no-audit --no-fund
 node --test tests/corrections.test.mjs tests/geographic-recovery-content.test.mjs
 npm run build
