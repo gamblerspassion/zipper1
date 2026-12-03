@@ -41,6 +41,8 @@ printf '%s  %s\n' '1de24e52c56f4f1ae15f2467b82d58b3c85641ecfb4b7445e4c977f76726f
 node ../corrections/geographic-recovery/apply-phase3-expansion.mjs
 printf '%s  %s\n' '851f1ade4216fa2592823b0bff4aa988ba029086554bfece52390a47644a15eb' '../corrections/geographic-recovery/apply-phase3-neighborhood.mjs' | sha256sum -c -
 node ../corrections/geographic-recovery/apply-phase3-neighborhood.mjs
+printf '%s  %s\n' '227244a15ccb8a8f10af80f932d5d1e8cb256e3dc6d6b79aae3732864982e8d1' '../corrections/geographic-recovery/apply-phase3-directory.mjs' | sha256sum -c -
+node ../corrections/geographic-recovery/apply-phase3-directory.mjs
 npm ci --no-audit --no-fund
-node --test tests/corrections.test.mjs tests/geographic-recovery-content.test.mjs
+node --test tests/corrections.test.mjs tests/geographic-recovery-content.test.mjs tests/geographic-recovery-expansion.test.mjs tests/geographic-recovery-neighborhood.test.mjs tests/geographic-recovery-directory.test.mjs
 npm run build
