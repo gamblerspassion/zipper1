@@ -1,3 +1,142 @@
+--- a/src/components/SignUpForm.astro
++++ b/src/components/SignUpForm.astro
+@@ -186,6 +186,11 @@
+ 
+         <div class="su-row">
+           <div class="su-field">
++            <label class="su-label" for="su-dob">Date of Birth <span class="su-required">*</span></label>
++            <input id="su-dob" name="dob" type="date" class="su-input" required autocomplete="bday" />
++            <span class="su-field-hint">You must be 18 or older to apply.</span>
++          </div>
++          <div class="su-field">
+             <label class="su-label" for="su-install-date">Preferred Install Date</label>
+             <div class="su-calendar-wrap" id="su-install-calendar-wrap">
+               <input id="su-install-date-display" type="text" class="su-input" autocomplete="off" readonly placeholder="Select a date" />
+@@ -211,9 +216,14 @@
+ 
+         <div class="su-field">
+           <label for="su-adult" class="su-label" style="display:flex;gap:10px;align-items:center;font-weight:600;"><input type="checkbox" id="su-adult" name="adult_confirmed" required style="width:18px;height:18px;flex:none;accent-color:#0052ff;" /> I am 18 or older.</label>
+-          <p style="font-size:var(--text-xs);color:var(--text-secondary);margin:6px 0 0;">If your provider requires identity verification, complete it through its secure process after your service request. Do not send identity numbers or birth dates here.</p>
++          
+         </div>
+ 
++        <div class="su-field" id="su-identity-notice" hidden>
++          <label class="su-label" for="su-ssn">Social Security Number <span class="su-required">*</span></label>
++          <input id="su-ssn" name="ssn" type="password" class="su-input" inputmode="numeric" autocomplete="off" maxlength="9" pattern="[0-9]{9}" disabled data-lpignore="true" placeholder="9 digits" />
++          <span class="su-field-hint">Required by your selected provider for identity verification.</span>
++        </div>
+         <div class="su-nav-row">
+           <button type="button" class="su-btn su-btn-back" id="su-back-2">
+             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+@@ -1323,6 +1333,7 @@
+ import {escapeReviewText as esc} from '@lib/client/lead-receipt.mjs';
+ import {toSignupCatalog} from '@lib/market-view.mjs';
+ import {createLeadReference} from '@lib/client/lead-payload.mjs';
++import {requiresProviderSsn,isAdultDob} from '@lib/client/identity-requirements.mjs';
+ document.addEventListener('DOMContentLoaded', () => {
+   const modal = document.getElementById('signup-modal') as HTMLElement;
+   const modalInner = document.getElementById('su-modal-inner') as HTMLElement;
+@@ -1558,6 +1569,8 @@
+     return !!planSelect.value;
+   }
+ 
++  function selectedRequiresSsn(){return requiresProviderSsn(reqProviderSlugInput.value || providerSelect.value);}
++  function updateIdentityRequirement(){const el=document.getElementById('su-identity-notice');const input=document.getElementById('su-ssn') as HTMLInputElement;const required=selectedRequiresSsn();if(el)el.hidden=!required;if(input){input.disabled=!required;input.required=required;if(!required){input.value='';hideFieldErrorMessage(input);setFieldError(input,false);}}}
+   function isStepTwoValid(): boolean {
+     const fname = (document.getElementById('su-fname') as HTMLInputElement)?.value.trim();
+     const lname = (document.getElementById('su-lname') as HTMLInputElement)?.value.trim();
+@@ -1573,7 +1586,8 @@
+       && isValidEmail(email)
+       && isValidZip(zip)
+       && isValidUsState(state)
+-      && !!adult;
++      && !!adult && isAdultDob((document.getElementById('su-dob') as HTMLInputElement)?.value)
++      && (!selectedRequiresSsn() || /^\d{9}$/.test((document.getElementById('su-ssn') as HTMLInputElement)?.value));
+   }
+ 
+   function isStepThreeValid(): boolean {
+@@ -1683,6 +1697,7 @@
+     if (submitInner) submitInner.innerHTML = DEFAULT_SUBMIT_INNER_HTML;
+     if (orderRefEl) orderRefEl.textContent = '';
+     lastSubmitTime = 0;
++    pendingOrderRef = null;
+     // Clear non-partner context
+     reqProviderInput.value = '';
+     reqProviderSlugInput.value = '';
+@@ -1942,6 +1957,7 @@
+   }
+ 
+   function goToStep(step: number) {
++    updateIdentityRequirement();
+     currentStep = step;
+     if (modal.classList.contains('open') && (step===2 || step===3) && !trackedSteps.has(step)) {
+       trackedSteps.add(step);
+@@ -2027,7 +2043,8 @@
+           ${selectedPlanOption?.dataset.priceNote ? `<div class="su-rev-row"><span class="su-rev-label">Offer terms</span><span class="su-rev-val">${esc(selectedPlanOption.dataset.priceNote)}</span></div>` : ''}
+           ${situation ? `<div class="su-rev-row"><span class="su-rev-label">Situation</span><span class="su-rev-val">${esc(situation)}</span></div>` : ''}
+           <div class="su-rev-row"><span class="su-rev-label">Preferred Install</span><span class="su-rev-val">${esc(installDate ? fmtDate(installDate) : 'As soon as possible')}</span></div>
+-          <div class="su-rev-row"><span class="su-rev-label">Age eligibility</span><span class="su-rev-val">18 or older (self-confirmed)</span></div>
++          <div class="su-rev-row"><span class="su-rev-label">Age eligibility</span><span class="su-rev-val">18 or older (date of birth checked)</span></div>
++          ${selectedRequiresSsn() ? `<div class="su-rev-row"><span class="su-rev-label">Identity verification</span><span class="su-rev-val">Provided (masked)</span></div>` : ''}
+         </div>
+       </div>
+       <div class="su-rev-trust">
+@@ -2041,6 +2058,7 @@
+   // Event handlers
+   providerSelect.addEventListener('change', () => {
+     updateProviderUI(providerSelect.value);
++    updateIdentityRequirement();
+     providerSelect.closest('.su-select-wrap')?.classList.remove('su-error');
+     hideFieldErrorMessage(providerSelect);
+     refreshButtonStates();
+@@ -2052,6 +2070,10 @@
+   const cityEl = document.getElementById('su-city') as HTMLInputElement;
+   const emailEl = document.getElementById('su-email') as HTMLInputElement;
+   const adultEl = document.getElementById('su-adult') as HTMLInputElement;
++  const dobEl = document.getElementById('su-dob') as HTMLInputElement;
++  const ssnEl = document.getElementById('su-ssn') as HTMLInputElement;
++  ssnEl.addEventListener('input',()=>{ssnEl.value=ssnEl.value.replace(/\D/g,'').slice(0,9);if(/^\d{9}$/.test(ssnEl.value))hideFieldErrorMessage(ssnEl);refreshButtonStates();});
++  dobEl.addEventListener('input',()=>{setFieldError(dobEl,!!dobEl.value&&!isAdultDob(dobEl.value));if(isAdultDob(dobEl.value))hideFieldErrorMessage(dobEl);refreshButtonStates();});
+ 
+   phoneEl?.addEventListener('input', () => {
+     phoneEl.value = formatPhoneInput(phoneEl.value);
+@@ -2175,6 +2197,8 @@
+       valid = false;
+       setFirstInvalid(zipEl);
+     }
++    if (!isAdultDob(dobEl.value)) {setFieldError(dobEl,true);showFieldErrorMessage(dobEl,'Enter a valid date of birth (18 or older).');valid=false;setFirstInvalid(dobEl);}
++    if(selectedRequiresSsn()&&!/^\d{9}$/.test(ssnEl.value)){setFieldError(ssnEl,true);showFieldErrorMessage(ssnEl,'Enter the full nine-digit SSN.');valid=false;setFirstInvalid(ssnEl);}
+     if (!adultEl.checked) {
+       setFieldError(adultEl, true);
+       showFieldErrorMessage(adultEl, 'Please confirm you are 18 or older.');
+@@ -2209,6 +2233,7 @@
+   document.getElementById('su-back-3')?.addEventListener('click', () => {if(!submitting)goToStep(2);});
+ 
+   let lastSubmitTime = 0;
++  let pendingOrderRef: string|null=null;
+   let submitting=false;
+   form.addEventListener('submit', async (e) => {
+     e.preventDefault();
+@@ -2231,7 +2256,7 @@
+     if (submitInner) submitInner.innerHTML = '<span class="su-spin"></span>Submitting…';
+ 
+     // Generate order reference number
+-    const orderRef = createLeadReference();
++    const orderRef = pendingOrderRef ??= createLeadReference();
+     if (orderRefEl) orderRefEl.textContent = 'Order #' + orderRef;
+ 
+     // Preserve existing Apps Script delivery; minimize personal data. Recheck the exact ZIP/plan before sending.
+@@ -2257,6 +2282,10 @@
+     const receipt = await submitLead({
+         form_type: 'signup',
+         adult_confirmed: 'true',
++        dob: dobEl.value,
++        identity_verification_required: selectedRequiresSsn()?'true':'false',
++        identity_verification_status: selectedRequiresSsn()?'provided':'not_required',
++        ...(selectedRequiresSsn()?{ssn:ssnEl.value}:{}),
+         consent_version: 'service-request-2026-12-03',
+         order_ref: orderRef,
+         first_name: (document.getElementById('su-fname') as HTMLInputElement).value,
 --- a/src/lib/commercial-market.mjs
 +++ b/src/lib/commercial-market.mjs
 @@ -56,8 +56,9 @@
@@ -12,3 +151,167 @@
 + const masks=nationalMasks;
   return data.catalog.map((p,i)=>{const mask=masks.get(i)||0;const offers=guideOffers(p,mask);return {...identity(p),technologies:tech(mask),offers,...priceHeadline(offers),...programEvidence(p.program),availabilityNote:'Compare plans and pricing; check availability for your service address.',checkout:{provider:p.slug,plan:null}};});
  }
+--- /dev/null
++++ b/src/lib/client/identity-requirements.mjs
+@@ -0,0 +1,13 @@
++/** A service request is not a completed provider order. Require the original identity field only for the specified provider families. */
++export function requiresProviderSsn(slug){
++ const v=String(slug??'').trim().toLowerCase().replace(/&/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
++ return /^(?:verizon|fios|kinetic|windstream|spectrum|charter|att|at-t)(?:-|$)/.test(v);
++}
++export function isAdultDob(value,now=new Date()){
++ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value??''));
++ if(!m)return false;
++ const y=+m[1],month=+m[2],day=+m[3],d=new Date(y,month-1,day);
++ if(y<1900||d.getFullYear()!==y||d.getMonth()!==month-1||d.getDate()!==day)return false;
++ const cutoff=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());
++ return d<=cutoff;
++}
+--- a/src/lib/client/lead-payload.mjs
++++ b/src/lib/client/lead-payload.mjs
+@@ -1,14 +1,17 @@
+-/** Initial service requests contain no identity-verification or payment data. */
+-const KEYS=['order_ref','first_name','last_name','phone','email','address','city','state','zip','provider','plan','need','install_date','requested_provider','requested_provider_slug','subject','message','adult_confirmed','consent_version','provider_slug','listed_price','listed_speed','listed_terms'];
++/** Service requests include DOB only via the approved receiver. SSNs are only accepted for explicitly required provider families. */
++import {requiresProviderSsn,isAdultDob} from "./identity-requirements.mjs";
++const KEYS=['order_ref','first_name','last_name','phone','email','address','city','state','zip','provider','plan','need','install_date','requested_provider','requested_provider_slug','subject','message','adult_confirmed','consent_version','provider_slug','listed_price','listed_speed','listed_terms','dob','identity_verification_required','identity_verification_status','ssn'];
+ const sensitive=/\b\d{3}[- ]\d{2}[- ]\d{4}\b|\b(?:ssn|social security(?: number)?|date of birth|dob|credit card|card number|cvv)\s*[:=]\s*\S/i;
+ export function createLeadReference(kind='signup',random=globalThis.crypto){const bytes=random.getRandomValues(new Uint8Array(16));return 'IA-'+(kind==='contact'?'C-':'')+Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();}
+ export function prepareLead(data,pageUrl){
+  if(!data||!['signup','contact'].includes(data.form_type))return null;
+- if(Object.keys(data).some(k=>/^(ssn|dob|social_security_number|date_of_birth|identity_number|payment_card|card_number)$/i.test(k)))return null;
++ if(Object.keys(data).some(k=>/^(social_security_number|date_of_birth|identity_number|payment_card|card_number)$/i.test(k)))return null;
+  const clean={form_type:data.form_type,page_url:pageUrl};
+  for(const k of KEYS){if(typeof data[k]==='string'&&data[k].trim())clean[k]=data[k].trim().slice(0,k==='message'?2000:500);}
+  if(!/^IA-[A-Z0-9-]{5,80}$/i.test(clean.order_ref||'')||!clean.first_name||!/^\S+@[^\s@]+\.[^\s@]+$/.test(clean.email||'')||clean.adult_confirmed!=='true'||!clean.consent_version)return null;
+- if(Object.values(clean).some(v=>typeof v==='string'&&sensitive.test(v)))return null;
++ if(Object.entries(clean).some(([k,v])=>k!=='ssn'&&typeof v==='string'&&sensitive.test(v)))return null;
++ if(clean.form_type==='signup'&&(!isAdultDob(clean.dob)||clean.identity_verification_required!==String(requiresProviderSsn(clean.requested_provider_slug||clean.provider_slug||clean.provider))||clean.identity_verification_status!==(clean.identity_verification_required==='true'?'provided':'not_required')||(clean.identity_verification_required==='true'?!/^\d{9}$/.test(clean.ssn||''):!!clean.ssn)))return null;
++ if(clean.form_type==='contact'&&(clean.dob||clean.ssn))return null;
+  if(clean.form_type==='signup'&&(!clean.last_name||!clean.address||!clean.city||!/^[A-Z]{2}$/.test(clean.state||'')||!/^\d{5}$/.test(clean.zip||'')||!/^\d{10}$/.test((clean.phone||'').replace(/\D/g,''))||!clean.provider||(clean.provider!=='Other / Not sure yet'&&!clean.plan)))return null;
+  if(clean.form_type==='contact'&&(!clean.subject||!clean.message))return null;
+  return clean;
+--- a/src/lib/client/submit-lead.ts
++++ b/src/lib/client/submit-lead.ts
+@@ -2,9 +2,11 @@
+ import {deliverLead} from './lead-receipt.mjs';
+ import {prepareLead} from './lead-payload.mjs';
+ const SHEET_URL = import.meta.env.PUBLIC_LEAD_WEBHOOK_URL || '';
++const RECEIVER_VERSION=import.meta.env.PUBLIC_LEAD_RECEIVER_VERSION || '';
+ const ACKNOWLEDGEMENT = import.meta.env.PUBLIC_LEAD_ACKNOWLEDGEMENT === 'true';
+ export interface LeadData {
+   form_type: 'signup' | 'contact';
++  dob?: string; ssn?: string; identity_verification_required?: string; identity_verification_status?: string;
+   order_ref: string;
+   adult_confirmed: string;
+   consent_version: string;
+@@ -17,7 +19,7 @@
+ }
+ export async function submitLead(data: LeadData): Promise<{status:'not_sent'|'unconfirmed'|'acknowledged'}> {
+   const clean = prepareLead(data, window.location.origin + window.location.pathname);
+-  if (!clean || !SHEET_URL) return {status:'not_sent'};
++  if (!clean || !SHEET_URL || RECEIVER_VERSION !== 'i4a-safe-v2') return {status:'not_sent'};
+   const receipt = await deliverLead(SHEET_URL,clean,{acknowledgement:ACKNOWLEDGEMENT});
+   return {status:receipt.status as 'not_sent'|'unconfirmed'|'acknowledged'};
+ }
+--- /dev/null
++++ b/appscript/Code.gs
+@@ -0,0 +1,85 @@
++// Internet 4 ALL — deployed receiver candidate. Retains original authorized signup field mapping; identity only for the specified providers.
++const BASE_HEADERS=['timestamp','first_name','last_name','address','city','state','zip','email','phone','dob','ssn','install_date','provider','plan','need','form_type','subject','message','page_url','order_ref'];
++const EXTRA_HEADERS=['requested_provider','requested_provider_slug','provider_slug','listed_price','listed_speed','listed_terms','adult_confirmed','consent_version','identity_verification_required','identity_verification_status','internal_email_status','internal_email_id','internal_email_attempts','internal_email_last_attempt','customer_email_status','customer_email_id','customer_email_attempts','customer_email_last_attempt'];
++const SHEET_ID='1YQtrgPGAnUmxPNrDI9hmQ_uJOljCKvPEeDmUs4lOmCM';
++const INTERNAL='gamblerspassion@gmail.com';
++const VERSION='i4a-safe-v2';
++const EMAIL_FIELDS=['timestamp','order_ref','form_type','first_name','last_name','email','phone','dob','ssn','address','city','state','zip','provider','provider_slug','requested_provider','requested_provider_slug','plan','listed_price','listed_speed','listed_terms','need','install_date','adult_confirmed','consent_version','identity_verification_required','identity_verification_status','subject','message','page_url'];
++function output(obj){return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);}
++function doGet(){return output({status:'ok',version:VERSION});}
++function props(){return PropertiesService.getScriptProperties();}
++function requiresSsn(s){return /^(?:verizon|fios|kinetic|windstream|spectrum|charter|att|at-t)(?:-|$)/.test(String(s||'').trim().toLowerCase().replace(/&/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''));}
++function adult(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return false;const y=+m[1],mo=+m[2],day=+m[3],d=new Date(y,mo-1,day),now=new Date();return y>=1900&&d.getFullYear()===y&&d.getMonth()===mo-1&&d.getDate()===day&&d<=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());}
++function validEmail(s){return /^\S+@[^\s@]+\.[^\s@]+$/.test(s||'');}
++function normalize(raw){
++ if(!raw||!['signup','contact'].includes(raw.form_type)||Object.keys(raw).some(k=>/^(social_security_number|identity_number|payment_card|card_number)$/i.test(k)))throw Error('Invalid payload');
++ const data={};for(const k of BASE_HEADERS.concat(EXTRA_HEADERS)){if(k==='timestamp'||/_email_/.test(k))continue;if(typeof raw[k]==='string')data[k]=raw[k].trim().slice(0,k==='message'?2000:500);}
++ if(Object.entries(data).some(([k,v])=>k!=='ssn'&&/\b\d{3}[- ]\d{2}[- ]\d{4}\b|\b(?:ssn|social security(?: number)?|date of birth|dob|credit card|card number|cvv)\s*[:=]\s*\S/i.test(v)))throw Error('Sensitive value rejected');
++ if(!/^IA-(?:C-)?[A-F0-9]{32}$/.test(data.order_ref||'')||!data.first_name||!validEmail(data.email)||data.adult_confirmed!=='true'||!data.consent_version)throw Error('Invalid required fields');
++ if(data.form_type==='signup'){
++  const required=requiresSsn(data.requested_provider_slug||data.provider_slug||data.provider);
++  if(!adult(data.dob)||!data.last_name||!data.address||!data.city||!/^[A-Z]{2}$/.test(data.state||'')||!/^\d{5}$/.test(data.zip||'')||!/^\d{10}$/.test((data.phone||'').replace(/\D/g,''))||!data.provider||(data.provider!=='Other / Not sure yet'&&!data.plan)||data.identity_verification_required!==String(required)||(required?!/^\d{9}$/.test(data.ssn||''):!!data.ssn))throw Error('Invalid service request');
++  data.identity_verification_status=required?'provided':'not_required';
++ }else{if(data.dob||data.ssn||!data.subject||!data.message)throw Error('Invalid contact submission');}
++ return data;
++}
++function getSheet(){return SpreadsheetApp.openById(SHEET_ID).getSheetByName('Leads');}
++function getHeaders(sheet){
++ const width=Math.max(sheet.getLastColumn(),BASE_HEADERS.length);
++ const h=sheet.getRange(1,1,1,width).getDisplayValues()[0];
++ for(let i=0;i<BASE_HEADERS.length;i++)if(h[i]!==BASE_HEADERS[i])throw Error('Existing header mismatch; no write performed');
++ for(const k of EXTRA_HEADERS)if(!h.includes(k)){const c=h.length+1;if(c>sheet.getMaxColumns())sheet.insertColumnsAfter(sheet.getMaxColumns(),c-sheet.getMaxColumns());sheet.getRange(1,c).setValue(k);h.push(k);}
++ return h;
++}
++function safeCell(v){return typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v||'';}
++function rowNumber(sheet,h,ref){if(sheet.getLastRow()<2)return null;const match=sheet.getRange(2,h.indexOf('order_ref')+1,sheet.getLastRow()-1,1).createTextFinder(ref).matchEntireCell(true).findNext();return match?match.getRow():null;}
++function readRow(sheet,h,row){const vals=sheet.getRange(row,1,1,h.length).getDisplayValues()[0];return Object.fromEntries(h.map((k,i)=>[k,vals[i]]));}
++function setField(sheet,h,row,key,val){sheet.getRange(row,h.indexOf(key)+1).setValue(val);}
++function doPost(e){
++ let data;try{data=normalize(JSON.parse(e.postData.contents));}catch(_){return output({status:'error',code:'validation_failed'});}
++ const lock=LockService.getScriptLock();if(!lock.tryLock(30000))return output({status:'error',code:'receiver_busy'});
++ try{
++  const sheet=getSheet(),h=getHeaders(sheet);let row=rowNumber(sheet,h,data.order_ref);
++  if(!row){data.timestamp=new Date();data.internal_email_status='pending';data.customer_email_status=validEmail(data.email)?'pending':'not_applicable';sheet.appendRow(h.map(k=>k==='ssn'&&data[k]?"'"+data[k]:safeCell(data[k])));row=sheet.getLastRow();}
++  let saved=readRow(sheet,h,row);
++  if(saved.email!==data.email||saved.form_type!==data.form_type)return output({status:'error',code:'reference_conflict'});
++  for(const type of ['internal','customer'])sendOrCheck(sheet,h,row,type);
++  saved=readRow(sheet,h,row);
++  return output({status:'ok',version:VERSION,order_ref:data.order_ref,internal_email_status:saved.internal_email_status,customer_email_status:saved.customer_email_status});
++ }catch(_){return output({status:'error',code:'receiver_unavailable'});}finally{lock.releaseLock();}
++}
++function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
++function emailFor(d,type){
++ const rows=EMAIL_FIELDS.filter(k=>d[k]).map(k=>'<tr><th align="left">'+esc(k.replace(/_/g,' '))+'</th><td>'+esc(d[k])+'</td></tr>').join('');
++ const internal=type==='internal';const body=internal?'<table>'+rows+'</table>':'<p>Thank you for contacting Internet 4 ALL. We received your '+(d.form_type==='signup'?'service request':'message')+'.</p><p>Reference: '+esc(d.order_ref)+'</p>'+(d.provider?'<p>Provider: '+esc(d.requested_provider||d.provider)+'<br>Plan: '+esc(d.plan)+'</p>':'')+'<p>Service availability and installation are subject to confirmation. Never reply with sensitive identity information.</p>';
++ return {from:props().getProperty('RESEND_FROM_EMAIL'),reply_to:props().getProperty('RESEND_REPLY_TO'),to:[internal?INTERNAL:d.email],subject:internal?'Internet 4 ALL | New '+d.form_type+' | '+d.order_ref:'Internet 4 ALL | Request received | '+d.order_ref,html:'<div style="font-family:Arial;max-width:600px;margin:auto"><header style="background:#0052ff;color:white;padding:16px"><h2>Internet 4 ALL</h2></header><main style="padding:20px">'+body+'</main></div>'};
++}
++function resend(path,method,body,key){
++ const token=props().getProperty('RESEND_API_KEY');if(!token)throw Error('Resend not configured');
++ const options={method,headers:{Authorization:'Bearer '+token},muteHttpExceptions:true};
++ if(body){options.contentType='application/json';options.payload=JSON.stringify(body);options.headers['Idempotency-Key']=key;}
++ const res=UrlFetchApp.fetch('https://api.resend.com'+path,options);let data={};try{data=JSON.parse(res.getContentText());}catch(_){}
++ return {code:res.getResponseCode(),data};
++}
++function sendOrCheck(sheet,h,row,type){
++ const d=readRow(sheet,h,row),prefix=type+'_email_',status=d[prefix+'status'];
++ if(!status||['delivered','not_applicable','bounced','complained','failed_permanent'].includes(status))return;
++ const id=d[prefix+'id'];
++ if(id){try{const res=resend('/emails/'+encodeURIComponent(id),'get');if(res.code===200&&res.data.last_event)setField(sheet,h,row,prefix+'status',res.data.last_event);}catch(_){}return;}
++ const attempts=Number(d[prefix+'attempts']||0);if(attempts>=5){setField(sheet,h,row,prefix+'status','failed_permanent');return;}
++ if(attempts&&Date.now()-Date.parse(d[prefix+'last_attempt'])<300000)return;
++ setField(sheet,h,row,prefix+'attempts',attempts+1);setField(sheet,h,row,prefix+'last_attempt',new Date().toISOString());setField(sheet,h,row,prefix+'status','pending');
++ try{
++  const payload=emailFor(d,type);if(!payload.from||!payload.reply_to)throw Error('Sender not configured');
++  const res=resend('/emails','post',payload,'i4a/'+d.order_ref+'/'+type);
++  if(res.code>=200&&res.code<300&&res.data.id){setField(sheet,h,row,prefix+'id',res.data.id);setField(sheet,h,row,prefix+'status','accepted');}
++  else setField(sheet,h,row,prefix+'status',res.code===429||res.code>=500?'retry_pending':'failed_permanent');
++ }catch(_){setField(sheet,h,row,prefix+'status','retry_pending');}
++}
++function retryEmailNotifications(){
++ const lock=LockService.getScriptLock();if(!lock.tryLock(1000))return;
++ try{const sheet=getSheet(),h=getHeaders(sheet),count=sheet.getLastRow()-1;if(count<1)return;const values=sheet.getRange(2,1,count,h.length).getDisplayValues();let processed=0;
++ for(let i=0;i<values.length&&processed<50;i++){for(const type of ['internal','customer']){const status=values[i][h.indexOf(type+'_email_status')];if(['pending','retry_pending','accepted','sent','delivery_delayed','queued'].includes(status)){sendOrCheck(sheet,h,i+2,type);processed++;}}}
++ }finally{lock.releaseLock();}
++}
++function installRetryTrigger(){if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='retryEmailNotifications'))ScriptApp.newTrigger('retryEmailNotifications').timeBased().everyMinutes(5).create();}
+--- /dev/null
++++ b/tests/corrections.test.mjs
+@@ -0,0 +1,10 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
++import {requiresProviderSsn,isAdultDob} from '../src/lib/client/identity-requirements.mjs';import {prepareLead} from '../src/lib/client/lead-payload.mjs';
++const code=readFileSync(new URL('../appscript/Code.gs',import.meta.url),'utf8');
++const headers=['timestamp','first_name','last_name','address','city','state','zip','email','phone','dob','ssn','install_date','provider','plan','need','form_type','subject','message','page_url','order_ref'];
++const fake={form_type:'signup',order_ref:'IA-'+'A'.repeat(32),first_name:'QA',last_name:'Test',phone:'5135550100',email:'qa@example.test',address:'123 Test Street',city:'Cincinnati',state:'OH',zip:'45240',dob:'1990-03-01',provider:'Spectrum',provider_slug:'spectrum',plan:'500 Mbps',need:'new-service',install_date:'2026-12-08',adult_confirmed:'true',consent_version:'service-request-test',identity_verification_required:'true',identity_verification_status:'provided',ssn:'000000000'};
++test('provider variants and switch back to all non-required providers',()=>{for(const p of ['verizon','verizon-fios','verizon-5g','fios','kinetic','windstream','kinetic-fiber','spectrum','charter-spectrum','att','att-fiber','att-air','AT&T Internet Air'])assert.equal(requiresProviderSsn(p),true,p);for(const p of ['frontier','brightspeed','optimum','xfinity','tmobile-fiber','metronet','tmobile-5g','starlink','other',''])assert.equal(requiresProviderSsn(p),false,p)});
++test('DOB exact calendar and age boundary',()=>{const now=new Date(2026,11,3);for(const d of ['', '2008-12-04','2000-02-30','2028-01-01','1900-02-29'])assert.equal(isAdultDob(d,now),false,d);for(const d of ['2008-12-03','2000-02-29','1990-03-01'])assert.equal(isAdultDob(d,now),true,d)});
++test('client payload carries DOB, preserves required fields, requires full SSN only for the specified providers and rejects conflicting requirements',()=>{assert.equal(prepareLead(fake,'https://internet-4-all.com/').dob,fake.dob);assert.equal(prepareLead({...fake,dob:''},'/'),null);assert.equal(prepareLead({...fake,ssn:'synthetic'},'/'),null);assert.equal(prepareLead({...fake,ssn:''},'/'),null);assert.equal(prepareLead(fake,'/').ssn,'000000000');assert.equal(prepareLead({...fake,provider_slug:'frontier'},'/'),null);assert.ok(prepareLead({...fake,provider_slug:'frontier',provider:'Frontier',identity_verification_required:'false',identity_verification_status:'not_required',ssn:undefined},'/'));assert.ok(prepareLead({...fake,provider:'Other / Not sure yet',provider_slug:'other',requested_provider_slug:'verizon-5g'},'/'))});
++test('server header map preserves 20 original columns and appends only missing names',()=>{let h=[...headers],writes=[];const sheet={getLastColumn:()=>h.length,getMaxColumns:()=>100,getRange:(row,col,_,width)=>({getDisplayValues:()=>[h.slice(0,width)],setValue:v=>{writes.push([row,col,v]);h[col-1]=v}})};const c=vm.createContext({});vm.runInContext(code,c);c.getHeaders(sheet);assert.deepEqual(h.slice(0,20),headers);assert.equal(writes.length,18);assert.ok(writes.every(x=>x[1]>20));c.getHeaders(sheet);assert.equal(writes.length,18);h[9]='changed';assert.throws(()=>c.getHeaders(sheet));});
++test('receiver validates and internal mail includes all supplied order fields for internal recipient only',()=>{const c=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>k==='RESEND_FROM_EMAIL'?'Internet 4 ALL <test@example.test>':'test@example.test'})}});vm.runInContext(code,c);const d=c.normalize(fake);assert.equal(d.dob,fake.dob);assert.throws(()=>c.normalize({...fake,ssn:'synthetic'}));assert.equal(d.ssn,'000000000');const mail=c.emailFor(d,'internal');for(const v of [fake.dob,fake.ssn,fake.order_ref,fake.provider,fake.plan,fake.install_date,fake.address,fake.email])assert.ok(mail.html.includes(v),v);assert.ok(c.emailFor(d,'customer').html.includes(fake.order_ref));assert.ok(!c.emailFor(d,'customer').html.includes(fake.ssn));assert.equal(mail.to[0],'gamblerspassion@gmail.com');});

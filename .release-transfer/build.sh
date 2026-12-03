@@ -17,9 +17,9 @@ for (const [path, hash] of Object.entries(manifest)) {
 }
 console.log('Verified all 1222 deployment-source files.');
 JS
-# Apply only the favicon and performance changes.
+# Apply the verified signup, receiver, favicon and performance changes.
 cd ..
-printf '%s  %s\n' 'c794947b92af4e981901c236ba6bf7138a2a5dd114a469dc5861236ea7540219' 'corrections/changes.patch' | sha256sum -c -
+printf '%s  %s\n' '8fcc14c22f026cde5f2e8e767b0e1ed0969a07e5ad32ef144af40e19d6add484' 'corrections/changes.patch' | sha256sum -c -
 printf '%s  %s\n' 'f0debd50802f9b83fbb4cdef14ee2784f87dd37722d87ed6d25062e4f98718e8' 'corrections/favicons.zip' | sha256sum -c -
 patch -p1 -d release --batch --forward < corrections/changes.patch
 unzip -oq corrections/favicons.zip 'public/*' -d release
@@ -32,4 +32,5 @@ for(const [p,h] of Object.entries(m))if(crypto.createHash('sha256').update(fs.re
 console.log('Verified correction overlay: '+Object.keys(m).length+' files');
 JS
 npm ci --no-audit --no-fund
+node --test tests/corrections.test.mjs
 npm run build
