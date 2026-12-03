@@ -31,6 +31,8 @@ const m=JSON.parse(fs.readFileSync('../corrections/manifest.json','utf8'));
 for(const [p,h] of Object.entries(m))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw new Error('Correction mismatch '+p);
 console.log('Verified correction overlay: '+Object.keys(m).length+' files');
 JS
+printf '%s  %s\n' 'cdc27e40c88dbe2372fa40fa7cdd56aa5071163b0b607566bd822e9f495d76c7' '../corrections/approved-cards-v4.json' | sha256sum -c -
+node ../corrections/apply-approved-cards-v4.mjs
 npm ci --no-audit --no-fund
 node --test tests/corrections.test.mjs
 npm run build
