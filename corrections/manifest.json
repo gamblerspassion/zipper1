@@ -3,7 +3,7 @@
   "src/lib/commercial-market.mjs": "87e6422a8d479de01ae053e71977ec01ece59f77fda044cc3f48c4c9a790bf49",
   "src/lib/client/identity-requirements.mjs": "9e202a8de79676a4f2baf108e41d728746f4fcbe4cf05de4dc8c6a45c0ef53d2",
   "src/lib/client/lead-payload.mjs": "0e2abe8b85944cd65efc15e8fd390b89266c74ba535d5a5d809dce19327841ee",
-  "src/lib/client/submit-lead.ts": "ef3b663b9be2303137321e7b82d1993412771fd24705406a66538affa8e01f54",
+  "src/lib/client/submit-lead.ts": "6ea08f020c14e94ebfda743c11adef6e24ca0c02f827d87cab5678cea09cc2c0",
   "appscript/Code.gs": "0061429c274d8757927e910d033b3fbc4c5556d33667f38fae0fd95d587d98a2",
   "tests/corrections.test.mjs": "02091f7b30ff7dd06fdd560d91defbbed1b7d602c57def7518f72612fb910141",
   "public/android-chrome-192x192.png": "b4c4341f870cba5baeaf3e4a4abf608042df079f8a1cd379ecece673324934bc",

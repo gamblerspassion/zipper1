@@ -193,11 +193,10 @@
   return clean;
 --- a/src/lib/client/submit-lead.ts
 +++ b/src/lib/client/submit-lead.ts
-@@ -2,9 +2,11 @@
+@@ -2,9 +2,10 @@
  import {deliverLead} from './lead-receipt.mjs';
  import {prepareLead} from './lead-payload.mjs';
  const SHEET_URL = import.meta.env.PUBLIC_LEAD_WEBHOOK_URL || '';
-+const RECEIVER_VERSION=import.meta.env.PUBLIC_LEAD_RECEIVER_VERSION || '';
  const ACKNOWLEDGEMENT = import.meta.env.PUBLIC_LEAD_ACKNOWLEDGEMENT === 'true';
  export interface LeadData {
    form_type: 'signup' | 'contact';
@@ -205,15 +204,6 @@
    order_ref: string;
    adult_confirmed: string;
    consent_version: string;
-@@ -17,7 +19,7 @@
- }
- export async function submitLead(data: LeadData): Promise<{status:'not_sent'|'unconfirmed'|'acknowledged'}> {
-   const clean = prepareLead(data, window.location.origin + window.location.pathname);
--  if (!clean || !SHEET_URL) return {status:'not_sent'};
-+  if (!clean || !SHEET_URL || RECEIVER_VERSION !== 'i4a-safe-v2') return {status:'not_sent'};
-   const receipt = await deliverLead(SHEET_URL,clean,{acknowledgement:ACKNOWLEDGEMENT});
-   return {status:receipt.status as 'not_sent'|'unconfirmed'|'acknowledged'};
- }
 --- /dev/null
 +++ b/appscript/Code.gs
 @@ -0,0 +1,85 @@
