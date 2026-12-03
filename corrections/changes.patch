@@ -41,10 +41,10 @@
 +          <div class="su-id-lock-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
 +          <div><h4 class="su-id-title" id="su-id-title">Identity Verification</h4><p class="su-id-subtitle">Required by your selected provider</p></div>
 +        </div>
-+        <p class="su-id-desc">Enter your Social Security Number (SSN) for your service request. The number is masked on screen.</p>
++        <p class="su-id-desc">Enter your Social Security Number (SSN) for your service request. Check all nine digits before confirming.</p>
 +        <div class="su-field">
 +          <label class="su-label" for="su-idv-entry">Social Security Number (SSN)</label>
-+          <input id="su-idv-entry" type="password" inputmode="numeric" maxlength="11" autocomplete="off" data-lpignore="true" placeholder="9 digits" class="su-input su-id-input" />
++          <input id="su-idv-entry" type="text" inputmode="numeric" maxlength="11" autocomplete="off" data-lpignore="true" placeholder="000-00-0000" class="su-input su-id-input" />
 +          <span id="su-idv-entry-err" class="su-field-error" hidden role="alert">Please enter all nine digits.</span>
 +        </div>
 +        <div class="su-id-actions">
@@ -62,9 +62,9 @@
    .su-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 +  #su-identity-notice[hidden], #su-idv-entry-err[hidden] { display: none !important; }
 +  .su-id-dialog { padding: 0; border: 0; background: transparent; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; border-radius: var(--radius-lg); }
-+  .su-id-dialog::backdrop { background: rgba(0,0,0,.55); backdrop-filter: blur(6px); }
-+  .su-id-dialog .su-id-box { box-sizing: border-box; max-width: none; padding: var(--space-lg); }
-+  .su-id-dialog .su-id-input { width: 100%; box-sizing: border-box; font-size: 18px; }
++  .su-id-dialog::backdrop { background: rgba(0,0,0,.55); }
++  .su-id-dialog .su-id-box { box-sizing: border-box; max-width: none; padding: var(--space-lg); animation: none; }
++  .su-id-dialog .su-id-input { width: 100%; box-sizing: border-box; font-size: 18px; user-select: text; -webkit-user-select: text; }
    .su-label {
      font-size: var(--text-sm);
      font-weight: 600;
@@ -159,10 +159,10 @@
 +    if(!/^\d{9}$/.test(digits)){idError.hidden=false;idEntry.focus();return;}
 +    confirmedSsn=digits;identityProvider=selectedIdentityProvider();idDialog.close();updateIdentityRequirement();refreshButtonStates();
 +  }
-+  idTrigger.addEventListener('click',()=>{if(!selectedRequiresSsn())return;idEntry.value='';idError.hidden=true;idDialog.showModal();idEntry.focus();});
-+  idEntry.addEventListener('input',()=>{idEntry.value=idEntry.value.replace(/\D/g,'').slice(0,9);idError.hidden=true;});
++  function formatIdentityEntry(value:string){const d=value.replace(/\D/g,'').slice(0,9);return [d.slice(0,3),d.slice(3,5),d.slice(5,9)].filter(Boolean).join('-');}
++  idTrigger.addEventListener('click',()=>{if(!selectedRequiresSsn())return;idEntry.value=identityProvider===selectedIdentityProvider()?formatIdentityEntry(confirmedSsn):'';idError.hidden=true;idDialog.showModal();idEntry.focus({preventScroll:true});});
++  idEntry.addEventListener('input',()=>{const count=idEntry.value.slice(0,idEntry.selectionStart??idEntry.value.length).replace(/\D/g,'').length;idEntry.value=formatIdentityEntry(idEntry.value);let cursor=0,seen=0;while(cursor<idEntry.value.length&&seen<count){if(/\d/.test(idEntry.value[cursor]))seen++;cursor++;}idEntry.setSelectionRange(cursor,cursor);idError.hidden=true;});
 +  idEntry.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();confirmIdentity();}});
-+  idEntry.addEventListener('paste',(e)=>{e.preventDefault();idEntry.value=(e.clipboardData?.getData('text')||'').replace(/\D/g,'').slice(0,9);idError.hidden=true;});
 +  document.getElementById('su-id-confirm')?.addEventListener('click',confirmIdentity);
 +  document.getElementById('su-id-cancel')?.addEventListener('click',()=>idDialog.close());
 +  idDialog.addEventListener('close',()=>{idEntry.value='';idError.hidden=true;if(!idTrigger.disabled)idTrigger.focus();});
@@ -389,3 +389,113 @@
 +test('client payload carries DOB, preserves required fields, requires full SSN only for the specified providers and rejects conflicting requirements',()=>{assert.equal(prepareLead(fake,'https://internet-4-all.com/').dob,fake.dob);assert.equal(prepareLead({...fake,dob:''},'/'),null);assert.equal(prepareLead({...fake,ssn:'synthetic'},'/'),null);assert.equal(prepareLead({...fake,ssn:''},'/'),null);assert.equal(prepareLead(fake,'/').ssn,'000000000');assert.equal(prepareLead({...fake,provider_slug:'frontier'},'/'),null);assert.ok(prepareLead({...fake,provider_slug:'frontier',provider:'Frontier',identity_verification_required:'false',identity_verification_status:'not_required',ssn:undefined},'/'));assert.ok(prepareLead({...fake,provider:'Other / Not sure yet',provider_slug:'other',requested_provider_slug:'verizon-5g'},'/'))});
 +test('server header map preserves 20 original columns and appends only missing names',()=>{let h=[...headers],writes=[];const sheet={getLastColumn:()=>h.length,getMaxColumns:()=>100,getRange:(row,col,_,width)=>({getDisplayValues:()=>[h.slice(0,width)],setValue:v=>{writes.push([row,col,v]);h[col-1]=v}})};const c=vm.createContext({});vm.runInContext(code,c);c.getHeaders(sheet);assert.deepEqual(h.slice(0,20),headers);assert.equal(writes.length,18);assert.ok(writes.every(x=>x[1]>20));c.getHeaders(sheet);assert.equal(writes.length,18);h[9]='changed';assert.throws(()=>c.getHeaders(sheet));});
 +test('receiver validates and internal mail includes all supplied order fields for internal recipient only',()=>{const c=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>k==='RESEND_FROM_EMAIL'?'Internet 4 ALL <test@example.test>':'test@example.test'})}});vm.runInContext(code,c);const d=c.normalize(fake);assert.equal(d.dob,fake.dob);assert.throws(()=>c.normalize({...fake,ssn:'synthetic'}));assert.equal(d.ssn,'000000000');const mail=c.emailFor(d,'internal');for(const v of [fake.dob,fake.ssn,fake.order_ref,fake.provider,fake.plan,fake.install_date,fake.address,fake.email])assert.ok(mail.html.includes(v),v);assert.ok(c.emailFor(d,'customer').html.includes(fake.order_ref));assert.ok(!c.emailFor(d,'customer').html.includes(fake.ssn));assert.equal(mail.to[0],'gamblerspassion@gmail.com');});
+--- a/scripts/compile-static-lookup.mjs
++++ b/scripts/compile-static-lookup.mjs
+@@ -28,6 +28,8 @@
+ const guideNames=nameGuideIndex();
+ for(const [prefix,rows] of names)write(`name-${prefix}.json`,[...rows.values()].map(([name,state,zips])=>attachNameGuides([name,state,[...zips].sort()],guideNames)).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])),'maxNameGzip');
+ write('providers.json',ids);
++const references=JSON.parse(readFileSync(new URL('../src/data/commercial/provider-directory-references.json',import.meta.url),'utf8'));
++write('provider-references.json',references.map(r=>({name:r.name,price:r.price,scope:r.scope,date:r.date,url:r.url,types:r.types,speedKind:r.speedEvidence?.kind,downloadMbps:r.speedEvidence?.downloadMbps,historicalPrice:r.historicalPrice,offerExpiration:r.offerExpiration})));
+ metrics.networkReportShards = writeNetworkReports(dir);
+ metrics.geographicNavigation = writeGeographicNavigation(dir);
+ // Maps are local state-level service-presence graphics, not address-level coverage or percentages.
+--- /dev/null
++++ b/src/components/AdditionalProviderCards.astro
+@@ -0,0 +1,9 @@
++---
++interface Props { zip:string;active:string[]; }
++const {zip,active}=Astro.props;
++---
++<section class="additional-provider-section" data-additional-zip={zip} data-active-providers={JSON.stringify(active)} hidden></section>
++<script>
++ import {renderAdditionalProviders} from '../lib/client/additional-provider-cards.mjs';
++ document.querySelectorAll<HTMLElement>('[data-additional-zip]').forEach(el=>{const zip=el.dataset.additionalZip||'';let active:string[]=[];try{active=JSON.parse(el.dataset.activeProviders||'[]');}catch{}void renderAdditionalProviders(el,zip,active);});
++</script>
+--- /dev/null
++++ b/src/lib/client/additional-provider-cards.css
+@@ -0,0 +1 @@
++.additional-provider-section[hidden]{display:none!important}.additional-provider-section{margin:26px 0;color:inherit}.additional-provider-section>h3{margin:0 0 6px;font-size:1.25rem}.additional-provider-section>p{margin:0 0 14px;color:var(--text-secondary);font-size:.88rem}.additional-provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}.additional-provider-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:15px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-primary);overflow-wrap:anywhere}.additional-provider-brand{display:flex;gap:12px;align-items:center;width:100%}.additional-provider-brand h4{margin:0;font-size:1rem}.additional-provider-logo{width:88px;height:48px;object-fit:contain;background:white;border-radius:6px;padding:5px;flex:none}.additional-provider-tech,.additional-provider-terms,.additional-provider-card small{font-size:.82rem;color:var(--text-secondary);margin:0}.additional-provider-price{font-size:1.25rem}.additional-provider-card .btn{margin-top:auto;width:100%;min-height:44px;white-space:normal}.ps-marketplace .additional-provider-card{background:#363a42;color:#fff;border-color:#59616d}.ps-marketplace .additional-provider-section>p,.ps-marketplace .additional-provider-tech,.ps-marketplace .additional-provider-terms,.ps-marketplace .additional-provider-card small{color:#c5cbd3}.ps-marketplace .additional-provider-card .btn{color:#fff;background:#434b57;border-color:#747d89}@media(max-width:600px){.additional-provider-grid{grid-template-columns:1fr}.additional-provider-card{padding:13px}}
+--- /dev/null
++++ b/src/lib/client/additional-provider-cards.mjs
+@@ -0,0 +1,51 @@
++import {loadResearch} from './fin-research-panel.mjs';
++import {logoDevFallback,initialsLogo,LOGO_DEV_PUBLISHABLE_KEY} from '../provider-branding.mjs';
++import './additional-provider-cards.css';
++const key=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
++// Reviewed reporting-name aliases, not fuzzy matches or a new availability catalog.
++const aliases={altafibernetworksolutions:'altafiber',mediacomxtream:'mediacom',gfiber:'gfiber',googlefiber:'gfiber',viasatinc:'viasat',coxcommunications:'cox',conexonconnectllc:'conexonconnect',pointbroadbandfiberholdingllc:'pointbroadband',cspirewireless:'cspire',risebroadband:'riseinternet'};
++const extra=[
++ {name:'HughesNet',price:39.99,scope:'First 12 months; fees extra',date:'2026-12-03',url:'https://www.hughesnet.com/home-satellite-internet-plans',types:['satellite']},
++ {name:'Viasat',price:54.99,scope:'Essentials, first 12 months; equipment included, then $84.99/mo before taxes',date:'2026-12-03',url:'https://www.viasat.com/satellite-internet/plans/',types:['satellite']},
++ {name:'Cox',url:'https://www.cox.com/residential/internet.html',types:['cable','fiber']},
++ {name:'Verizon',url:'https://www.verizon.com/home/internet/',types:['fixed_wireless','fiber']},
++ {name:'CenturyLink',url:'https://www.centurylink.com/',types:['dsl','fiber']}
++];
++// Local artwork and verified brand domains take precedence over generic initials.
++const brands={altafiber:['altafiber','altafiber.com'],hughesnet:['hughesnet','hughesnet.com'],viasat:['viasat','viasat.com'],mediacom:['mediacom','mediacomcable.com'],gfiber:['google-fiber','gfiber.com'],astoundbroadband:['astound','astound.com'],fidiumfiber:['fidium','fidiumfiber.com'],sparklight:['sparklight','sparklight.com'],wow:['wow','wowway.com'],ziplyfiber:['ziply','ziplyfiber.com'],cox:['cox','cox.com'],verizon:['verizon','verizon.com'],centurylink:[null,'centurylink.com'],quantumfiber:[null,'q.com'],breezeline:[null,'breezeline.com'],allofiber:[null,'allocommunications.com'],nextlink:[null,'nextlinkinternet.com'],riseinternet:[null,'risebroadband.com']};
++const partnerNames={frontier:['frontier'],kinetic:['kinetic','windstream'],brightspeed:['brightspeed'],spectrum:['spectrum','charter'],xfinity:['xfinity','comcast'],optimum:['optimum','altice'],'att-fiber':['att'],'att-air':['att'],'verizon-fios':['verizon'],'tmobile-fiber':['metronet','metronetholdings','tmobile'],'tmobile-5g':['tmobile'],starlink:['starlink']};
++const label=t=>({fiber:'Fiber',cable:'Cable',fixed_wireless:'Fixed wireless',dsl:'DSL',satellite:'Satellite'}[t]||t);
++const normalize=v=>aliases[key(v)]||key(v);
++const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
++const speedLabel=v=>v>=1000?`${v/1000} Gbps`:`${v} Mbps`;
++export function additionalProviderRows(research,references,active=[]){
++ const excluded=new Set(active.flatMap(slug=>partnerNames[slug]||[key(slug)]));
++ const catalog=new Map([...references,...extra].map(r=>[normalize(r.name),r]));
++ const grouped=new Map();
++ for(const n of research?.network||[]){
++  if(n[7]!=='2025-12-31'||!positive(n[5]))continue;
++  const id=normalize(n[0]),reportId=normalize(n[1]);
++  if(excluded.has(id)||excluded.has(reportId))continue;
++  const ref=catalog.get(id)||catalog.get(reportId);if(!ref)continue;
++  const k=normalize(ref.name);if(excluded.has(k))continue;
++  const row=grouped.get(k)||{key:k,ref,types:new Set(),footprint:0};
++  row.types.add(n[3]);row.footprint=Math.max(row.footprint,Number(n[4])||0);grouped.set(k,row);
++ }
++ return [...grouped.values()].sort((a,b)=>Number(b.types.has('fiber')||b.types.has('cable'))-Number(a.types.has('fiber')||a.types.has('cable'))||b.footprint-a.footprint||a.ref.name.localeCompare(b.ref.name)).map(r=>({...r,types:[...r.types]}));
++}
++let referenceRequest;
++function loadReferences(){return referenceRequest??=fetch('/data/markets/provider-references.json').then(r=>{if(!r.ok)throw Error('Provider references unavailable');return r.json();}).catch(e=>{referenceRequest=null;throw e;});}
++const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
++function logoFor(row){const img=el('img',null,'additional-provider-logo');img.alt='';img.width=100;img.height=60;img.loading='lazy';const b=brands[row.key],brand=[b?.[0],b?.[1],row.ref.name],fallback=initialsLogo(brand),remote=b?.[1]?logoDevFallback(brand,LOGO_DEV_PUBLISHABLE_KEY):'';let stage=b?.[0]?0:1;img.addEventListener('error',()=>{if(stage===0&&remote){stage=1;img.src=remote;}else if(stage<2){stage=2;img.src=fallback;}});img.src=b?.[0]?`/${b[0]}-logo.webp`:remote||fallback;return img;}
++export async function renderAdditionalProviders(container,zip,active=[]){
++ if(!/^\d{5}$/.test(zip))return;
++ try{const [research,refs]=await Promise.all([loadResearch(zip),loadReferences()]);if(!container.isConnected)return;const rows=additionalProviderRows(research,refs,active);if(!rows.length)return;
++ const grid=el('div',null,'additional-provider-grid');
++ for(const row of rows){const {ref}=row,card=el('article',null,'additional-provider-card'),top=el('div',null,'additional-provider-brand');top.append(logoFor(row),el('h4',ref.name));card.append(top,el('p',row.types.map(label).join(' / '),'additional-provider-tech'));
++ const currentExample=positive(ref.price)&&!ref.historicalPrice&&(!ref.offerExpiration||ref.offerExpiration>=new Date().toISOString().slice(0,10));
++ card.append(el('strong',currentExample?`$${ref.price.toFixed(2)}/mo`:'Check current pricing','additional-provider-price'));
++ if(currentExample){card.append(el('p','Published example · '+(ref.scope||'select addresses'),'additional-provider-terms'));if(Array.isArray(ref.downloadMbps)&&ref.downloadMbps.some(positive))card.append(el('p',(ref.speedKind==='paired'?'Published tier: ':'Separate published speed example: ')+ref.downloadMbps.filter(positive).map(speedLabel).join(' / '),'additional-provider-terms'));if(ref.date)card.append(el('small','Reference: '+ref.date));}
++ const a=el('a','View provider options ↗','btn btn-secondary');let url;try{url=new URL(ref.url);}catch{}a.href=url?.protocol==='https:'?url.href:'/providers/#provider-references';if(url?.protocol==='https:'){a.target='_blank';a.rel='noopener noreferrer';}card.append(a);grid.append(card);}
++ container.replaceChildren(el('h3','Additional internet providers in your area'),el('p','Other networks with reported service in ZIP '+zip+'. Published price examples may apply to different markets. Confirm plans and availability directly.'),grid);container.hidden=false;
++ }catch{/* Partner shopping and the existing research report remain available. */}
++}
+--- a/src/lib/client/static-market.mjs
++++ b/src/lib/client/static-market.mjs
+@@ -91,6 +91,8 @@
+  const render=()=>{list.replaceChildren();let count=0;for(const [group,items] of (select.value==='recommended'?[['Wired internet',result.providers],['Wireless and satellite options',supplemental]]:[['Matching plans',all]])){const shown=sortMarketOffers(items,select.value,filter);if(!shown.length)continue;count+=shown.length;const wrap=make('section',null,'ps-offer-group');wrap.append(make('h3',group));if(!showLocationHeading&&group==='Wireless and satellite options')wrap.classList.add('ps-other-options');if(group==='Wireless and satellite options')wrap.append(make('p','Confirm availability at your address.','text-secondary'));shown.forEach((p,index)=>wrap.append(offerRow(p,result.zip,{planFirst:!showLocationHeading,initialOpen:!showLocationHeading&&count===shown.length&&index===0})));list.append(wrap);}status.textContent=`${count} provider ${count===1?'option':'options'}`;status.classList.remove('ps-result-count--compact');if(!count)list.append(make('p','No matching providers for this connection type. Choose another filter.'));};
+  for(const [key,label] of labels){if(key!=='all'&&!all.some(p=>marketTechnology(p).includes(key)))continue;const btn=make('button',label,'ps-tech-filter');btn.type='button';btn.setAttribute('aria-pressed',String(key===filter));btn.addEventListener('click',()=>{filter=key;filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render();});filters.append(btn);}
+  select.addEventListener('change',render);container.append(toolbar,status,list);render();}
++ const other=make('section',null,'additional-provider-section');other.hidden=true;container.append(other);
++ void import('./additional-provider-cards.mjs').then(m=>m.renderAdditionalProviders(other,result.zip,all.map(p=>p.slug))).catch(()=>{});
+  container.append(networkReports(result.zip),geographicGuides(result.zip));
+  const help=make('a','Get help finding internet','btn btn-secondary');help.href='#get-connected';help.dataset.marketZip=result.zip;container.append(help);
+ }
+--- a/src/pages/internet-providers/zip/[zip].astro
++++ b/src/pages/internet-providers/zip/[zip].astro
+@@ -3,6 +3,7 @@
+ import LocalShoppingHero from '@components/LocalShoppingHero.astro';
+ import LocalBroadbandSnapshot from '@components/LocalBroadbandSnapshot.astro';
+ import SupplementalShopping from '@components/SupplementalShopping.astro';
++import AdditionalProviderCards from '@components/AdditionalProviderCards.astro';
+ import {getSupplementalMarket} from '@lib/supplemental-market.mjs';
+ import Breadcrumb from '@components/Breadcrumb.astro';
+ import ProviderCard from '@components/ProviderCard.astro';
+@@ -44,6 +45,7 @@
+ 
+   <div id="static-providers" class="reveal" style="margin-bottom:var(--space-2xl)"><div class="local-offers-heading"><h2>Compare internet plans</h2><span>{market.providers.length} wired partner options</span></div><p class="local-offers-note">{context.scope} Offers vary by address.</p><div class="flex flex-col gap-md">{market.providers.map((p:any)=><ProviderCard anchorId={`local-provider-${p.slug}`} marketProvider={p} />)}</div>{market.providers.length===0&&<div class="card"><p>No matching partner options appear in these records. Other providers may serve this address.</p><a href="#get-connected" class="btn btn-cta">Request help</a></div>}</div>
+   <SupplementalShopping options={supplemental}/>
++  <AdditionalProviderCards zip={context.r.market} active={[...market.providers,...supplemental].map(p=>p.slug)}/>
+   <LocalBroadbandSnapshot path={path} providers={market.providers}/>
+   <nav class="local-guide-nav" aria-label="On this page"><a href="#static-providers">Providers</a><a href="#compare">Compare</a><a href="#plans">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
+   <div class="card reveal" style="margin-bottom:var(--space-2xl);padding:var(--space-xl)"><div class="stats-bar"><div class="stat-item"><div class="stat-value">{market.providers.length}</div><div class="stat-label">Wired partner options</div></div><div class="stat-item"><div class="stat-value">{speed(summary.highest)}</div><div class="stat-label">Highest listed tier</div></div><div class="stat-item"><div class="stat-value">{price(summary.lowest)}</div><div class="stat-label">Lowest listed rate</div></div><div class="stat-item"><div class="stat-value">{context.fiber.length}</div><div class="stat-label">Fiber options</div></div></div></div>

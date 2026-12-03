@@ -1,5 +1,5 @@
 {
-  "src/components/SignUpForm.astro": "628bcf68a3df955cef22ae847007f93ed5e584c5f599f6ac50e4185389b1bede",
+  "src/components/SignUpForm.astro": "12cdae833f77b2e0ab19a6dfa13fca4bc21cdb5a68b0971de158fe74111bb379",
   "src/lib/commercial-market.mjs": "87e6422a8d479de01ae053e71977ec01ece59f77fda044cc3f48c4c9a790bf49",
   "src/lib/client/identity-requirements.mjs": "aa0df200d986de2f64400a3882baa3395fae09a88f70254fd96269a4d7702283",
   "src/lib/client/lead-payload.mjs": "0e2abe8b85944cd65efc15e8fd390b89266c74ba535d5a5d809dce19327841ee",
@@ -23,5 +23,11 @@
   "public/favicon-96x96.png": "fcef8280e5b051df023a1bad527de36a4a05feed6b9d978e42b9a2e089fea109",
   "public/favicon.ico": "0886dbc92805b03cf2a63fb645e9ddd0386b22fdf74563338cd3441ca16e7425",
   "public/favicon.svg": "508c3b8e71e6699b2d951b9e7f6b0247f3148a392d1d1ad1f44c1b79cab9a0e8",
-  "public/site.webmanifest": "fc3300fd0ce7746f04f83cf2c2d0a538c795576ca0e2231acd41a82c152e8db6"
+  "public/site.webmanifest": "fc3300fd0ce7746f04f83cf2c2d0a538c795576ca0e2231acd41a82c152e8db6",
+  "scripts/compile-static-lookup.mjs": "b547e49472fe9fc2790fd3b17d72c17a15acd3e641ba98c8d00d23cdf1ea3964",
+  "src/components/AdditionalProviderCards.astro": "07cde75ba86110149d156d7060c987d788f3da92a66ff78851a0ac93572fb57b",
+  "src/lib/client/additional-provider-cards.css": "5418b1ab1216d98c8076a38eba3c4f3d97e41f851077b727b72da140e6220c92",
+  "src/lib/client/additional-provider-cards.mjs": "c91a5014e67704a9b076d20af848b1bb0d5ae63680bd49b3ef6f89f1cb887301",
+  "src/lib/client/static-market.mjs": "d64684536e4d0cf6f45557e97965ee6175518c5821ebe83aed99be8ac713fd9a",
+  "src/pages/internet-providers/zip/[zip].astro": "ce5513a11e21105ffaf0ac9382db747f2e4f50004758c6261fa415592f8f9d6f"
 }
