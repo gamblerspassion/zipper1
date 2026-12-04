@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const path='src/components/ProviderCityIntelligence.astro';
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+const original=fs.readFileSync(path,'utf8');
+if(sha(original)!=='4f3aa0723a36503b62df0f066d5da78d36571c6dc2d52a729484aeb1c3139d50')throw Error('Unexpected provider-city template baseline');
+const fixed=original.replace("{data.noWiredEvidence?` and ${data.noWiredEvidence} have a research profile without a fiber or cable record`:''}. {data.profileCount<data.covered.length?'Some areas lack a research profile. ':''}{data.wiredContextCount?'Compare wired upload capabilities and installation requirements if those networks reach your home.':'Consider the available wireless or satellite options if a wired connection does not reach your home.'}",'{wiredEvidenceSuffix}. {missingProfileNote}{wiredAdvice}').replace('const money=',"const wiredEvidenceSuffix = data.noWiredEvidence ? ` and ${data.noWiredEvidence} have a research profile without a fiber or cable record` : '';\nconst missingProfileNote = data.profileCount < data.covered.length ? 'Some areas lack a research profile. ' : '';\nconst wiredAdvice = data.wiredContextCount ? 'Compare wired upload capabilities and installation requirements if those networks reach your home.' : 'Consider the available wireless or satellite options if a wired connection does not reach your home.';\nconst money=");
+if(sha(fixed)!=='03d21f2fe5e479fac2baa41007f8edd17b267cf84c7e395c7946bcb364ba85de')throw Error('Unexpected provider-city template result');
+fs.writeFileSync(path,fixed);
+console.log('Verified provider-city Astro expression repair');
