@@ -59,6 +59,56 @@ printf '%s  %s\n' '38fd6dba64cb785835e530a81fe20508ea1e6160c54ac1a090a73db1962ac
 node ../corrections/geographic-recovery/apply-provider-city-content.mjs
 printf '%s  %s\n' 'b1c9fc4afb77c5f219d339f1fab41ceb6138ebd3b749e18e6c185a106138559f' '../corrections/geographic-recovery/apply-release-final-publication.mjs' | sha256sum -c -
 node ../corrections/geographic-recovery/apply-release-final-publication.mjs
+# Reconcile the seven supplemental cheap-state shopping routes with publication policy.
+node --input-type=module - <<'JS'
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+const file='src/lib/seo-publication.mjs';
+let source=fs.readFileSync(file,'utf8');
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+if(sha(source)!=='73689b14f5acb01b12db0d93ea5bf613aecdde6941ab3b4c6aec435632ac4bfe')throw Error('Unexpected reviewed publication source');
+function edit(s,a,b){if(s.split(a).length!==2)throw Error('Unexpected publication source: '+a);return s.replace(a,b);}
+source=edit(source,"getCommercialProviders,getZipMarket} from './commercial-market.mjs';","getCommercialProviders,getZipMarket,getStateMarket} from './commercial-market.mjs';");
+source=edit(source,"listSupplementalExpansionPaths,getSupplementalExpansionFamily} from './supplemental-local.mjs';","listSupplementalExpansionPaths,getSupplementalExpansionFamily,expansionStateDirectory} from './supplemental-local.mjs';");
+// Keep the original inventory, ledger and redirect checksum checks exactly as supplied.
+// Only after those checks, explicitly register the additional evidence-backed shopping routes.
+source=edit(source,'export function listLegacySeoDispositions(){return legacyRows;}',[
+'const reviewedLegacyRows=legacyRows.slice();',
+'const supplementalCheapStates=[];',
+'for(const {state,path:parent} of expansionStateDirectory()){',
+' const p="/cheap-internet/"+state.toLowerCase();',
+' if(decisions.has(p)){if(decisions.get(p).family!=="cheap-state"||decisions.get(p).decision!=="INDEX")throw Error("Cheap-state publication collision "+p);continue;}',
+' const market=getStateMarket(state);',
+' if(!/^[A-Z]{2}$/.test(state)||!market||market.state!==state||!market.zips.length||decisions.get(parent)?.decision!=="INDEX"||redirectSources.has(p))throw Error("Unverified supplemental cheap-state route "+p);',
+' utility(p,"cheap-state","SUPPLEMENTAL_STATE_SHOPPING_GUIDE");',
+' supplementalCheapStates.push(p);',
+' const i=legacyRows.findIndex(r=>r.path===p);',
+' if(i>=0){if(legacyRows[i].action==="EXACT_REDIRECT"||legacyRows[i].action==="RETAIN_INDEXABLE")throw Error("Reviewed historical route collision "+p);legacyRows[i]={...legacyRows[i],action:"RETAIN_SHOPPING_OR_REVIEW",reason:decisions.get(p).reason,destination:null};}',
+'}',
+'if(supplementalCheapStates.length!==7||!supplementalCheapStates.includes("/cheap-internet/ak")||!supplementalCheapStates.includes("/cheap-internet/hi")||listRenderablePaths().length!==56645||listIndexablePaths().length!==48731)throw Error("Unexpected supplemental cheap-state publication delta: "+JSON.stringify(supplementalCheapStates));',
+'export function listSupplementalCheapStatePaths(){return [...supplementalCheapStates].sort();}',
+'export function listReviewedLegacySeoDispositions(){return reviewedLegacyRows.slice();}',
+'export function listLegacySeoDispositions(){return legacyRows;}'
+].join('\n'));
+fs.writeFileSync(file,source);
+// Explicitly account for the seven retained shopper routes in the existing regression tests.
+for(const name of ['geographic-final-target-seo','geographic-recovery-expansion','geographic-recovery-neighborhood','geographic-recovery-directory','seo-publication']){
+ const p='tests/'+name+'.test.mjs';let s=fs.readFileSync(p,'utf8');
+ s=edit(s,'assert.equal(listRenderablePaths().length,56638)','assert.equal(listRenderablePaths().length,56645)');
+ if(name==='seo-publication'){
+  s=edit(s,'assert.equal(createHash(\'sha256\').update(JSON.stringify(rows)).digest(\'hex\'),','assert.equal(createHash(\'sha256\').update(JSON.stringify(listReviewedLegacySeoDispositions())).digest(\'hex\'),');
+  s=edit(s,'import {validatePage} from','import {listReviewedLegacySeoDispositions,listSupplementalCheapStatePaths} from \'../src/lib/seo-publication.mjs\';\nimport {validatePage} from');
+  s+='\ntest("supplemental cheap-state pages reconcile exactly and do not change reviewed indexing or unrelated historical decisions",()=>{const paths=listSupplementalCheapStatePaths(),changed=new Set(paths),before=new Map(listReviewedLegacySeoDispositions().map(r=>[r.path,r])),after=listLegacySeoDispositions();assert.equal(paths.length,7);assert.equal(after.length,before.size);for(const p of paths){assert.equal(getSeoDisposition(p).decision,"NOINDEX_FOLLOW");assert.ok(listRenderablePaths().includes(p));assert.ok(!listIndexablePaths().includes(p));}for(const row of after){const old=before.get(row.path);if(changed.has(row.path)){assert.equal(row.action,"RETAIN_SHOPPING_OR_REVIEW");assert.equal(row.destination,null);assert.equal(row.reason,"SUPPLEMENTAL_STATE_SHOPPING_GUIDE");}else assert.deepEqual(row,old);}});\n';
+ }
+ fs.writeFileSync(p,s);
+}
+// Ensure the restored MetroNet brand family has a sitemap bucket, if not already defined.
+const sitemap='scripts/generate-sitemap.mjs';
+let s=fs.readFileSync(sitemap,'utf8');
+if(!/['"]provider-legacy-brand['"]\s*:/.test(s))s=edit(s,"'historical-provider':'providers'","'historical-provider':'providers','provider-legacy-brand':'providers'");
+fs.writeFileSync(sitemap,s);
+console.log('Registered supplemental state shopping pages without changing the reviewed index or redirect inventory.');
+JS
 node ../corrections/geographic-recovery/fix-provider-city-astro.mjs
 # Repair the expanded state-directory / original-template market mismatch without removing routes.
 node --input-type=module - <<'JS'
@@ -101,6 +151,34 @@ console.log('Repaired cheap-state market lookup; original state URL inventory re
 JS
 npm ci --no-audit --no-fund
 npm run prebuild
+# Validate full publication planning before spending time generating tens of thousands of pages.
+node --input-type=module - <<'JS'
+import assert from 'node:assert/strict';
+import {stateDirectory} from './src/lib/market-context.mjs';
+import {canonicalFor,getSeoDisposition,listRenderablePaths,listIndexablePaths,listSupplementalCheapStatePaths,listProposedRedirects,listUnresolvedPositivePaths} from './src/lib/seo-publication.mjs';
+import {planSitemapParts,validatePage,planNetlifyRedirects} from './scripts/generate-sitemap.mjs';
+const rendered=new Set(listRenderablePaths()), indexed=listIndexablePaths(), routes=stateDirectory().map(s=>'/cheap-internet/'+s.state.toLowerCase());
+const registeredCheap=[...rendered].filter(p=>/^\/cheap-internet\/[a-z]{2}$/.test(p));
+assert.deepEqual([...routes].sort(),registeredCheap.sort(),'Cheap-state render/registry parity');
+const extra=listSupplementalCheapStatePaths();
+assert.equal(extra.length,7);
+for(const p of routes){
+ const d=getSeoDisposition(p);
+ assert.ok(['INDEX','NOINDEX_FOLLOW'].includes(d?.decision),p);
+ for(const authorized of [true,false]){
+  const robots=authorized?(d.decision==='INDEX'?'index, follow':'noindex, follow'):'noindex, nofollow';
+  const html='<head><title>State guide</title><meta name="description" content="Guide"><link rel="canonical" href="'+canonicalFor(p)+'"><meta name="robots" content="'+robots+'"></head>';
+  assert.deepEqual(validatePage(p,html,authorized),[],p);
+ }
+}
+assert.equal(rendered.size,56645);
+assert.equal(indexed.length,48731);
+assert.equal(planSitemapParts(indexed).reduce((n,p)=>n+p.urls.length,0),indexed.length);
+assert.equal(listProposedRedirects().length,356);
+assert.equal(planNetlifyRedirects(true).length,356);
+assert.equal(listUnresolvedPositivePaths().length,0);
+console.log('Publication preflight passed. Seven restored cheap-state routes: '+extra.join(', '));
+JS
 # Check every expanded state against the actual commercial state inventory before SSG.
 node --input-type=module - <<'JS'
 import assert from 'node:assert/strict';
@@ -126,7 +204,6 @@ cp ../corrections/geographic-recovery/verify-phase4-shopping.mjs scripts/verify-
 node scripts/verify-phase4-shopping.mjs
 node --test tests/corrections.test.mjs tests/geographic-recovery-content.test.mjs tests/geographic-recovery-expansion.test.mjs tests/geographic-recovery-neighborhood.test.mjs tests/geographic-recovery-directory.test.mjs tests/geographic-final-target-seo.test.mjs tests/final-pricing-metadata.test.mjs tests/seo-publication.test.mjs tests/geographic-independent-zip-closeout.test.mjs tests/geographic-supplemental-zip-closeout.test.mjs tests/phase5f-address-continuity.test.mjs tests/phase5f-shopping-continuity.test.mjs tests/provider-city-sales.test.mjs tests/starlink-direct-handoff.test.mjs tests/provider-city-branding.test.mjs tests/provider-city-content.test.mjs
 npm run build --ignore-scripts
-npm run postbuild
 # Require actual HTML output for every cheap-state page, not merely passing source tests.
 node --input-type=module - <<'JS'
 import assert from 'node:assert/strict';
@@ -139,3 +216,4 @@ for(const {state} of states){
 }
 console.log('Verified rendered HTML for all '+states.length+' cheap-state pages.');
 JS
+npm run postbuild
