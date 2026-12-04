@@ -60,11 +60,82 @@ node ../corrections/geographic-recovery/apply-provider-city-content.mjs
 printf '%s  %s\n' 'b1c9fc4afb77c5f219d339f1fab41ceb6138ebd3b749e18e6c185a106138559f' '../corrections/geographic-recovery/apply-release-final-publication.mjs' | sha256sum -c -
 node ../corrections/geographic-recovery/apply-release-final-publication.mjs
 node ../corrections/geographic-recovery/fix-provider-city-astro.mjs
+# Repair the expanded state-directory / original-template market mismatch without removing routes.
+node --input-type=module - <<'JS'
+import fs from 'node:fs';
+const file='src/pages/cheap-internet/[state].astro';
+let source=fs.readFileSync(file,'utf8');
+const edits=[
+  [
+    "import {stateDirectory,marketContext} from '@lib/market-context.mjs';",
+    "import {stateDirectory} from '@lib/market-context.mjs';\nimport {getStateMarket} from '@lib/commercial-market.mjs';"
+  ],
+  [
+    "const ctx=marketContext(path);if(!ctx)throw Error('Missing state market');",
+    "// The directory includes supplemental states without original template routes.\nconst market=getStateMarket(stateAbbr);\nif(!market||market.state!==stateAbbr)throw Error('Missing state market for '+stateAbbr+' ('+path+')');"
+  ],
+  [
+    "const stateProviders=ctx.m.providers.map(toOriginalProvider)",
+    "const stateProviders=market.providers.map(toOriginalProvider)"
+  ],
+  [
+    "marketProviders={ctx.m.providers}",
+    "marketProviders={market.providers}"
+  ],
+  [
+    "Compare {cheapPlans.length} listed plans at $55/month or less from providers reporting service in {stateName}.",
+    "{cheapPlans.length ? `Compare ${cheapPlans.length} listed plans at $55/month or less from providers reporting service in ${stateName}.` : `Check your ZIP for affordable internet options in ${stateName}. No wired partner plan at $55/month or less is listed in our state data.`}"
+  ],
+  [
+    "<p class=\"text-secondary\">Affordable plans available in {stateName}, sorted by price.</p>",
+    "<p class=\"text-secondary\">{cheapPlans.length ? `Listed affordable plans in ${stateName}, sorted by price. Confirm eligibility at your address.` : 'No qualifying wired partner plans are listed here. Compare other connection options using your ZIP.'} <a href={path}>Compare internet providers in {stateName}</a>.</p>"
+  ]
+];
+for(const [from,to] of edits){
+  if(source.split(from).length!==2) throw Error('Unexpected cheap-state template source: '+from);
+  source=source.replace(from,to);
+}
+if(source.includes('ctx.m.providers')) throw Error('Unpatched cheap-state market reference');
+fs.writeFileSync(file,source);
+console.log('Repaired cheap-state market lookup; original state URL inventory retained.');
+JS
 npm ci --no-audit --no-fund
 npm run prebuild
+# Check every expanded state against the actual commercial state inventory before SSG.
+node --input-type=module - <<'JS'
+import assert from 'node:assert/strict';
+import {stateDirectory} from './src/lib/market-context.mjs';
+import {getStateMarket} from './src/lib/commercial-market.mjs';
+import {getTemplateMarket} from './src/lib/template-market.mjs';
+const states=stateDirectory();
+assert(states.length>0,'Empty state directory');
+assert.equal(new Set(states.map(x=>x.state)).size,states.length,'Duplicate state paths');
+const recovered=[];
+for(const {state,path} of states){
+  assert.match(state,/^[A-Z]{2}$/);
+  const market=getStateMarket(state);
+  assert(market&&market.state===state&&market.zips.length>0&&Array.isArray(market.providers),'Invalid commercial state market: '+state+' '+path);
+  const original=getTemplateMarket(path);
+  if(!original) recovered.push(state);
+  else assert.deepEqual(market.providers,original.providers,'Original provider data changed for '+state);
+}
+console.log('Validated '+states.length+' cheap-state market routes. Supplemental directory states without original templates: '+recovered.join(', '));
+JS
 printf '%s  %s\n' '125ec45c73e8469f3397bf310c38a96d13179bcf276115eab7cdc9136168a9b9' '../corrections/geographic-recovery/verify-phase4-shopping.mjs' | sha256sum -c -
 cp ../corrections/geographic-recovery/verify-phase4-shopping.mjs scripts/verify-phase4-shopping.mjs
 node scripts/verify-phase4-shopping.mjs
 node --test tests/corrections.test.mjs tests/geographic-recovery-content.test.mjs tests/geographic-recovery-expansion.test.mjs tests/geographic-recovery-neighborhood.test.mjs tests/geographic-recovery-directory.test.mjs tests/geographic-final-target-seo.test.mjs tests/final-pricing-metadata.test.mjs tests/seo-publication.test.mjs tests/geographic-independent-zip-closeout.test.mjs tests/geographic-supplemental-zip-closeout.test.mjs tests/phase5f-address-continuity.test.mjs tests/phase5f-shopping-continuity.test.mjs tests/provider-city-sales.test.mjs tests/starlink-direct-handoff.test.mjs tests/provider-city-branding.test.mjs tests/provider-city-content.test.mjs
 npm run build --ignore-scripts
 npm run postbuild
+# Require actual HTML output for every cheap-state page, not merely passing source tests.
+node --input-type=module - <<'JS'
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {stateDirectory} from './src/lib/market-context.mjs';
+const states=stateDirectory();
+for(const {state} of states){
+  const slug=state.toLowerCase(), file='dist/cheap-internet/'+slug+'/index.html';
+  assert(fs.existsSync(file)&&fs.statSync(file).size>0,'Missing rendered state page: '+file);
+}
+console.log('Verified rendered HTML for all '+states.length+' cheap-state pages.');
+JS
