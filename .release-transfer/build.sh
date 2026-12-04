@@ -59,6 +59,7 @@ printf '%s  %s\n' '38fd6dba64cb785835e530a81fe20508ea1e6160c54ac1a090a73db1962ac
 node ../corrections/geographic-recovery/apply-provider-city-content.mjs
 printf '%s  %s\n' 'b1c9fc4afb77c5f219d339f1fab41ceb6138ebd3b749e18e6c185a106138559f' '../corrections/geographic-recovery/apply-release-final-publication.mjs' | sha256sum -c -
 node ../corrections/geographic-recovery/apply-release-final-publication.mjs
+node ../corrections/geographic-recovery/fix-provider-city-astro.mjs
 npm ci --no-audit --no-fund
 npm run prebuild
 printf '%s  %s\n' '125ec45c73e8469f3397bf310c38a96d13179bcf276115eab7cdc9136168a9b9' '../corrections/geographic-recovery/verify-phase4-shopping.mjs' | sha256sum -c -
