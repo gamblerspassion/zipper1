@@ -149,6 +149,94 @@ if(source.includes('ctx.m.providers')) throw Error('Unpatched cheap-state market
 fs.writeFileSync(file,source);
 console.log('Repaired cheap-state market lookup; original state URL inventory retained.');
 JS
+
+# Refine exact ZIP shopping order and the shared network report presentation.
+node --input-type=module - <<'ZIP_PRESENTATION'
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const edits=[];
+function edit(path,changes){let s=fs.readFileSync(path,'utf8');for(const [from,to] of changes){assert.equal(s.split(from).length,2,'Unexpected source anchor: '+path+' '+from);s=s.replace(from,to);}edits.push([path,s]);}
+edit('src/lib/commercial-market.mjs',[
+ ["providers:cards(zips,state)","providers:rankExactZipCards(cards(zips,state),zips)"],
+ ["function market(name,state,zips)",[
+  "let rankingEvidence;",
+  "function rankExactZipCards(rows,zips){",
+  " const unique=[...new Set(zips)];if(unique.length!==1)return rows;",
+  " rankingEvidence??=JSON.parse(readFileSync(resolve(process.cwd(),'src/data/research/provider-zip-research.json'),'utf8'));",
+  " const zip=unique[0];",
+  " const result=rows.map(p=>{const coverage={};for(const t of p.technologies){const n=rankingEvidence[p.slug]?.[zip]?.[t];if(n&&Number.isInteger(n[2])&&Number.isInteger(n[3])&&n[3]>0&&n[2]>=0&&n[2]<=n[3])coverage[t]=[n[2],n[3]];}return {...p,reportedCoverage:coverage};});",
+  " const score=p=>Math.max(-1,...Object.values(p.reportedCoverage).map(([n,d])=>n/d));",
+  " return result.sort((a,b)=>score(b)-score(a));",
+  "}",
+  "function market(name,state,zips)"
+ ].join('\n')]
+]);
+edit('scripts/compile-static-lookup.mjs',[["p.startingPriceScope];","p.startingPriceScope,p.reportedCoverage??{}];"]]);
+edit('src/lib/client/static-market.mjs',[
+ ["offers=[],priceScope])=>","offers=[],priceScope,reportedCoverage])=>"],
+ ["price,terms,priceScope,offers:offers.map","price,terms,priceScope,reportedCoverage,offers:offers.map"],
+ ["export function sortMarketOffers(rows,sort='recommended',filter='all'){",[
+  "function coveragePoint(p,filter='all'){",
+  " const values=Object.entries(p.reportedCoverage||{}).filter(([t,v])=>(filter!=='fiber'&&filter!=='cable'||t===filter)&&Array.isArray(v)&&v[1]>0&&v[0]>=0&&v[0]<=v[1]);",
+  " values.sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]);return values[0]??null;",
+  "}",
+  "const coverageScore=(p,filter)=>{const point=coveragePoint(p,filter);return point?point[1][0]/point[1][1]:-1;};",
+  "export function sortMarketOffers(rows,sort='recommended',filter='all'){"
+ ].join('\n')],
+ ["if(sort==='price')available.sort", "if(sort==='recommended'&&available.some(p=>p.reportedCoverage!==undefined))available.sort((a,b)=>coverageScore(b,filter)-coverageScore(a,filter));\n if(sort==='price')available.sort"],
+ ["info.append(guide,make('p',p.technologies.join(' / ')));",[
+  "info.append(guide,make('p',p.technologies.join(' / ')));",
+  " const point=coveragePoint(p);if(point){const [technology,[n,d]]=point;const pct=100*n/d;const display=pct>0&&pct<0.01?'<0.01':pct.toLocaleString('en-US',{maximumFractionDigits:2});const badge=make('p','','ps-reported-coverage');badge.textContent='Reported '+(technology==='fiber'?'fiber':'cable')+' reach: '+display+'%'+(pct<1?' · Very limited footprint':'');badge.title=n.toLocaleString('en-US')+' of '+d.toLocaleString('en-US')+' source locations; December 2025 FCC reports, not address qualification.';info.append(badge);}"
+ ].join('\n')],
+ ["['recommended','Recommended']","['recommended','Recommended (local coverage)']"]
+]);
+const css='src/styles/marketplace-redesign.css';
+const styles=[
+'',
+'/* Readable local FCC research and coverage-driven offer labels. Scoped to the shared ZIP report. */',
+'body#i4a-marketplace #ps-results .ps-reported-coverage{display:block!important;color:#46576d!important;font-size:.76rem!important;font-weight:600!important;line-height:1.4!important;margin:5px 0 0!important;white-space:normal!important;overflow-wrap:anywhere}',
+'body#i4a-marketplace main .zip-detailed-research{display:block!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:16px 0!important;padding:clamp(12px,2.5vw,24px)!important;background:#fff!important;color:#26364b!important;border:1px solid #cfd9e5!important;border-radius:10px!important;box-shadow:none!important;overflow:hidden!important}',
+'body#i4a-marketplace main .zip-detailed-research :is(h2,h3,h4,h5,summary){color:#17283b!important;background:transparent!important;line-height:1.35!important;font-weight:700!important}',
+'body#i4a-marketplace main .zip-detailed-research>summary{cursor:pointer!important;padding:4px 0!important;font-size:1.1rem!important;min-height:40px!important}',
+'body#i4a-marketplace main .zip-detailed-research :is(p,li,dt,dd,small,span){color:#33465c!important;line-height:1.65!important;font-size:.88rem!important;overflow-wrap:anywhere!important}',
+'body#i4a-marketplace main .zip-detailed-research h4{margin:24px 0 10px!important;font-size:1rem!important}',
+'body#i4a-marketplace main .zip-detailed-research p{margin:10px 0!important}',
+'body#i4a-marketplace main .zip-detailed-research :is(ul,ol){display:block!important;list-style:none!important;padding:0!important;margin:8px 0 16px!important}',
+'body#i4a-marketplace main .zip-detailed-research li{display:block!important;background:#f6f8fb!important;border:1px solid #e0e7ef!important;border-radius:6px!important;padding:10px 12px!important;margin:6px 0!important}',
+'body#i4a-marketplace main .zip-detailed-research table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overscroll-behavior-inline:contain;border-collapse:collapse!important;margin:12px 0 20px!important;background:white!important;color:#26364b!important;font-size:.85rem!important;text-align:left!important}',
+'body#i4a-marketplace main .zip-detailed-research :is(th,td){padding:10px 12px!important;border-bottom:1px solid #dce4ee!important;line-height:1.4!important;text-align:left!important;vertical-align:top!important;white-space:normal!important;min-width:95px!important;color:#26364b!important;background:white!important}',
+'body#i4a-marketplace main .zip-detailed-research th{font-weight:700!important;background:#e9eff7!important;color:#17283b!important}',
+'body#i4a-marketplace main .zip-detailed-research tbody tr:nth-child(even) td{background:#f6f8fb!important}',
+'body#i4a-marketplace main .zip-detailed-research details{margin:14px 0!important;padding:10px!important;background:#f7f9fc!important;color:#26364b!important;border:1px solid #dce4ee!important;border-radius:6px!important}',
+'body#i4a-marketplace main .zip-detailed-research a{color:#194fc5!important;text-decoration:underline!important}',
+'@media(max-width:600px){body#i4a-marketplace main .zip-detailed-research{padding:12px!important}body#i4a-marketplace main .zip-detailed-research :is(th,td){padding:8px!important;font-size:.78rem!important;min-width:82px!important}body#i4a-marketplace main .zip-detailed-research :is(p,li){font-size:.84rem!important}body#i4a-marketplace #ps-results .ps-reported-coverage{font-size:.72rem!important}}',
+''
+].join('\n');
+edits.push([css,fs.readFileSync(css,'utf8')+styles]);
+for(const [file,s] of edits)fs.writeFileSync(file,s);
+console.log('Applied coverage-first exact ZIP presentation and shared local research styles; no routes, offers, or partner memberships removed.');
+ZIP_PRESENTATION
+node --input-type=module - <<'ZIP_RANKING_CHECK'
+import assert from 'node:assert/strict';
+import {getZipMarket,listZipCodes} from './src/lib/commercial-market.mjs';
+import {sortMarketOffers} from './src/lib/client/static-market.mjs';
+const score=p=>Math.max(-1,...Object.values(p.reportedCoverage||{}).map(([n,d])=>n/d));
+let assignments=0;
+for(const z of listZipCodes()){const m=getZipMarket(z);assignments+=m.providers.length;for(let i=0;i<m.providers.length;i++){assert.ok(score(m.providers[i])>=0,z+' missing provider coverage');if(i)assert.ok(score(m.providers[i-1])>=score(m.providers[i]),z+' coverage order');}}
+assert.equal(listZipCodes().length,41209);
+assert.equal(assignments,26283);
+const c=getZipMarket('45202');
+assert.deepEqual(c.providers.map(p=>p.slug),['spectrum','brightspeed','xfinity']);
+assert.deepEqual(c.providers[0].reportedCoverage.cable,[2732,2788]);
+assert.deepEqual(c.providers[1].reportedCoverage.fiber,[1,2788]);
+assert.deepEqual(c.providers[2].reportedCoverage.fiber,[1,2788]);
+const cards=c.providers.map(p=>({...p,price:p.startingPrice}));
+assert.equal(sortMarketOffers(cards,'recommended','all')[0].slug,'spectrum');
+assert.equal(sortMarketOffers(cards,'recommended','fiber')[0].slug,'spectrum');
+assert.equal(sortMarketOffers(cards,'recommended','cable')[0].slug,'spectrum');
+console.log('Coverage ranking regression passed for 41209 ZIP records and 26283 preserved wired assignments.');
+ZIP_RANKING_CHECK
+
 npm ci --no-audit --no-fund
 npm run prebuild
 # Validate full publication planning before spending time generating tens of thousands of pages.
