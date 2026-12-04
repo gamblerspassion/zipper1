@@ -387,6 +387,11 @@ fs.writeFileSync('src/data/geography/priority-route-overlay.json',JSON.stringify
 console.log('Prepared 167 exact historical location guides and 49 exact ZIP redirects.');
 FINAL_ROUTES
 
+# Apply the scoped shopping overlay after the verified source corrections.
+node ../corrections/mobile-checkout/layout.mjs
+node ../corrections/mobile-checkout/form.mjs
+node ../corrections/mobile-checkout/receipt.mjs
+node --test ../netlify/tests/receipt-core.test.mjs
 # Recompile final static data and recheck all shopper paths and source evidence.
 npm run prebuild
 node scripts/verify-phase4-shopping.mjs

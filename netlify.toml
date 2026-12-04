@@ -1,11 +1,11 @@
 [build]
   command = "bash .release-transfer/build.sh"
   publish = "release/dist"
+  functions = "netlify/functions"
   [build.environment]
     NODE_VERSION = "22"
     NODE_OPTIONS = "--max-old-space-size=4096"
 
-"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 # Netlify's documented whole-site native rate-limit pattern.
 # No forced rewrite; existing generated _redirects retain precedence.
