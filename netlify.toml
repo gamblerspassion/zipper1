@@ -7,39 +7,13 @@
     NODE_OPTIONS = "--max-old-space-size=4096"
 
 
-# Candidate: specific native rate-limit rules before the general rule.
-# No forced rewrite; validate exact routing and limits on a non-production deploy.
-[[redirects]]
-  from = "/internet-providers/*"
-  to = "/internet-providers/:splat"
-  [redirects.rate_limit]
-    window_limit = 20
-    window_size = 60
-    aggregate_by = ["ip", "domain"]
-
-[[redirects]]
-  from = "/cheap-internet/*"
-  to = "/cheap-internet/:splat"
-  [redirects.rate_limit]
-    window_limit = 20
-    window_size = 60
-    aggregate_by = ["ip", "domain"]
-
-[[redirects]]
-  from = "/check-availability"
-  to = "/check-availability"
-  [redirects.rate_limit]
-    window_limit = 10
-    window_size = 60
-    aggregate_by = ["ip", "domain"]
-
 # Netlify's documented whole-site native rate-limit pattern.
 # No forced rewrite; existing generated _redirects retain precedence.
 [[redirects]]
   from = "/*"
   to = "/:splat"
   [redirects.rate_limit]
-    window_limit = 120
+    window_limit = 600
     window_size = 60
     aggregate_by = ["ip", "domain"]
 
