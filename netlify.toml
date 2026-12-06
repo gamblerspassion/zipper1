@@ -7,15 +7,8 @@
     NODE_OPTIONS = "--max-old-space-size=4096"
 
 
-# Netlify's documented whole-site native rate-limit pattern.
-# No forced rewrite; existing generated _redirects retain precedence.
-[[redirects]]
-  from = "/*"
-  to = "/:splat"
-  [redirects.rate_limit]
-    window_limit = 600
-    window_size = 60
-    aggregate_by = ["ip", "domain"]
+# Do not add a self-redirect catchall: unknown routes must return the normal 404.
+# The release build generates the approved historical redirects separately.
 
 # Production uses the approved publication ledger automatically; previews stay noindex.
 [context.production.environment]
