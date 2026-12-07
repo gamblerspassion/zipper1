@@ -1,0 +1,28 @@
+# Home Internet Match — Phase 1 engineering baseline (2026-12-07)
+
+## Scope
+New domain HomeInternetMatch.com; preserve the verified shopping/coverage/order intelligence of I4A, not its historical SEO obligations. Development only on gamblerspassion/zipper1, branch home-internet-match-redevelopment-2026-12-07. No production deploys, DNS changes, or real lead submissions.
+
+## Evidence
+- Recovery run 47943699582 succeeded. Artifact 16114363079: 52,783,160 bytes; expires 2026-12-14 unless retained/recreated. All 4,898 effective-source manifest entries independently rehashed with zero mismatches. Includes generated static files, not 4,898 authored source files.
+- 62 Astro page templates, 42 component files, 73 library files, 37 blog articles.
+- Independent national shopping validator: 41,209 ZIP records; 26,283 wired and 91,290 supplemental provider/ZIP pairs; 94,411 wired and 121,298 wireless plan handoffs; 98,226 direct plan handoffs (not necessarily disjoint); zero unpriced pairs.
+- Independent targeted address continuity, Starlink handoff and receipt-core tests: 14 passed, zero failed.
+- Broader local test invocation timed out after reporting 47 subtests; seven failed: six historical inventory/destination-count assertions (405 vs 356 redirects, 56812 vs 56645 renderable paths, 27475 vs 26648 preferred destinations) and one sticky CTA provider-selection assertion. The latter requires browser review, rather than automatic dismissal. No blanket claim that all final-source tests pass.
+- Isolated build and browser workflow 47947711620 triggered at commit 1a8d92acea2202136efda1eb08ce41c1bdce200b. Artifact download and hash validation passed; other steps not yet verified at recording time.
+
+## Source-grounded architecture
+- Commercial catalog and source adapters: src/lib/commercial-market.mjs, fin-offers.mjs, supplemental-catalog.mjs; source data under src/data/commercial and src/data/research. Keep exact provider/ZIP pairs, approved plans, price qualifications, dated coverage and speed observations. Keep coverage separate from confirmed address eligibility.
+- ZIP/name search: scripts/compile-static-lookup.mjs, src/lib/client/static-market.mjs and zip-routing.mjs. Keep the compact local static lookup; do not replace it with per-search serverless invocation.
+- Compiled assets: public/data/markets (3,149 files; 55,587,845 bytes), public/data/fin-research (888 files; 154,862,862 bytes), public/maps (468 files; 19,485,602 bytes). Combined 229,936,309 bytes excluding HTML and other public assets.
+- ZIP lookup shard gzip median 2,419 bytes; p95 5,233; maximum 9,087. Detailed research median 18,748; p95 42,199; max 70,641. Network-report summary shards median 552 bytes. Keep lightweight shopping and coverage summaries available first; consider loading detailed research on interaction or when approaching its section, with meaningful server-rendered local content retained for discovery.
+- src/lib/client/static-market.mjs currently renders detailedResearchPanel and geographicGuides automatically for ZIP-results mode. src/lib/client/fin-research-panel.mjs requests the large prefix shard. Lazy-loading can reduce shopper bandwidth without deleting source data. No claim of verified savings before testing.
+- 468 static map files are not the same as interactive mapping. Preserve useful static geographic graphics only; do not build an interactive map feature. Map generation in compile-static-lookup can be decoupled if benchmark supports it.
+- src/components/SignUpForm.astro (106 KiB source), src/lib/client/lead-payload.mjs, submit-lead.ts, netlify/functions/lead-receipt.mjs and appscript/Code.gs implement checkout, reference matching and receiver. Keep true acknowledgement and avoid duplicate retry behavior. Use mock transport in testing only, no customer data.
+- Important launch gate: src/pages/privacy.astro says the site does not request SSNs or full birth dates, but checkout requires DOB and certain provider flows require full SSN; recovered Apps Script schema and email field list include both. Verify actual receiver/access/retention before launch, correct disclosures, minimize sensitive collection and avoid transmitting SSNs in ordinary email. This is a new-site requirement, not a change to I4A.
+- src/layouts/Base.astro has hard-coded original GA4 configuration; use independent configuration for new site, preserve non-PII conversion event stages, keep disabled in development. Centralize brand, site URL, canonical, structured data, assets, legal terms, storage names and order reference prefixes; verify downstream compatibility rather than blind string replacement.
+- Seven shared CSS source files total 408,324 bytes, not a measured browser transfer size. Consolidation and page-specific loading are candidates subject to visual and functional regression checks.
+- Existing seo-publication.mjs and generate-sitemap.mjs are coupled to historical release ledger and old domain. New site should have evidence-driven publication decisions and its own sitemap built from its emitted canonical, indexable pages; preserve geographic factual validation, not fixed legacy page counts or redirects.
+
+## Phase 1 acceptance
+Recovery and integrity complete; commercial national gate passed; targeted functional tests passed. Independent static build, browser smoke, full-suite diagnostic and rendered resource baseline not yet verified. No Phase 2 visual or production changes made. Before launch, validate new-site legal disclosures, independent analytics/receiver configuration, mocked and authorized downstream receipt flow, and new-site routes/sitemap. Do not treat this baseline as a live-site acceptance certificate.
