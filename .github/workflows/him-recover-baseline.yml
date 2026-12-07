@@ -1,0 +1,75 @@
+name: Home Internet Match - recover development baseline
+on:
+  push:
+    branches: [home-internet-match-redevelopment-2026-12-07]
+    paths: [.github/workflows/him-recover-baseline.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      NODE_OPTIONS: --max-old-space-size=4096
+      I4A_RELEASE_AUTHORIZED: 'false'
+      CONTEXT: branch-deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply all verified application and data corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p him-output
+          # Keep the complete original extraction, overlays, dependency installation
+          # and national regression gates; stop before rendering the OLD website.
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('.release-transfer/build.sh')
+          s=p.read_text()
+          marker='\nnpm run build --ignore-scripts\n'
+          assert s.count(marker)==1, 'Unexpected source build entry point'
+          Path('him-output/recovery-script.sha256').write_text(hashlib.sha256(p.read_bytes()).hexdigest()+'\n')
+          Path('.release-transfer/him-materialize.sh').write_text(s.split(marker)[0]+'\n')
+          PY
+          bash -n .release-transfer/him-materialize.sh
+          bash .release-transfer/him-materialize.sh 2>&1 | tee him-output/recovery.log
+      - name: Package effective development source and inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import tarfile, hashlib, json
+          root=Path('release')
+          out=Path('him-output')
+          excluded={'node_modules','dist','.git','.astro','.netlify','.venv'}
+          files={}
+          with tarfile.open(out/'him-effective-source.tar.gz','w:gz') as archive:
+              for p in sorted(root.rglob('*')):
+                  rel=p.relative_to(root)
+                  if any(x in excluded or x.startswith('.env') for x in rel.parts): continue
+                  if not p.is_file() or p.is_symlink(): continue
+                  files[rel.as_posix()]=hashlib.sha256(p.read_bytes()).hexdigest()
+                  archive.add(p,arcname=rel.as_posix(),recursive=False)
+          (out/'effective-source-sha256.json').write_text(json.dumps(files,indent=2))
+          print('Recovered source files:',len(files))
+          print('Page templates:',sum(x.startswith('src/pages/') and x.endswith('.astro') for x in files))
+          print('Blog articles:',sum(x.startswith('src/content/blog/') and x.endswith('.md') for x in files))
+          PY
+          tar -czf him-output/him-hosting-source.tar.gz netlify netlify.toml
+          sha256sum him-output/*.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-recovered-development-baseline
+          path: him-output/
+          if-no-files-found: error
+          retention-days: 7
