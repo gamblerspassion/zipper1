@@ -247,14 +247,10 @@ const allProviderNames:Record<string,string>=Object.fromEntries([...national,...
         </div>
 
         <div class="su-consent" id="su-consent-box">
-          <div class="su-consent-hdr">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Required — Read &amp; Check to Continue
-          </div>
           <label class="su-checkbox-wrap" id="su-consent-wrap">
             <input type="checkbox" id="su-consent" name="consent" required />
             <span class="su-checkbox-label">
-              By submitting this form, I authorize Home Internet Match and its network of licensed service partners to contact me via email, SMS/text, phone call, and in-app messaging regarding internet service availability, pricing, and offers at the address provided. I understand that: (1) submitting this form does not guarantee service availability or activation; (2) Home Internet Match is an independent referral service, not a direct provider; (3) final service terms are subject to provider approval and address serviceability. I may opt out at any time through the privacy contact process described in our <a href="/privacy">Privacy Policy</a>. By submitting, I confirm I am 18 or older and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+              I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and authorize Home Internet Match and its service partners to contact me about internet service and offers by phone, text, email or in-app messaging. I may opt out anytime.
             </span>
           </label>
           <span id="su-consent-err" class="su-field-error" style="display:none;">&#9888; You must agree to the terms and conditions before submitting your order.</span>
@@ -1047,35 +1043,15 @@ const allProviderNames:Record<string,string>=Object.fromEntries([...national,...
 
   /* Consent */
   .su-consent {
-    margin-bottom: var(--space-md);
-    border: 2px solid #f59e0b;
+    margin-bottom: 4px;
+    border: 1px solid #d5e0eb;
     border-radius: var(--radius-md);
-    padding: var(--space-sm) var(--space-md) var(--space-md);
-    background: rgba(245,158,11,0.04);
-    animation: consent-attention 1.8s ease-in-out 3;
+    padding: 12px;
+    background: #f6f8fb;
   }
   .su-consent.su-consent-done {
-    border-color: var(--brand-green);
-    background: rgba(0,213,132,0.04);
-    animation: none;
-  }
-  @keyframes consent-attention {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
-    50% { box-shadow: 0 0 0 10px rgba(245,158,11,0); }
-  }
-  .su-consent-hdr {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    font-weight: 800;
-    color: #92400e;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: var(--space-sm);
-  }
-  .su-consent.su-consent-done .su-consent-hdr {
-    color: var(--brand-green);
+    border-color: #16815b;
+    background: #f0faf5;
   }
   .su-checkbox-wrap {
     display: flex;
@@ -1092,9 +1068,9 @@ const allProviderNames:Record<string,string>=Object.fromEntries([...national,...
     cursor: pointer;
   }
   .su-checkbox-label {
-    font-size: 0.72rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
+    font-size: 0.8125rem;
+    color: #334155;
+    line-height: 1.45;
   }
   .su-checkbox-label a { color: var(--brand-blue); text-decoration: underline; }
 
@@ -1335,7 +1311,6 @@ const allProviderNames:Record<string,string>=Object.fromEntries([...national,...
     .su-btn-back { width: 100%; justify-content: center; }
     .su-btn-primary { font-size: var(--text-base); }
     .su-consent { padding: var(--space-sm) var(--space-sm) var(--space-sm); }
-    .su-consent-hdr { font-size: 10px; }
     #su-submit-inner { gap: 6px; }
     .su-step-dots { gap: var(--space-xs); }
     .su-step-dot { width: 28px; height: 4px; }
@@ -2369,7 +2344,7 @@ document.addEventListener('DOMContentLoaded', () => {
         identity_verification_required: selectedRequiresSsn()?'true':'false',
         identity_verification_status: selectedRequiresSsn()?'provided':'not_required',
         ...(selectedRequiresSsn()?{ssn:confirmedSsn}:{}),
-        consent_version: 'service-request-2026-12-03',
+        consent_version: 'service-request-2026-12-08-compact',
         order_ref: orderRef,
         first_name: (document.getElementById('su-fname') as HTMLInputElement).value,
         last_name: (document.getElementById('su-lname') as HTMLInputElement).value,
