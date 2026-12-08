@@ -3,6 +3,8 @@ import Base from '@layouts/Base.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 import { getCollection } from 'astro:content';
+import {articleShoppingTargets} from '@lib/him-editorial-shopping.mjs';
+import {getSeoDisposition} from '@lib/seo-publication.mjs';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
 
 export async function getStaticPaths() {
@@ -17,6 +19,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+const target=articleShoppingTargets[post.slug];
+const shopTarget=target&&['INDEX','NOINDEX_FOLLOW'].includes(getSeoDisposition(target[0])?.decision)?target:['/providers/','Compare Providers'];
 
 function formatDate(date: Date): string {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -55,7 +59,7 @@ const schemas = [
       url: 'https://homeinternetmatch.com',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://homeinternetmatch.com/logo.svg',
+        url: 'https://homeinternetmatch.com/him-logo.webp',
       },
     },
     mainEntityOfPage: `https://homeinternetmatch.com/blog/${post.slug}/`,
@@ -107,8 +111,8 @@ const schemas = [
         <h3 style="margin-bottom: var(--space-sm);">Find an internet plan for your home</h3>
         <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">Compare prices, speeds and available plans near your ZIP.</p>
         <div class="flex justify-center gap-md">
-          <a href="/providers" class="btn btn-cta">Compare Providers</a>
-          <a href="/quiz" class="btn btn-secondary">Take the Quiz</a>
+          <a href={shopTarget[0]} class="btn btn-cta">{shopTarget[1]}</a>
+          <a href="/zip-results/" data-shop-internet class="btn btn-secondary">Shop local plans</a>
         </div>
       </div>
 

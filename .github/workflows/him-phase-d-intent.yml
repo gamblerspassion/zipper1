@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
-      - run: node scripts/him-audit-archived-keywords.mjs && node scripts/him-keyword-ownership.mjs && node scripts/him-route-purpose-audit.mjs
+      - run: node scripts/him-audit-archived-keywords.mjs && node scripts/him-keyword-ownership.mjs && node scripts/him-route-purpose-audit.mjs && node scripts/him-audit-editorial-offers.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
