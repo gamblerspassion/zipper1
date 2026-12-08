@@ -1,0 +1,21 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';import fs from 'node:fs';
+const browser=await chromium.launch(),origin='http://127.0.0.1:4173',rows=[];
+try{for(const width of [360,390,768,1440]){
+ const ctx=await browser.newContext({viewport:{width,height:844}});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')&&r.request().method()==='GET'?r.continue():r.abort());
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(origin+'/',{waitUntil:'networkidle'});await page.locator('.him-home-provider-grid .provider-card').first().waitFor();
+ const map=page.locator('.him-desktop-map'),cards=page.locator('.him-home-provider-grid .provider-card'),first=cards.first(),zip=page.locator('.home-conversion-hero .search-bar input');
+ const stateLinks=await page.locator('.home-state-directory a').count(),faqs=await page.locator('.faq-question').count();
+ assert.equal(await map.isVisible(),width>760);
+ assert.equal(await cards.count(),12);assert.equal(stateLinks,51);assert.equal(faqs,10);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+ assert.equal(await page.locator('#compare-providers').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(11, 45, 107)');
+ const logo=page.locator('.site-header .him-brand-logo');assert(await logo.evaluate(e=>e.complete&&e.naturalWidth>0));
+ const gauge=first.locator('.him-speed-gauge');assert(await gauge.isVisible());const cardY=(await first.boundingBox()).y,zipY=(await zip.boundingBox()).y;
+ if(width<=760)assert(cardY<420,'Provider plans should begin near top: '+cardY);
+ assert.equal(await page.locator('main > section').count(),11);
+ await page.screenshot({path:'evidence/home-'+width+'.png'});await page.screenshot({path:'evidence/home-'+width+'-full.png',fullPage:true});
+ const btn=first.locator('.pc-view-plans-btn');await btn.click();await page.locator('.pc-modal-overlay:visible').waitFor();await page.locator('.pc-modal-overlay:visible .pc-modal-close').click();
+ await zip.fill('01002');await page.locator('.home-conversion-hero .search-bar button').click();await page.waitForURL(u=>u.searchParams.get('zip')==='01002');
+ assert.deepEqual(errors,[]);rows.push({width,mapVisible:width>760,cards:12,stateLinks,faqs,cardY,zipY,zipDestination:new URL(page.url()).pathname});await ctx.close();
+}}finally{await browser.close();fs.writeFileSync('evidence/approved-visual.json',JSON.stringify(rows,null,2));}console.log(JSON.stringify(rows));

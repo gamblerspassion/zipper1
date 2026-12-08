@@ -1,6 +1,6 @@
 ---
 import Base from '@layouts/Base.astro';
-import SupplementalShopping from '@components/SupplementalShopping.astro';
+import ShoppingGeography from '@components/ShoppingGeography.astro';
 import {supplementalOffers} from '@lib/supplemental-catalog.mjs';
 const supplemental=supplementalOffers();
 import SearchBar from '@components/SearchBar.astro';
@@ -89,7 +89,7 @@ const faqs = [
 
       </div>
 
-      <a class="home-browse-link" href="/internet-providers/">Browse by location →</a><p class="home-shop-disclosure">Free to compare. <a href="/methodology/">We may earn a commission.</a></p></div><aside class="home-match-panel" aria-label="What you can compare"><p class="match-eyebrow">FEATURED OFFER</p><div class="match-offer"><strong>1 Gig fiber from {displayMonthly(gigOffer.monthlyPrice)}</strong><span>In qualifying markets; exact price and service depend on your address.</span></div><p class="match-summary">Fiber, cable, 5G and satellite. Compare options for your ZIP.</p></aside></div>
+      <a class="home-browse-link" href="/internet-providers/">Browse by location →</a><p class="home-shop-disclosure">Free to compare. <a href="/methodology/">We may earn a commission.</a></p></div><aside class="him-desktop-map" aria-label="Browse internet providers by state"><ShoppingGeography /></aside></div>
     </div>
   </section>
   <!-- Top Providers -->
@@ -99,25 +99,10 @@ const faqs = [
         <h2>Compare internet providers</h2>
         <p class="section-subtitle" style="max-width: 550px;">Compare partner plans and prices. Service and offer eligibility vary by address.</p>
       </div>
-      <div class="flex flex-col gap-md" style="margin-top: var(--space-2xl);">
-        {topProviders.slice(0,4).map((p, i) => (
-          <div class="reveal" style={`transition-delay: ${i * 80}ms;`}>
-            <ProviderCard
-              marketProvider={p}
-            />
-          </div>
-        ))}
-        {topProviders.length>4&&<details open class="mobile-provider-more"><summary>Compare {topProviders.length-4} more providers</summary><div class="flex flex-col gap-md">
-        {topProviders.slice(4).map((p, i) => (
-          <div class="reveal" style={`transition-delay: ${(i+4) * 80}ms;`}>
-            <ProviderCard
-              marketProvider={p}
-            />
-          </div>
-        ))}
-        </div></details>}
+      <div class="him-home-provider-grid">
+        {[...topProviders,...[...supplemental].sort((a,b)=>Number(a.slug==='starlink')-Number(b.slug==='starlink'))].map((p)=><div class="him-home-provider-item"><ProviderCard marketProvider={p}/></div>)}
       </div>
-      <SupplementalShopping options={supplemental} title="Wireless & satellite options"/>
+      <p class="him-provider-note">Compare wired, wireless and satellite options. Shop Starlink directly. We may earn a commission on qualifying purchases. <a href="/methodology/">How we compare</a>.</p>
       <div class="text-center" style="margin-top: var(--space-xl);">
         <a href="/providers" class="btn btn-secondary btn-lg">View All Providers →</a>
       </div>
@@ -125,7 +110,7 @@ const faqs = [
   </section>
 
   <!-- How It Works -->
-  <section class="section">
+  <section class="section him-steps">
     <div class="container">
       <div class="text-center reveal">
         <h2>Find Your Internet in 3 Steps</h2>
@@ -155,7 +140,7 @@ const faqs = [
   </section>
 
   <!-- What brings you here? (Trigger Grid) -->
-  <section class="section">
+  <section class="section him-situations">
     <div class="container">
       <div class="text-center reveal">
         <h2>What's Your Situation?</h2>
@@ -199,7 +184,7 @@ const faqs = [
   </section>
 
   <!-- Consumer buying guidance -->
-  <section class="section">
+  <section class="section him-buying">
     <div class="container">
       <div class="text-center reveal">
         <h2>What to Check Before You Order</h2>
@@ -247,7 +232,7 @@ const faqs = [
   </section>
 
   <!-- Why Choose Us -->
-  <section class="section" style="background: var(--bg-secondary);">
+  <section class="section him-benefits" style="background: var(--bg-secondary);">
     <div class="container">
       <div class="text-center reveal">
         <h2>Why Compare with Home Internet Match?</h2>
@@ -289,7 +274,7 @@ const faqs = [
   </section>
 
   <!-- Explore More -->
-  <section class="section">
+  <section class="section him-resources">
     <div class="container">
       <div class="text-center reveal">
         <h2>Explore Internet Options</h2>
@@ -357,7 +342,7 @@ const faqs = [
   </section>
 
   <!-- Browse by State -->
-  <section class="section" style="background: var(--bg-secondary);">
+  <section class="section him-states" style="background: var(--bg-secondary);">
     <div class="container">
       <div class="text-center reveal">
         <h2>Find Internet Providers in Your State</h2>
@@ -384,7 +369,7 @@ const faqs = [
   </div></section>
 
   <!-- FAQ -->
-  <section class="section">
+  <section class="section him-faq">
     <div class="container container--narrow">
       <div class="text-center reveal">
         <h2>Frequently Asked Questions</h2>
@@ -425,18 +410,3 @@ const faqs = [
 
 <style>.home-network-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem;margin-block:1rem}.home-network-grid a{display:block;padding:1rem;text-decoration:none;color:inherit}.home-network-grid strong{font-size:clamp(1.4rem,3vw,2rem);color:var(--brand-blue)}.home-network-grid h3{margin:.4rem 0}.home-network-grid p{margin:.5rem 0;color:var(--text-secondary)}.home-network-grid span{color:var(--brand-blue);font-weight:700}</style>
 
-<style>
-.home-match-panel{border:1px solid #d5d9e1;border-radius:18px;padding:22px;background:white;color:#162035;max-width:480px;width:100%;justify-self:end;box-shadow:0 6px 24px #1018280b}.home-match-panel .match-eyebrow{color:#28577d;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin:0 0 8px}.home-match-panel h2{font-size:clamp(1.3rem,2vw,1.65rem);line-height:1.15;color:#162035;margin:0 0 16px}.match-offer{display:grid;gap:4px;background:#f1f5fa;border-radius:10px;padding:14px}.match-offer strong{font-size:1.2rem;color:#1246cf}.match-offer span,.home-match-panel li{font-size:.9rem;color:#475467;line-height:1.4}.home-match-panel ul{margin:14px 0 0;padding-left:20px;display:grid;gap:7px}.home-shop-disclosure{font-size:.78rem;line-height:1.4;color:#475467;margin:7px 0 0}.home-shop-disclosure a{color:#28577d;text-decoration:underline}@media(max-width:760px){.home-match-panel{display:none}.home-shop-disclosure{margin-top:5px}}
-</style>
-
-<style>
-body#i4a-marketplace .home-conversion-hero .home-hero-grid{min-height:0!important;align-items:center;gap:16px!important}body#i4a-marketplace .home-conversion-hero .hero-center{margin-bottom:10px!important}body#i4a-marketplace .home-conversion-hero .hero-search{margin-bottom:3px!important}body#i4a-marketplace .home-conversion-hero .hero-subtitle{margin-top:8px!important;margin-bottom:0!important}body#i4a-marketplace .home-conversion-hero .home-browse-link{min-height:24px!important}.match-summary{font-size:.9rem;line-height:1.4;margin:10px 0 0;color:#475467}.home-match-panel{padding:16px}.home-shop-disclosure{margin:2px 0 0}@media(max-width:760px){body#i4a-marketplace .home-conversion-hero{padding:16px 0 8px!important}body#i4a-marketplace .home-conversion-hero .home-hero-copy .hero-title{font-size:clamp(1.8rem,7.5vw,2.3rem)!important;line-height:1.08!important;margin:0!important}body#i4a-marketplace .home-conversion-hero .hero-subtitle{font-size:.9rem!important;line-height:1.35!important}body#i4a-marketplace .home-conversion-hero .hero-center{margin-bottom:8px!important}.home-shop-disclosure{font-size:.75rem;line-height:1.3}}
-</style>
-
-<style>
-body#i4a-marketplace .home-conversion-hero{padding:24px 0 8px!important} @media(max-width:760px){body#i4a-marketplace .home-conversion-hero{padding:12px 0 4px!important}}
-</style>
-
-<style>
-@media(max-width:760px){body#i4a-marketplace .home-conversion-hero .home-hero-copy .home-shop-disclosure{margin-top:0!important;margin-bottom:0!important}body#i4a-marketplace .home-conversion-hero .home-hero-copy .hero-search{margin-bottom:0!important}}
-</style>
