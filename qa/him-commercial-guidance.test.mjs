@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {transform} from '@astrojs/compiler';
 import {lowestAdvertisedPlan,isAdvertisedPrice} from '../src/lib/him-budget-plans.mjs';
-const pages=['movers','deals','affordable-internet','high-speed-internet'];
+import {fastestFixedPlan,flexibleEntryPlan,flexibleServicePlan,listedTierRange} from '../src/lib/him-commercial-guide-plans.mjs';
+const pages=['movers','deals','affordable-internet','high-speed-internet','fastest-internet','no-contract-internet','home-internet','best-internet'];
 test('changed Astro templates compile with no compiler errors',async()=>{
  for(const page of pages){const filename='src/pages/'+page+'.astro';const source=readFileSync(filename,'utf8');const result=await transform(source,{filename});assert.deepEqual(result.diagnostics.filter(d=>d.severity===1),[],filename);}
 });
@@ -25,3 +26,5 @@ test('unsupported consumer claims and regular price fallbacks absent in changed 
  assert.match(movers,/data-signup-plan=\{best\?\.name\}/);
  assert.match(affordable,/href="\/cheap-internet\/"/);
 });
+
+test('speed and flexible-term comparisons preserve exact plans',()=>{const data=JSON.parse(readFileSync('src/data/providers.json','utf8'));for(const p of data.providers){const fastest=fastestFixedPlan(p);assert(p.plans.includes(fastest));assert.equal(fastest.speed,Math.max(...p.plans.map(o=>o.speed)));const flex=flexibleEntryPlan(p);if(flex){assert(p.plans.includes(flex));assert(flexibleServicePlan(flex));}}const plans=[{name:'contract',speed:100,promoPrice:10,contract:'12 month agreement'},{name:'flex',speed:500,promoPrice:40,contract:'No annual contract'},{name:'range',speed:1000,promoPrice:20,speedEvidence:{kind:'typical-range'}}];assert.equal(flexibleEntryPlan({plans}).name,'flex');assert.equal(fastestFixedPlan({plans}).name,'flex');assert.deepEqual(listedTierRange([{plans}],100,1000),{min:10,max:40,count:2});});

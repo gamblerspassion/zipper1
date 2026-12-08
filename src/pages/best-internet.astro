@@ -5,7 +5,7 @@ import Breadcrumb from '@components/Breadcrumb.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 import { getAllProviders, getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getMaxUpload, getTypeLabel } from '@lib/providers';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
-import type { Provider } from '@lib/providers';
+import {lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
 
 const year = new Date().getFullYear();
 const month = new Date().toLocaleString('en-US', { month: 'long' });
@@ -31,7 +31,7 @@ const schemas = [
 ];
 ---
 <Base
-  title={`Best Internet Providers of ${year} — Ranked by Speed & Price`}
+  title={`Compare Internet Providers (${year}) — Speed, Price & Service Areas`}
   description="Compare our wired internet partners by advertised speeds, published plan prices and reported service areas. Check options for your ZIP."
   schema={schemas}
 >
@@ -43,7 +43,7 @@ const schemas = [
       <div class="text-center reveal conversion-landing-hero" style="margin-bottom: var(--space-3xl);">
         
         <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
-          Best <span class="gradient-text">Internet Providers</span> Ranked {year}
+          Best <span class="gradient-text">Internet Providers</span> — Compare Your Options
         </h1>
         <p class="hero-subtitle" style="max-width: 680px; margin-inline: auto;">
           Compare {rankedProviders.length} wired internet partners by listed plan speeds, prices and reported service areas. Confirm the options for your address.
@@ -78,8 +78,8 @@ const schemas = [
                 <th>Provider order</th>
                 <th>Provider</th>
                 <th>Reported ZIP areas</th>
-                <th>Max Speed</th>
-                <th>Starting Price</th>
+                <th>Highest listed tier</th>
+                <th>Entry offer and speed</th>
                 <th>Type</th>
                 <th>Contract</th>
                 <th>Offer terms</th>
@@ -88,7 +88,7 @@ const schemas = [
             </thead>
             <tbody>
               {rankedProviders.map((p, i) => {
-                const cheapest=p.plans.find(o=>o.promoPrice===getMinPrice(p))||p.plans[0];
+                const cheapest=lowestAdvertisedPlan(p);
                 return (
                   <tr style={p.isPartner ? '' : 'opacity:0.85;'}>
                     <td style="font-weight:800;font-size:var(--text-lg);">#{i+1}</td>
@@ -100,12 +100,12 @@ const schemas = [
                     </td>
                     <td style="font-weight:600;">{p.zipCount?.toLocaleString()}</td>
                     <td>{formatSpeed(getMaxSpeed(p))}</td>
-                    <td style="font-weight:700;color:var(--brand-green);">{formatPrice(cheapest.promoPrice)}/mo</td>
+                    <td style="font-weight:700;color:var(--brand-green);">{formatPrice(cheapest?.promoPrice)}{cheapest&&<>/mo · {formatSpeed(cheapest.speed)}</>}</td>
                     <td>{p.types.map(t => getTypeLabel(t)).join(', ')}</td>
-                    <td>{cheapest.contract}</td>
-                    <td>{p.startingPriceNote}</td>
+                    <td>{cheapest?.contract||'Check terms'}</td>
+                    <td>{cheapest?.priceNote||'Confirm at your address'}</td>
                     <td>
-                      <a href="#get-connected" data-signup-provider={p.slug} class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">
+                      <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={cheapest?.name} class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">
                         Order Now
                       </a>
                     </td>
@@ -119,7 +119,7 @@ const schemas = [
 
       <!-- Detailed Reviews -->
       <div class="reveal" style="margin-bottom: var(--space-3xl);">
-        <h2 style="margin-bottom: var(--space-xl);">Detailed Provider Comparisons</h2>
+        <h2 style="margin-bottom: var(--space-xl);">Provider details and plan conditions</h2>
         {rankedProviders.slice(0, 10).map((p, i) => {
           const maxS = getMaxSpeed(p);
           const maxU = getMaxUpload(p);
@@ -171,7 +171,7 @@ const schemas = [
                 </div>
                 <div class="card" style="padding:var(--space-sm);text-align:center;background:var(--gray-50);">
                   <div style="font-size:var(--text-xs);color:var(--text-tertiary);">Starting At</div>
-                  <div style="font-weight:700;font-size:var(--text-sm);color:var(--brand-green);">{formatPrice(minP)}/mo</div>
+                  <div style="font-weight:700;font-size:var(--text-sm);color:var(--brand-green);">{formatPrice(lowestAdvertisedPlan(p)?.promoPrice)}{lowestAdvertisedPlan(p)&&<>/mo · {formatSpeed(lowestAdvertisedPlan(p)?.speed)}</>}</div>
                 </div>
                 <div class="card" style="padding:var(--space-sm);text-align:center;background:var(--gray-50);">
                   <div style="font-size:var(--text-xs);color:var(--text-tertiary);">Coverage</div>

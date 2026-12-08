@@ -5,7 +5,8 @@ import Breadcrumb from '@components/Breadcrumb.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 import { getAllProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getMaxUpload, getTypeLabel } from '@lib/providers';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
-import type { Provider } from '@lib/providers';
+import {fastestFixedPlan} from '@lib/him-commercial-guide-plans.mjs';
+import {isAdvertisedPrice,lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
 
 const year = new Date().getFullYear();
 const month = new Date().toLocaleString('en-US', { month: 'long' });
@@ -25,7 +26,7 @@ const fastestSpeed = getMaxSpeed(fastest);
 // Also collect the fastest plans across all providers
 const fastestPlans = getAllProviders().flatMap(p =>
   p.plans
-    .filter(plan => plan.speed >= 1000)
+    .filter(plan => plan.speed >= 1000 && !plan.speedEvidence)
     .map(plan => ({ provider: p, plan }))
 ).sort((a, b) => {
   if (a.provider.isPartner && !b.provider.isPartner) return -1;
@@ -45,7 +46,7 @@ const schemas = [
 ---
 <Base
   title={`Fastest Internet Providers — Gigabit Plans Compared (${year})`}
-  description="Compare the fastest internet providers: gigabit fiber up to 8 Gbps, cable up to 1.2 Gbps, and 5G home internet. Find the fastest ISP available at your address."
+  description="Compare advertised gigabit and multi-gig internet tiers, exact monthly rates, documented upload speeds and offer conditions. Check your service ZIP."
   schema={schemas}
 >
   <section class="section" style="padding-top: var(--space-xl);">
@@ -59,7 +60,7 @@ const schemas = [
           Fastest <span class="gradient-text">Internet Providers</span> in {year}
         </h1>
         <p class="hero-subtitle" style="max-width: 680px; margin-inline: auto;">
-          We ranked all {speedRanked.length} providers by maximum download speed. From gigabit to multi-gig — find the fastest internet at your address.
+          Compare {speedRanked.length} listed wired partners by highest advertised fixed download tier. These are published plan speeds, not measured performance or address eligibility.
         </p>
         <div class="conversion-zip"><SearchBar size="large" placeholder="Enter ZIP code"/></div>
         <a href="#get-connected" class="btn btn-cta mt-xl" style="font-size: var(--text-lg);">
@@ -71,13 +72,13 @@ const schemas = [
       <div class="grid grid-3 reveal" style="margin-bottom: var(--space-3xl);">
         {speedRanked.slice(0, 3).map((p, i) => (
           <div class="card text-center" style={`padding: var(--space-xl); ${i === 0 ? 'border-color: var(--brand-gold); box-shadow: 0 0 20px rgba(255,193,7,0.15);' : ''}`}>
-            <div style="font-size: var(--text-sm); color: var(--text-tertiary); font-weight: 600;">#{i+1} Fastest</div>
+            <div style="font-size: var(--text-sm); color: var(--text-tertiary); font-weight: 600;">Highest tier · #{i+1}</div>
             <h3 style="font-size: var(--text-xl); margin: var(--space-sm) 0;">{p.name}</h3>
             <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-blue);">{formatSpeed(getMaxSpeed(p))}</div>
             <div class="text-secondary" style="font-size: var(--text-sm); margin-top: var(--space-xs);">
-              Upload: {formatSpeed(getMaxUpload(p))} • From {formatPrice(getMinPrice(p))}/mo
+              {fastestFixedPlan(p)?.name} · {formatPrice(fastestFixedPlan(p)?.promoPrice)}{isAdvertisedPrice(fastestFixedPlan(p)?.promoPrice)?'/mo':''}<br/>{fastestFixedPlan(p)?.uploadSpeed?formatSpeed(fastestFixedPlan(p)?.uploadSpeed)+' upload':'Upload not listed'}<br/>{fastestFixedPlan(p)?.priceNote}
             </div>
-            {p.isPartner && <span class="badge badge-green mt-sm" style="font-size:0.65rem;">RECOMMENDED</span>}
+            {p.isPartner && <span class="badge badge-green mt-sm" style="font-size:0.65rem;">Service partner</span>}
           </div>
         ))}
       </div>
@@ -86,7 +87,7 @@ const schemas = [
       <div class="card reveal" style="margin-bottom: var(--space-3xl); overflow: hidden;">
         <div style="padding: var(--space-xl) var(--space-xl) var(--space-md);">
           <h2>Gigabit & Multi-Gig Plans</h2>
-          <p class="text-secondary">All plans with 1 Gbps or faster download speeds.</p>
+          <p class="text-secondary">Listed wired plans with 1 Gbps or faster fixed advertised download speeds. Compare the terms for each tier.</p>
         </div>
         <div style="overflow-x: auto;">
           <table class="comparison-table" style="width:100%;">
@@ -103,7 +104,7 @@ const schemas = [
               </tr>
             </thead>
             <tbody>
-              {fastestPlans.slice(0, 30).map(({ provider: p, plan }) => (
+              {fastestPlans.map(({ provider: p, plan }) => (
                 <tr style={p.isPartner ? '' : 'opacity:0.85;'}>
                   <td>
                     <div class="flex items-center gap-sm">
@@ -114,11 +115,11 @@ const schemas = [
                   <td>{plan.name}</td>
                   <td style="font-weight:700;color:var(--brand-blue);">{formatSpeed(plan.speed)}</td>
                   <td>{plan.uploadSpeed?formatSpeed(plan.uploadSpeed):'—'}</td>
-                  <td style="font-weight:600;">{formatPrice(plan.promoPrice)}/mo</td>
-                  <td>{plan.type ? plan.type.charAt(0).toUpperCase() + plan.type.slice(1) : p.types[0].charAt(0).toUpperCase() + p.types[0].slice(1)}</td>
+                  <td style="font-weight:600;">{formatPrice(plan.promoPrice)}{isAdvertisedPrice(plan.promoPrice)?'/mo':''}</td>
+                  <td>{plan.type?getTypeLabel(plan.type):'Confirm connection type'}</td>
                   <td>{plan.priceNote}</td>
                   <td>
-                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">Order</a>
+                    <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={plan.name} class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">Order</a>
                   </td>
                 </tr>
               ))}
@@ -138,10 +139,10 @@ const schemas = [
               <tr>
                 <th>Rank</th>
                 <th>Provider</th>
-                <th>Max Download</th>
-                <th>Max Upload</th>
+                <th>Highest listed download tier</th>
+                <th>Upload on that tier</th>
                 <th>Type</th>
-                <th>Starting Price</th>
+                <th>Price of that tier</th>
                 <th></th>
               </tr>
             </thead>
@@ -156,11 +157,11 @@ const schemas = [
                     </div>
                   </td>
                   <td style="font-weight:700;color:var(--brand-blue);">{formatSpeed(getMaxSpeed(p))}</td>
-                  <td>{formatSpeed(getMaxUpload(p))}</td>
-                  <td>{p.types.map(t => getTypeLabel(t)).join(', ')}</td>
-                  <td>{formatPrice(getMinPrice(p))}/mo</td>
+                  <td>{fastestFixedPlan(p)?.uploadSpeed?formatSpeed(fastestFixedPlan(p)?.uploadSpeed):'Not listed'}</td>
+                  <td>{fastestFixedPlan(p)?.type?getTypeLabel(fastestFixedPlan(p)?.type):'Confirm connection type'}</td>
+                  <td>{formatPrice(fastestFixedPlan(p)?.promoPrice)}{isAdvertisedPrice(fastestFixedPlan(p)?.promoPrice)?'/mo':''}<br/><small>{fastestFixedPlan(p)?.name} · {fastestFixedPlan(p)?.priceNote}</small></td>
                   <td>
-                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">Order</a>
+                    <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={fastestFixedPlan(p)?.name} class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">Order</a>
                   </td>
                 </tr>
               ))}
