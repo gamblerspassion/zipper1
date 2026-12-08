@@ -7,7 +7,7 @@ import {loadCardResearch} from '../src/lib/client/research-card-loader.mjs';
 const refs=JSON.parse(fs.readFileSync('public/data/markets/provider-references.json','utf8')),src='public/data/fin-research';
 const counts={records:0,cards:0,oldWeightedBytes:0,newWeightedBytes:0,oldCompressedTotal:0,newCompressedTotal:0,shards:0};
 const oldFetch=globalThis.fetch;
-globalThis.fetch=async url=>{try{return {ok:true,status:200,json:async()=>JSON.parse(fs.readFileSync('public'+url,'utf8'))}}catch(e){if(e.code==='ENOENT')return {ok:false,status:404};throw e;}};
+globalThis.fetch=async url=>{try{const data=JSON.parse(fs.readFileSync('public'+url,'utf8'));return {ok:true,status:200,json:async()=>data}}catch(e){if(e.code==='ENOENT')return {ok:false,status:404};throw e;}};
 try{
  for(const file of fs.readdirSync(src).filter(x=>/^zip-\d{3}\.json$/.test(x)).sort()){
   const raw=fs.readFileSync(src+'/'+file),data=JSON.parse(raw),compact=fs.readFileSync('public/data/markets/research-cards-'+file.slice(4));
