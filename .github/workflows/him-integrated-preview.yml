@@ -1,0 +1,69 @@
+name: Home Internet Match - integrated preview and publication inventory
+on:
+  push:
+    branches: [home-internet-match-source-2026-12-08]
+    paths: [.github/workflows/him-integrated-preview.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Integrated build, source regression, and draft-only publication
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          /usr/bin/time -v npm run build 2>&1 | tee evidence/build.log
+          npm run validate:commercial | tee evidence/commercial.log
+          npm run validate:geographic | tee evidence/geographic.log
+          node qa/him-research-card-parity.mjs | tee evidence/research.log
+          node qa/him-checkout-catalog-parity.mjs | tee evidence/catalog.log
+          node --test qa/him-publication-draft.test.mjs tests/phase5f-address-continuity.test.mjs tests/phase5f-shopping-continuity.test.mjs tests/starlink-direct-handoff.test.mjs netlify/tests/receipt-core.test.mjs
+          # This is the starting eligibility inventory, NOT final new-domain editorial approval.
+          node --input-type=module - <<'JS'
+          import {writeFileSync} from 'node:fs';
+          import {listSeoDispositions} from './src/lib/seo-publication.mjs';
+          writeFileSync('evidence/provisional-eligibility.json',JSON.stringify(listSeoDispositions().filter(x=>x.decision==='INDEX').map(({path,family})=>({path,family}))));
+          JS
+          node scripts/him-publication-draft.mjs dist evidence/provisional-eligibility.json evidence/draft-sitemap
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,gzip
+          p=Path('dist')
+          files=[x for x in p.rglob('*') if x.is_file()]
+          html=[x for x in files if x.suffix=='.html']
+          bad=[]
+          for f in html:
+              s=f.read_text()
+              if 'https://internet-4-all.com' in s or '@internet-4-all.com' in s:bad.append(str(f))
+          assert not bad,bad[:10]
+          assert 'Disallow: /' in (p/'robots.txt').read_text() and 'X-Robots-Tag: noindex, nofollow' in (p/'_headers').read_text()
+          assert not list(p.glob('sitemap*.xml')) and not (p/'_redirects').exists()
+          rows=[]
+          for n in ['index.html','zip-results/index.html','internet-providers/ohio/index.html','internet-providers/cincinnati-oh/index.html','provider/spectrum/index.html']:
+              b=(p/n).read_bytes();rows.append({'path':n,'htmlBytes':len(b),'gzipBytes':len(gzip.compress(b,compresslevel=6))})
+          result={'htmlFiles':len(html),'files':len(files),'htmlBytes':sum(x.stat().st_size for x in html),'totalBytes':sum(x.stat().st_size for x in files),'samples':rows}
+          Path('evidence/integrated-build.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-integrated-preview-evidence
+          path: evidence/
+          retention-days: 14
