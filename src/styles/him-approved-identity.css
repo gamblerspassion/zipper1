@@ -254,3 +254,13 @@ body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .
  body#i4a-marketplace #shop-internet-dialog #shop-zip{width:100%!important;min-width:0!important;min-height:44px!important}
  body#i4a-marketplace #shop-internet-dialog .shop-dialog-form button{width:100%!important;min-height:44px!important}
 }
+
+/* Directly identified research panels: override generic dark grid/card stages. */
+body#i4a-marketplace#i4a-marketplace#i4a-marketplace main .finish-report [data-him-research-stats].report-stat-row{
+ background:#f1f5fa!important;color:#17283b!important;border:1px solid #d0dce8!important;border-radius:10px!important
+}
+body#i4a-marketplace#i4a-marketplace#i4a-marketplace main .finish-report [data-him-research-stats].report-stat-row>.card{
+ background:#f1f5fa!important;color:#17283b!important;box-shadow:none!important
+}
+body#i4a-marketplace#i4a-marketplace#i4a-marketplace main .finish-report [data-him-research-stats].report-stat-row :is(h2,strong){color:#1749c6!important;-webkit-text-fill-color:#1749c6!important}
+body#i4a-marketplace#i4a-marketplace#i4a-marketplace main .finish-report [data-him-research-stats].report-stat-row p{color:#435970!important;-webkit-text-fill-color:#435970!important}
