@@ -3,7 +3,7 @@ title: "Choosing an Internet Provider? Check These 5 Things"
 description: "Use this five-step checklist to compare local internet providers, speed tiers, prices, contract terms and installation before ordering."
 date: 2026-02-25
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","choose","internet","provider"]
 featured: false

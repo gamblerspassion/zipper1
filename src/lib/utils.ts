@@ -22,8 +22,8 @@ export function formatNumber(num: number): string {
 
 // Normalize first-party page URLs without importing server-only market data into browser helpers.
 function canonicalSchemaPage(value: string) {
-  const u=new URL(value,'https://internet-4-all.com');
-  if(u.origin==='https://internet-4-all.com'&&!u.search&&!u.hash&&!/\.[a-z0-9]+$/i.test(u.pathname))u.pathname=u.pathname.replace(/\/+$/,'')+'/';
+  const u=new URL(value,'https://homeinternetmatch.com');
+  if(u.origin==='https://homeinternetmatch.com'&&!u.search&&!u.hash&&!/\.[a-z0-9]+$/i.test(u.pathname))u.pathname=u.pathname.replace(/\/+$/,'')+'/';
   return u.href;
 }
 
@@ -32,8 +32,8 @@ export function generateWebsiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Internet 4 ALL',
-    url: 'https://internet-4-all.com/',
+    name: 'Home Internet Match',
+    url: 'https://homeinternetmatch.com/',
     description: 'Compare wired internet partner plans, advertised prices and service areas.',
   };
 }
@@ -74,9 +74,9 @@ export function generateOrganizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Internet 4 ALL',
-    url: 'https://internet-4-all.com',
-    logo: 'https://internet-4-all.com/logo.svg',
+    name: 'Home Internet Match',
+    url: 'https://homeinternetmatch.com',
+    logo: 'https://homeinternetmatch.com/logo.svg',
     description: 'Compare wired internet plans and service areas from participating providers.',
     contactPoint: {
       '@type': 'ContactPoint',
@@ -120,7 +120,7 @@ export function generateProviderSchema(provider: {
     '@type': 'Organization',
     name: provider.name,
     description: provider.description,
-    url: `https://internet-4-all.com/provider/${provider.slug}`,
+    url: `https://homeinternetmatch.com/provider/${provider.slug}`,
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: provider.rating.toFixed(1),
@@ -145,7 +145,7 @@ export function generateProductSchema(provider: {
     '@type': 'Product',
     name: `${provider.name} Internet Service`,
     description: provider.description,
-    url: `https://internet-4-all.com/provider/${provider.slug}`,
+    url: `https://homeinternetmatch.com/provider/${provider.slug}`,
     brand: {
       '@type': 'Brand',
       name: provider.name,
@@ -189,7 +189,7 @@ export function generateProductSchema(provider: {
       price: (plan.promoPrice < plan.price ? plan.promoPrice : plan.price).toFixed(2),
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
-      url: `https://internet-4-all.com/provider/${provider.slug}`,
+      url: `https://homeinternetmatch.com/provider/${provider.slug}`,
     })),
   };
 }
@@ -232,11 +232,11 @@ export function generateArticleSchema(opts: {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Internet 4 ALL',
-      url: 'https://internet-4-all.com',
+      name: 'Home Internet Match',
+      url: 'https://homeinternetmatch.com',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://internet-4-all.com/logo.svg',
+        url: 'https://homeinternetmatch.com/logo.svg',
       },
     },
   };
@@ -255,10 +255,10 @@ export function generateLocalBusinessSchema(opts: {
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    '@id': `https://internet-4-all.com${opts.url}`,
+    '@id': `https://homeinternetmatch.com${opts.url}`,
     name: `Internet Providers in ${opts.city}, ${opts.state}`,
     description: `Compare ${opts.providerCount} internet providers in ${opts.city}, ${opts.state}. Speeds up to ${opts.topSpeed} Mbps, starting at $${opts.minPrice}/mo. Providers include ${opts.providerNames.slice(0, 5).join(', ')}.`,
-    url: `https://internet-4-all.com${opts.url}`,
+    url: `https://homeinternetmatch.com${opts.url}`,
     address: {
       '@type': 'PostalAddress',
       addressLocality: opts.city,
@@ -329,8 +329,8 @@ export function generateFactCheckSchema(opts: {
     },
     author: {
       '@type': 'Organization',
-      name: opts.reviewerName ?? 'Internet 4 ALL',
-      url: 'https://internet-4-all.com',
+      name: opts.reviewerName ?? 'Home Internet Match',
+      url: 'https://homeinternetmatch.com',
     },
   };
 }
@@ -353,8 +353,8 @@ export function generateDatasetSchema(opts: {
     keywords: opts.keywords,
     creator: {
       '@type': 'Organization',
-      name: 'Internet 4 ALL',
-      url: 'https://internet-4-all.com',
+      name: 'Home Internet Match',
+      url: 'https://homeinternetmatch.com',
     },
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,

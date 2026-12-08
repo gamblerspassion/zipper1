@@ -1,5 +1,5 @@
 // ============================================================
-// Internet 4 ALL — ZIP Coverage Lookup Helpers
+// Home Internet Match — ZIP Coverage Lookup Helpers
 // Thin layer between zip-coverage.ts data and page templates
 // ============================================================
 

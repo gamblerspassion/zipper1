@@ -18,8 +18,8 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>o.promoPrice!=null&&o.promoPri
   description="Search affordable internet plans and low-cost providers near you. Find affordable ISPs, budget-friendly home internet, and cheap internet options by ZIP."
   schema={[
     generateBreadcrumbSchema([
-      { name: 'Home', url: 'https://internet-4-all.com' },
-      { name: 'Affordable Internet', url: 'https://internet-4-all.com/affordable-internet' }
+      { name: 'Home', url: 'https://homeinternetmatch.com' },
+      { name: 'Affordable Internet', url: 'https://homeinternetmatch.com/affordable-internet' }
     ]),
     generateFAQSchema(faqs.map(f => ({ question: f.q, answer: f.a })))
   ]}

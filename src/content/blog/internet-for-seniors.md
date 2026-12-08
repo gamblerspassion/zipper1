@@ -3,7 +3,7 @@ title: "Internet for Seniors — Affordable Plans, Simple Setup"
 description: "Compare lower-cost internet plans, billing terms, equipment and discount eligibility. Choose a connection that is easy to use."
 date: 2026-02-21
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","internet","seniors"]
 featured: false

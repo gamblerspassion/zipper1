@@ -3,7 +3,7 @@ title: "Verizon Fios Review — Which Fiber Plan Should You Pick?"
 description: "Compare Fios fiber speed tiers, published rates, AutoPay and month-to-month terms. Find the right plan for your household."
 date: 2026-02-16
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","verizon","fios","review"]
 featured: false

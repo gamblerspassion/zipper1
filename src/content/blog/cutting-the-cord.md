@@ -3,7 +3,7 @@ title: "Cut the Cord Without Getting a Bigger Internet Bill"
 description: "Follow a five-step guide to replacing cable TV. Keep the channels you watch and compare your new internet and streaming costs."
 date: 2026-02-26
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","cutting","cord"]
 featured: true

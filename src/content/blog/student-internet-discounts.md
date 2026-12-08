@@ -3,7 +3,7 @@ title: "Student Internet — How to Get Connected on a Budget"
 description: "Compare affordable internet plans, flexible terms and assistance options for campus or shared housing. Avoid unnecessary costs."
 date: 2026-02-27
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "deals"
 tags: ["deals","home internet","student","internet","discounts"]
 featured: false

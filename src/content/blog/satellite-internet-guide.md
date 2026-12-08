@@ -3,7 +3,7 @@ title: "Is Satellite Internet Worth It? What to Know Before Ordering"
 description: "Compare satellite internet latency, equipment and installation with wired alternatives. Find the connection that makes sense for a rural home."
 date: 2026-02-24
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "technology"
 tags: ["technology","home internet","satellite","internet","guide"]
 featured: false

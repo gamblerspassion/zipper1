@@ -3,7 +3,7 @@ title: "Getting Fiber Installed? Don’t Miss These Steps"
 description: "Prepare your home for a fiber installation, choose equipment placement and test your new internet connection on day one."
 date: 2026-11-30
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "moving"
 tags: ["moving","home internet","fiber","installation","checklist"]
 featured: false

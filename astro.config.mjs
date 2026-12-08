@@ -1,3 +1,4 @@
+import {SITE_ORIGIN} from './src/lib/site-identity.mjs';
 import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -10,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://internet-4-all.com',
+  site: SITE_ORIGIN,
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },

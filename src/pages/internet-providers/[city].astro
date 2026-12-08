@@ -70,7 +70,7 @@ const faqs=[
  {question:'Can I find a lower-cost plan in '+market.name+'?',answer:'Compare the rate after the promotion, any equipment charges and installation fees. Ask about qualifying discounts or assistance programs before ordering.'}
 ];
 const meta={h1Prefix:'Internet Providers in',title:'Internet Providers in '+market.name+', '+stateName+' | Compare Plans',description:'Compare '+providers.map(p=>p.name).join(', ')+' internet options in '+market.name+', '+stateName+'. Check local ZIP coverage, advertised plans and address availability.'};
-const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com/'},...(statePath?[{name:stateName,url:'https://internet-4-all.com'+statePath}]:[]),{name:market.name,url:'https://internet-4-all.com'+path}]),generateFAQSchema(faqs)];
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetmatch.com/'},...(statePath?[{name:stateName,url:'https://homeinternetmatch.com'+statePath}]:[]),{name:market.name,url:'https://homeinternetmatch.com'+path}]),generateFAQSchema(faqs)];
 ---
 
 <Base

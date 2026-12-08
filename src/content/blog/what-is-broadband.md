@@ -3,7 +3,7 @@ title: "What Is Broadband? Know What You’re Paying For"
 description: "Understand broadband versus Wi-Fi, compare fiber, cable and wireless technology, and see how internet speeds are measured."
 date: 2026-02-25
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "technology"
 tags: ["technology","home internet","what","broadband"]
 featured: false

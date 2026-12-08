@@ -3,7 +3,7 @@ title: "Moving? Set Up Internet Before the Boxes Arrive"
 description: "Follow a moving-day internet checklist to compare providers, schedule installation and test your new service before canceling the old plan."
 date: 2025-01-08
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "moving"
 tags: ["moving","home internet","internet","setup","moving"]
 featured: false

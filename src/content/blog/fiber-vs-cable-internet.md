@@ -3,7 +3,7 @@ title: "Fiber vs. Cable — Which Internet Gives You More?"
 description: "Compare fiber and cable speeds, prices, upload performance and installation. See which connection makes sense for your home."
 date: 2025-01-15
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","fiber","cable","internet"]
 featured: true

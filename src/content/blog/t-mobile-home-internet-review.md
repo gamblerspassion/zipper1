@@ -3,7 +3,7 @@ title: "T-Mobile Home Internet vs. Fiber — Don’t Confuse the Two"
 description: "Compare cellular home internet with T-Mobile Fiber. See how the technologies, published fiber prices and service terms differ."
 date: 2026-02-17
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","mobile","home","internet"]
 featured: false
@@ -36,6 +36,6 @@ A cellular gateway depends on signal quality, placement and network load. A fibe
 
 If fiber reaches your home, compare installation and speed tiers with cable or wireless alternatives. If wireless is the only practical option, test gateway placement and performance at the times you normally use the connection. Consider work calls and gaming latency, not just downloads.
 
-Internet 4 ALL can help with [T-Mobile Fiber](/provider/tmobile-fiber) orders where eligible. Source: [T-Mobile Fiber plan offers](https://www.t-mobile.com/home-internet/fiber/plans).
+Home Internet Match can help with [T-Mobile Fiber](/provider/tmobile-fiber) orders where eligible. Source: [T-Mobile Fiber plan offers](https://www.t-mobile.com/home-internet/fiber/plans).
 
 [Search your ZIP](/check-availability) to compare local home internet plans and choose your next connection. Advertised wired plan and offer research: November 23–27, 2026.

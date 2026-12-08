@@ -3,7 +3,7 @@ title: "10 Ways to Lower Your Internet Bill — Before You Switch"
 description: "Review your fees, plan speed, equipment and published offers. Calculate the actual savings before changing your internet service."
 date: 2026-02-26
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "tips"
 tags: ["tips","home internet","lower","internet","bill"]
 featured: false

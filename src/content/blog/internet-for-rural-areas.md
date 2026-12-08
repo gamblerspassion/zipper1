@@ -3,7 +3,7 @@ title: "Rural Internet — Find Options Beyond Slow DSL"
 description: "Compare fiber, cable and alternative connections for rural homes. Learn what to ask about construction, equipment and installation."
 date: 2026-02-22
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","internet","rural","areas"]
 featured: false

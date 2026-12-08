@@ -25,7 +25,7 @@ const {m:market,summary,stateName,name,label,zips,faqs,cityParent,statePath}=con
 const supplemental=getSupplementalMarket(market.zipCodes);
 const meta={h1Prefix:'Internet Providers in',title:'Internet Providers in '+label+' | Compare Plans',description:'Compare '+market.providers.map((p:any)=>p.name).join(', ')+' internet options in '+label+'. Check ZIP-area service, plan terms and address availability.'};
 const crumbs=[{name:'Internet Providers',url:'/providers'},...(market.family!=='state'?[{name:stateName,url:statePath}]:[]),...(cityParent?[{name:cityParent.label,url:cityParent.path}]:[]),{name:label}];
-const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com'},...crumbs.map((c:any)=>({name:c.name,url:'https://internet-4-all.com'+(c.url||path)}))]),generateFAQSchema(faqs)];
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetmatch.com'},...crumbs.map((c:any)=>({name:c.name,url:'https://homeinternetmatch.com'+(c.url||path)}))]),generateFAQSchema(faqs)];
 ---
 <Base
   noSuffix

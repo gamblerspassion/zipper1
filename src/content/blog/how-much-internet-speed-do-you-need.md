@@ -3,7 +3,7 @@ title: "How Much Internet Speed Do You REALLY Need?"
 description: "Calculate internet speed for your household, streaming, gaming and work. Compare tiers before paying for bandwidth you won’t use."
 date: 2025-01-10
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","much","internet","speed"]
 featured: true

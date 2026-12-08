@@ -3,7 +3,7 @@ title: "Can You Get Fiber Internet? Here’s How to Find Out"
 description: "Find reported fiber providers by ZIP. Learn how to check your home, building and installation options before ordering service."
 date: 2026-02-25
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "technology"
 tags: ["technology","home internet","fiber","internet","availability"]
 featured: false

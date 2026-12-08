@@ -3,7 +3,7 @@ title: "No-Contract Internet — Switch Without Getting Locked In"
 description: "Compare month-to-month internet plans, advertised prices and cancellation terms. Find flexible service for moving or switching."
 date: 2026-02-22
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","contract","internet"]
 featured: false
