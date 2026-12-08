@@ -102,7 +102,7 @@ const badgeLabels: Record<string, string> = {
 
     </div>
     <div class="pc-metric">
-      <div class="pc-metric-label">{displayPlan?.speedEvidence?offerDownloadBasis(displayPlan):pricedPlan&&maxSpeed>0?'At this price':'Download speed'}</div>
+      <svg class="him-speed-gauge" aria-hidden="true" width="29" height="21" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 21a13 13 0 1 1 26 0"/><path d="M7 15l2 1M12 8l1 3M20 8l-1 3M25 15l-2 1M16 21l7-9"/><circle cx="16" cy="21" r="1.8" fill="currentColor"/></svg><div class="pc-metric-label">{displayPlan?.speedEvidence?offerDownloadBasis(displayPlan):pricedPlan&&maxSpeed>0?'At this price':'Download speed'}</div>
       <div class="pc-metric-value">
         {maxSpeed>0?<><strong>{getSpeedValue(maxSpeed)}</strong><span class="pc-metric-unit">{getSpeedUnit(maxSpeed)}</span></>:<strong style="font-size:var(--text-base)">{offerDownloadLabel(displayPlan)}</strong>}
       </div>
