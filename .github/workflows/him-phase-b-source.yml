@@ -23,7 +23,7 @@ jobs:
       - run: |
           set -euo pipefail
           mkdir -p evidence
-          node --test qa/him-local-buying-highlights.test.mjs qa/him-geographic-comparison.test.mjs qa/him-neighborhood-directory.test.mjs qa/him-supplemental-geographic.test.mjs 2>&1 | tee evidence/geographic-source.log
+          node --test qa/him-local-buying-highlights.test.mjs qa/him-geographic-comparison.test.mjs qa/him-neighborhood-directory.test.mjs qa/him-supplemental-geographic.test.mjs qa/him-exact-geographic-order.test.mjs 2>&1 | tee evidence/geographic-source.log
       - name: Compile and validate complete private candidate
         run: |
           set -euo pipefail
@@ -52,6 +52,7 @@ jobs:
           done
           node qa/him-approved-visual.mjs | tee evidence/visual.log
           node qa/him-combined-customer.mjs | tee evidence/browser.log
+          node qa/him-exact-geographic-browser.mjs | tee evidence/exact-geographic-browser.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
