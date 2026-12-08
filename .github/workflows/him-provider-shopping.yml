@@ -33,7 +33,7 @@ jobs:
           from pathlib import Path
           p=Path('astro.config.mjs');s=p.read_text();p.write_text(s.replace('defineConfig({','defineConfig({\n  devToolbar: { enabled: false },',1))
           PY
-          paths=('src/pages/provider/[slug].astro' 'src/pages/provider/[slug]/[market].astro' 'src/components/ProviderCitySales.astro' 'src/components/StickyCallBar.astro')
+          paths=('src/pages/provider/[slug].astro' 'src/pages/provider/[slug]/[market].astro' 'src/components/ProviderCitySales.astro' 'src/components/StickyCallBar.astro' 'src/pages/[...legacy].astro')
           for i in "${!paths[@]}"; do cp "${paths[$i]}" "$RUNNER_TEMP/provider-$i"; git show "df8062da2262f70d6124eb0cc2d039d56e4b26dc:${paths[$i]}" > "${paths[$i]}"; done
           ./node_modules/.bin/astro dev --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
           pid=$!
@@ -53,6 +53,7 @@ jobs:
           assert len(a)==len(b)==10
           for x,y in zip(a,b):
               for k in ('width','family','path','heading','body','controls','links'):assert x[k]==y[k],(k,x['path'])
+              if x['family']=='national' and x['planPosition'] is not None: assert y['planPosition']<=x['planPosition']+4,(x['path'],x['planPosition'],y['planPosition'])
               print(json.dumps({'path':x['path'],'width':x['width'],'preservedTextCharacters':len(y['body']),'orderControls':len(y['controls']),'links':len(y['links'])}))
           PY
           npm run validate:commercial
