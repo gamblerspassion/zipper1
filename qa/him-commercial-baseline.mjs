@@ -21,6 +21,7 @@ const fields=o=>[o.name,o.downloadMbps,o.monthlyPrice,o.priceNote,o.technology,o
 try{
  for(const zip of listZipCodes().sort()){
   const wired=getZipMarket(zip),extra=getSupplementalMarket([zip]),m=await lookupZip(zip);
+  assert(m,`Missing compiled lookup for ${zip}; run npm run build or compile-static-lookup.mjs first`);
   assert.deepEqual([m.zip,m.name,m.state],[zip,wired.name,wired.state]);
   assert.deepEqual(m.providers.map(p=>p.slug),wired.providers.map(p=>p.slug),zip);
   assert.deepEqual(m.wirelessOptions.map(p=>p.slug),extra.map(p=>p.slug),zip);

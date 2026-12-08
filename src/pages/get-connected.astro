@@ -4,7 +4,7 @@ import Breadcrumb from '@components/Breadcrumb.astro';
 import SearchBar from '@components/SearchBar.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 import { getPartnerProviders, formatSpeed, formatPrice } from '@lib/providers';
-import {lowestAdvertisedPlan,isBudgetPrice} from '@lib/him-budget-plans.mjs';
+import {lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
 
 const partners = getPartnerProviders().slice(0, 6);
@@ -125,7 +125,7 @@ const faqs=[{"q":"Can I get internet after a disconnection?","a":"Compare other 
                 <div class="badge" style="font-size:var(--text-xs);">{cheapest?.contract||'Check terms'}</div>
                 <div class="badge" style="font-size:var(--text-xs);">{cheapest?.dataCap||'Check data allowance'}</div>
               </div>
-              <a href="#get-connected" data-signup-provider={p.slug} class="btn btn-cta" style="width:100%;text-align:center;">
+              <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={cheapest?.name} class="btn btn-cta" style="width:100%;text-align:center;">
                 Order Now
               </a>
             </div>

@@ -165,7 +165,7 @@ const schemas = [
                   ))}
                 </div>
                 <div class="flex gap-sm">
-                  <a href="#get-connected" class="btn btn-cta" style="flex:1;font-size:var(--text-sm);">
+                  <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={cheapestPlan.name} class="btn btn-cta" style="flex:1;font-size:var(--text-sm);">
                     Get {p.name}
                   </a>
                   <a href={`/provider/${p.slug}`} class="btn btn-secondary" style="font-size:var(--text-sm);">Details</a>

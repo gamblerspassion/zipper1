@@ -149,7 +149,7 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).m
                 <span class="badge">{cheapest?.contract||'Check terms'}</span>
                 <span class="badge">{cheapest?.dataCap||'Check data allowance'}</span>
               </div>
-              <a href="#get-connected" class="btn btn-cta" style="width:100%;text-align:center;">Get Affordable {p.name} Rates</a>
+              <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={cheapest?.name} class="btn btn-cta" style="width:100%;text-align:center;">Get Affordable {p.name} Rates</a>
             </div>
           );
         })}

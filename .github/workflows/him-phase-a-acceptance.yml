@@ -45,14 +45,8 @@ jobs:
           PY
           node --test qa/him-master-first-pass.test.mjs | tee evidence/first-pass.log
       - run: npm ci --no-audit --no-fund
-      - name: National source and catalog regression
-        run: |
-          set -euo pipefail
-          npm run validate:commercial | tee evidence/commercial.log
-          npm run validate:geographic | tee evidence/geographic.log
-          node qa/him-checkout-catalog-parity.mjs | tee evidence/catalog-parity.log
-          node --test qa/him-metadata-quality.test.mjs qa/him-receiver-hardening.test.mjs qa/him-publication-draft.test.mjs netlify/tests/receipt-core.test.mjs | tee evidence/unit.log
       - name: Build private static candidate
+        id: build
         run: |
           set -euo pipefail
           /usr/bin/time -v npm run build 2>&1 | tee evidence/build.log
@@ -67,7 +61,17 @@ jobs:
           assert pages==56812,pages
           Path('evidence/build-summary.json').write_text(json.dumps({'htmlPages':pages,'previewOnly':True}))
           PY
+      - name: National source and catalog regression
+        run: |
+          set -euo pipefail
+          status=0
+          npm run validate:commercial 2>&1 | tee evidence/commercial.log || status=1
+          npm run validate:geographic 2>&1 | tee evidence/geographic.log || status=1
+          node qa/him-checkout-catalog-parity.mjs 2>&1 | tee evidence/catalog-parity.log || status=1
+          node --test qa/him-metadata-quality.test.mjs qa/him-receiver-hardening.test.mjs qa/him-publication-draft.test.mjs netlify/tests/receipt-core.test.mjs 2>&1 | tee evidence/unit.log || status=1
+          exit "$status"
       - name: Actual compiled browser regression and contrast
+        if: always() && steps.build.outcome == 'success'
         run: |
           set -euo pipefail
           npm install --no-save --package-lock=false --no-audit --no-fund playwright
@@ -84,6 +88,7 @@ jobs:
           node qa/him-approved-visual.mjs | tee evidence/visual.log || status=1
           node qa/him-phase-a-contrast.mjs | tee evidence/contrast.log || status=1
           node qa/him-combined-customer.mjs | tee evidence/browser.log || status=1
+          node qa/him-phase-a-coverage.mjs | tee evidence/coverage.log || status=1
           exit "$status"
       - name: Check rendered internal paths
         if: always()

@@ -161,7 +161,7 @@ const meta = buildCheapStateMeta(`/cheap-internet/${stateAbbr.toLowerCase()}`, s
                   </div>
                   <div class="flex gap-sm">
                     <a href={`/provider/${p.slug}`} class="btn btn-secondary" style="font-size:var(--text-sm);">View Plans</a>
-                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-sm);">
+                    <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={cheapest?.name} class="btn btn-cta" style="font-size:var(--text-sm);">
                       Order Now
                     </a>
                   </div>

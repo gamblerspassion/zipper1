@@ -3,7 +3,7 @@ import Base from '@layouts/Base.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
 import SearchBar from '@components/SearchBar.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
-import CoverageMap from '@components/CoverageMap.astro';
+import InteractiveCoverageMap from '@components/InteractiveCoverageMap.astro';
 import {getCommercialProviders} from '@lib/commercial-market.mjs';
 import {homeStateDirectory} from '@lib/homepage-shopping.mjs';
 import {getSeoDisposition} from '@lib/seo-publication.mjs';
@@ -65,7 +65,7 @@ const cableGuideLink=(slug:string)=>{
   <!-- ===== INTERACTIVE MAP ===== -->
   <section class="section" style="padding-top: 0; padding-bottom: var(--space-3xl);">
     <div class="container">
-      <CoverageMap height="560px" initialVisible={true} />
+      <InteractiveCoverageMap height="560px" initialVisible={true} />
       <!-- Quick stats -->
       <div class="reveal coverage-facts">
         <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
