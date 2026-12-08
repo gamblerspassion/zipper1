@@ -1,0 +1,68 @@
+name: Home Internet Match - local shopping hero comparison
+on:
+  push:
+    branches: [him-local-shopping-candidate-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run prebuild
+      - name: Compare four geographic families on same runner
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('astro.config.mjs');s=p.read_text();p.write_text(s.replace('defineConfig({','defineConfig({\n  devToolbar: { enabled: false },',1))
+          PY
+          cp src/components/LocalShoppingHero.astro "$RUNNER_TEMP/candidate.astro"
+          git show c86840a050c3dfc47de80a038c779771eb91c7ae:src/components/LocalShoppingHero.astro > src/components/LocalShoppingHero.astro
+          ./node_modules/.bin/astro dev --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          node qa/him-local-hero-compare.mjs original
+          cp "$RUNNER_TEMP/candidate.astro" src/components/LocalShoppingHero.astro
+          sleep 3
+          node qa/him-local-hero-compare.mjs candidate
+          python3 - <<'PY'
+          import json
+          a=json.load(open('evidence/original.json'));b=json.load(open('evidence/candidate.json'))
+          assert len(a)==len(b)==8
+          for x,y in zip(a,b):
+              for key in ('width','family','path','heading','cards','links','destination','content'):
+                  assert x.get(key)==y.get(key),(key,x['path'])
+              assert y['actionY']<=x['actionY']+4 and y['heroHeight']<=x['heroHeight']+4,(x['path'],x['heroHeight'],y['heroHeight'])
+              if x['offerY'] is not None: assert y['offerY']<=x['offerY']+4,(x['path'],x['offerY'],y['offerY'])
+              print(json.dumps({'family':x['family'],'width':x['width'],'oldHeroHeight':x['heroHeight'],'newHeroHeight':y['heroHeight'],'oldActionY':x['actionY'],'newActionY':y['actionY'],'oldOfferY':x['offerY'],'newOfferY':y['offerY'],'cards':y['cards'],'links':len(y['links']),'scope':y['scope']}))
+          PY
+          npm run validate:commercial
+          npm run validate:geographic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-local-hero-evidence
+          path: evidence/
+          retention-days: 14
