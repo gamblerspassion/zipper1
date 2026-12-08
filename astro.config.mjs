@@ -1,4 +1,5 @@
 import {SITE_ORIGIN} from './src/lib/site-identity.mjs';
+import {publicationMode,PRIVATE_OUTPUT} from './src/lib/him-publication-mode.mjs';
 import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -13,6 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   site: SITE_ORIGIN,
   output: 'static',
+  outDir: publicationMode()==='private-rehearsal'? './'+PRIVATE_OUTPUT+'/' : './dist/',
   trailingSlash: 'always',
   build: { format: 'directory' },
   prefetch: false,

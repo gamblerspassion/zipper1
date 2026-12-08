@@ -1,5 +1,6 @@
 ---
 import {SITE_NAME} from '@lib/site-identity.mjs';
+import {publicationRobots} from '@lib/him-publication-mode.mjs';
 import {formatSiteTitle} from '@lib/site-title.mjs';
 import '@styles/global.css';
 import '@styles/conversion-refinement.css';
@@ -49,9 +50,8 @@ const siteName = SITE_NAME;
 const fullTitle = formatSiteTitle(title, siteName, noSuffix);
 const canonicalUrl = canonicalFor(Astro.url.pathname);
 if(canonical && new URL(canonical,SITE).href!==canonicalUrl) throw Error('Conflicting canonical for '+Astro.url.pathname);
-const releaseAuthorized=process.env.I4A_RELEASE_AUTHORIZED==='true';
 const indexable=!noindex&&isIndexable(Astro.url.pathname);
-const robots=releaseAuthorized?(indexable?'index, follow':'noindex, follow'):'noindex, nofollow';
+const robots=publicationRobots(indexable);
 const schemas = schema
   ? (Array.isArray(schema) ? [generateWebsiteSchema(), generateOrganizationSchema(), ...schema] : [generateWebsiteSchema(), generateOrganizationSchema(), schema])
   : [generateWebsiteSchema(), generateOrganizationSchema()];

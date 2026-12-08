@@ -1,0 +1,37 @@
+name: Home Internet Match - isolated production publication rehearsal
+on:
+  push:
+    branches: [him-release-readiness-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test qa/him-publication-mode.test.mjs qa/him-publication-draft.test.mjs
+      - name: Compile and validate independent publication privately
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node scripts/him-private-publication-rehearsal.mjs 2>&1 | tee evidence/private-publication.log
+          test ! -d .him-private-publication-output
+          test ! -d dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: private-publication-rehearsal
+          path: evidence/
