@@ -20,6 +20,10 @@ try{
    if(path.startsWith('/zip-results/?zip=')){if(path.endsWith('00000'))await page.getByText('We couldn’t find that ZIP code.').waitFor();else await page.waitForFunction(z=>document.getElementById('ps-root')?.dataset.selectedZip===z,path.slice(-5));}
    await settle(page);await page.evaluate(()=>scrollTo(0,0));await snap(page,name+'-top');row.top=name+'-top.png';
    if(full.has(path)&&(width===390||width===1440)){await snap(page,name+'-full',true);row.full=name+'-full.png';}
+   if(national.includes(path)){
+    const hero=page.locator('.provider-editorial-page .premium-provider-profile');
+    if(await hero.count()){const actions=hero.locator('.provider-hero-actions>a');assert.equal((await actions.first().innerText()).trim(),'Order Now');assert.equal(await actions.first().getAttribute('href'),'#get-connected');assert((await actions.first().getAttribute('class')).includes('btn-cta'));const logo=await hero.locator('.brand-logo-wrap').boundingBox();assert(logo&&logo.width>=Math.min(width*.30,150),'undersized brand logo');await hero.scrollIntoViewIfNeeded();await snap(page,name+'-provider-header');}
+   }
    if(path==='/'){
     const menu=page.locator('#mobile-menu-btn');
     if(await menu.isVisible()){await menu.click();await page.locator('#mobile-drawer[aria-hidden="false"]').waitFor();await snap(page,name+'-navigation');await page.locator('[aria-controls="drawer-tools"]').click();await snap(page,name+'-navigation-tools');await page.locator('#drawer-close').click();}

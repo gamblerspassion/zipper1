@@ -407,8 +407,8 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
             </div>
           </div>
           <div class="flex gap-sm provider-hero-actions">
-            <a href="#provider-plans" class="btn btn-cta">View Plans</a>
-            {provider.isPartner && <a href="#get-connected" class="btn btn-secondary" data-signup-provider={provider.slug}>Order Now</a>}
+            {provider.isPartner && <a href="#get-connected" class="btn btn-cta" data-signup-provider={provider.slug}>Order Now</a>}
+            <a href="#provider-plans" class={provider.isPartner?'btn btn-secondary':'btn btn-cta'}>View Plans</a>
           </div>
         </div>
 
