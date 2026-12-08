@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -54,6 +54,7 @@ jobs:
               assert x['width']==y['width']
               assert x['cards']==y['cards'] and x['stateLinks']==y['stateLinks'] and x['faqCount']==y['faqCount'] and x['destination']==y['destination'],(x,y)
               assert y['htmlBytes']<x['htmlBytes'] and y['gzipBytes']<x['gzipBytes'],(x,y)
+              assert y['firstShoppingY']<=x['firstShoppingY'] and y['zipInputY']<=x['zipInputY'],(x,y)
               print(json.dumps({'width':x['width'],'oldHtml':x['htmlBytes'],'newHtml':y['htmlBytes'],'oldGzip':x['gzipBytes'],'newGzip':y['gzipBytes'],'oldShoppingY':x['firstShoppingY'],'newShoppingY':y['firstShoppingY'],'cards':y['cards'],'states':y['stateLinks'],'faqs':y['faqCount'],'destination':y['destination']}))
           PY
       - uses: actions/upload-artifact@v4
