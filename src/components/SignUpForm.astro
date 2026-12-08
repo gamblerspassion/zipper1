@@ -2086,14 +2086,8 @@ document.addEventListener('DOMContentLoaded', () => {
           ${selectedPlanOption?.dataset.priceNote ? `<div class="su-rev-row"><span class="su-rev-label">Offer terms</span><span class="su-rev-val">${esc(selectedPlanOption.dataset.priceNote)}</span></div>` : ''}
           ${situation ? `<div class="su-rev-row"><span class="su-rev-label">Situation</span><span class="su-rev-val">${esc(situation)}</span></div>` : ''}
           <div class="su-rev-row"><span class="su-rev-label">Preferred Install</span><span class="su-rev-val">${esc(installDate ? fmtDate(installDate) : 'As soon as possible')}</span></div>
-          <div class="su-rev-row"><span class="su-rev-label">Age eligibility</span><span class="su-rev-val">18 or older (date of birth checked)</span></div>
           ${selectedRequiresSsn() ? `<div class="su-rev-row"><span class="su-rev-label">Identity verification</span><span class="su-rev-val">Provided (masked)</span></div>` : ''}
         </div>
-      </div>
-      <div class="su-rev-trust">
-        <span class="su-rev-trust-item">✓ Review offer terms</span>
-        <span class="su-rev-trust-item">Review your details</span>
-        <span class="su-rev-trust-item">Confirm installation</span>
       </div>`;
     reviewEl.innerHTML = html;
   }
