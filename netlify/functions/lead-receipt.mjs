@@ -12,7 +12,7 @@ export default async function handler(request,context){
   const raw=await request.text();if(!raw||Buffer.byteLength(raw,'utf8')>24000)return respond(400,{status:'not_sent'});
   const input=JSON.parse(raw),page=new URL(input.page_url);if(page.origin!==origin.origin)return respond(400,{status:'not_sent'});
   const payload=prepareLead(input,origin.origin+page.pathname);if(!payload)return respond(400,{status:'not_sent'});
-  const result=await sendToFinSheet(mapFinLead(payload,context?.geo,process.env.HIM_RECEIVER_TOKEN||''),{endpoint:process.env.HIM_FIN_LEAD_WEBHOOK_URL});
+  const result=await sendToFinSheet(mapFinLead(payload,context?.geo));
   return respond(result.status==='acknowledged'?200:result.status==='not_sent'?400:502,result);
  }catch{return respond(400,{status:'not_sent'});}
 }
