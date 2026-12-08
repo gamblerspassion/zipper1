@@ -390,18 +390,20 @@ const initialMarket=autoSearch&&zip?getZipMarket(zip):null;
  const params=new URLSearchParams(location.search);const explicit=params.get('zip')||zipFromInput(params.get('addr'))||params.get('place');const geographic=mode==='geographic';const area=root.closest('[data-geographic-offers]');const region=area?.querySelector<HTMLElement>('[data-area-offers]');const initial=geographic?scopedServiceZip(explicit,root.dataset.guideZips):explicit;if(geographic&&initial){root.hidden=false;if(region)region.hidden=true;root.querySelector('[data-selected-zip]')?.replaceChildren(initial);}else if(geographic&&params.has('zip')){params.delete('zip');const note=area?.querySelector<HTMLElement>('[data-zip-scope-note]');if(note){note.hidden=false;note.textContent='The selected ZIP is not associated with this area. Enter your service ZIP to see the appropriate local guide.';}history.replaceState(history.state,'',location.pathname+(params.size?'?'+params.toString():'')+location.hash);}
  const legacyAddress=params.get('addr');if(legacyAddress&&zipFromInput(legacyAddress)===explicit&&(!geographic||initial))rememberServiceQuery(legacyAddress);if(legacyAddress){params.delete('addr');if(geographic){if(initial)params.set('zip',initial);else params.delete('zip');params.delete('place');}else if(explicit&&zipFromInput(explicit))params.set('zip',zipFromInput(explicit)!);history.replaceState(history.state,'',location.pathname+(params.toString()?'?'+params.toString():'')+location.hash);}
  let sequence = 0;
- async function run(query:string) {
+ async function run(query:string, initialLoad=false) {
    if (!container) return;
    const current = ++sequence;
    const scratch = document.createElement('div');
-   container.textContent = 'Finding internet options…';
+   container.setAttribute('aria-busy','true');
+   const loading=document.createElement('p');loading.className='him-results-loading';loading.setAttribute('role','status');loading.textContent='Finding internet options…';container.replaceChildren(loading);
    const result = await searchInto(scratch, query,{navigationMode:mode==='address'?'address':mode==='zip-results'?'exact-shopping':'shopping',showLocationHeading:mode!=='zip-results'&&mode!=='geographic'});
    if (current !== sequence) return;
    container.replaceChildren(...scratch.childNodes);
+   container.removeAttribute('aria-busy');
    container.classList.toggle('ps-marketplace',scratch.classList.contains('ps-marketplace'));
    const fallback = document.getElementById('static-providers');
    if(geographic){if(region)region.hidden=!!result;if(result)applyScopedOrderActions(document,root,result);if(!result)container.prepend(document.createTextNode('Exact ZIP options could not be loaded. The area-wide listings below are not specific to your selected ZIP. '));}else if (fallback) fallback.style.display = 'none';
-   if (!geographic && !location.hash && container.getBoundingClientRect().top > window.innerHeight / 2) {
+   if (!geographic && !(mode==='zip-results'&&initialLoad) && !location.hash && container.getBoundingClientRect().top > window.innerHeight / 2) {
      container.focus({preventScroll:true});
      container.scrollIntoView({block:'start'});
    }
@@ -411,7 +413,7 @@ const initialMarket=autoSearch&&zip?getZipMarket(zip):null;
    }}));
  }
  form?.addEventListener('submit',async e=>{e.preventDefault();const value=input?.value.trim();if(!value)return;delete root.dataset.selectedZip;const current=++sequence;if(mode!=='address'){const intent=await routeSearch(value,mode==='zip-results'?'exact-shopping':'shopping');if(current!==sequence)return;if(intent.kind==='address'&&intent.url){window.location.assign(intent.url);return;}if(intent.kind==='zip'&&intent.url){window.location.assign(intent.url);return;}}rememberServiceQuery(value);if(mode==='address')history.replaceState(history.state,'',updatedAddressSearchUrl(location.pathname,location.search,location.hash,value));else if(mode==='zip-results')history.replaceState(history.state,'',updatedAddressSearchUrl(location.pathname,location.search,location.hash,value));void run(value);});
- if(initial){rememberServiceQuery(initial,{preserveSameZip:true});const remembered=serviceLocationForZip(initial);if(input)input.value=mode==='address'&&remembered?.address?remembered.address+' '+initial:initial;void run(initial);}else if(geographic){root.hidden=true;}else if(legacyAddress&&container){container.textContent='Enter the five-digit ZIP code for your address to see internet options.';}else if(root.dataset.initial==='1'){if(root.dataset.zip){void run(root.dataset.zip);}const fallback=document.getElementById('static-providers');if(fallback)fallback.style.display='none';}else if(container){container.replaceChildren();}
+ if(initial){rememberServiceQuery(initial,{preserveSameZip:true});const remembered=serviceLocationForZip(initial);if(input)input.value=mode==='address'&&remembered?.address?remembered.address+' '+initial:initial;void run(initial,true);}else if(geographic){root.hidden=true;}else if(legacyAddress&&container){container.textContent='Enter the five-digit ZIP code for your address to see internet options.';}else if(root.dataset.initial==='1'){if(root.dataset.zip){void run(root.dataset.zip);}const fallback=document.getElementById('static-providers');if(fallback)fallback.style.display='none';}else if(container){container.replaceChildren();}
  }
 </script>
 
