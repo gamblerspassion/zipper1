@@ -1,0 +1,54 @@
+name: Home Internet Match - idle runtime and conversion protection
+on:
+  push:
+    branches: [him-phase-e-performance-candidate-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HIM_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Confirm no configured gtag transport and protected source
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git grep -nE 'googletagmanager.com/gtag/js|gtag\(.config|window\.gtag\s*=' -- src public ':!public/data' > evidence/analytics-transport.txt || test "$?" = 1
+          test ! -s evidence/analytics-transport.txt
+          git diff --exit-code e066823c2afc9a53e8d10e009e35392d3087339b HEAD -- src/pages src/components src/data src/styles src/lib
+      - name: Compile private performance candidate
+        run: npm run build > evidence/build.log 2>&1
+      - name: Browser acceptance
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          ./node_modules/.bin/astro preview --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          node qa/him-idle-performance.mjs | tee evidence/idle.log
+          node qa/him-approved-visual.mjs | tee evidence/visual.log
+          node qa/him-combined-customer.mjs | tee evidence/browser.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-idle-performance
+          path: evidence/

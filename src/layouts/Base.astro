@@ -11,7 +11,6 @@ import '@styles/final-conversion.css';
 import '@styles/him-approved-identity.css';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
-import ConversionBoost from '@components/ConversionBoost.astro';
 import SignUpForm from '@components/SignUpForm.astro';
 import { generateWebsiteSchema, generateOrganizationSchema } from '@lib/utils';
 import { internet4AllMetadata } from '@lib/i4a-metadata.mjs';
@@ -124,6 +123,7 @@ const schemas = schema
     .pl-ring-2{inset:8px;border-top-color:var(--accent,#00c2ff);animation-duration:1.4s;animation-direction:reverse}
     .pl-dot{position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--primary,#0052ff);border-radius:50%;animation:plPulse 1s ease-in-out infinite}
     .pl-text{color:#e0e4ee;font-family:var(--font-sans,system-ui,sans-serif);font-size:.95rem;font-weight:500;letter-spacing:.02em;margin:0}
+    .pl-overlay:not(.active) .pl-ring,.pl-overlay:not(.active) .pl-dot{animation-play-state:paused}
     @keyframes plSpin{to{transform:rotate(360deg)}}
     @keyframes plPulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
   </style>
@@ -133,7 +133,6 @@ const schemas = schema
     <slot />
   </main>
   <Footer />
-  <ConversionBoost />
   <SignUpForm marketProviders={marketProviders} supplementalProviders={supplementalProviders} serviceZip={serviceZip} />
 
   <!-- Sticky CTA bar logic -->
@@ -161,30 +160,6 @@ const schemas = schema
         if (item) item.classList.toggle('open');
       });
     });
-  </script>
-
-  <!-- Analytics Event Tracking -->
-  <script>
-    // Track CTA clicks with data-event attributes
-    document.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-event]');
-      if (target) {
-        const eventName = target.getAttribute('data-event');
-        const eventCategory = target.getAttribute('data-event-category') || 'engagement';
-        const eventLabel = target.getAttribute('data-event-label') || '';
-
-        // Send to Google Analytics (if gtag is available)
-        if (typeof gtag !== 'undefined') {
-          gtag('event', eventName, {
-            'event_category': eventCategory,
-            'event_label': eventLabel
-          });
-        }
-
-      }
-    });
-
-    // Completed order events are emitted only by the receiver-aware form handler.
   </script>
 
   <!-- Page transition loader logic -->
