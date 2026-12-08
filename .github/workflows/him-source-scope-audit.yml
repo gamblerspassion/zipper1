@@ -1,0 +1,41 @@
+name: Home Internet Match - national offer and nearby scope audit
+on:
+  push:
+    branches: [him-link-graph-audit-2026-12-08]
+    paths: [.github/workflows/him-source-scope-audit.yml, scripts/audit-him-offer-scope.mjs]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HIM_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e0233c131322a7d50106866f2f92145edd357089
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: site
+        run: |
+          set -euo pipefail
+          mkdir -p ../evidence
+          git rev-parse HEAD > ../evidence/source-sha.txt
+          npm ci --no-audit --no-fund
+          node ../audit/scripts/audit-him-offer-scope.mjs ../evidence/source-scope 2>&1 | tee ../evidence/source-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-national-offer-and-nearby-scope
+          path: evidence/
+          retention-days: 14
