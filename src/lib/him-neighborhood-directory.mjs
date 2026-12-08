@@ -31,4 +31,4 @@ export function neighborhoodDirectory(){
  cache={byParent,assignments};return cache;
 }
 export function neighborhoodLinks(path){return neighborhoodDirectory().byParent.get(path.replace(/\/$/,''))||[];}
-export function cheapStateGuide(path){const p=path.replace(/\/$/,'').replace(/^\/internet-providers\//,'/cheap-internet/');return getSeoDisposition(p)?.family==='cheap-state'&&['INDEX','NOINDEX_FOLLOW'].includes(getSeoDisposition(p)?.decision)?p+'/':null;}
+export function cheapStateGuide(path){const state=routeScope(path.replace(/\/$/,''));if(state?.family!=='state'||! /^[A-Z]{2}$/.test(state.state))return null;const p='/cheap-internet/'+state.state.toLowerCase();return getSeoDisposition(p)?.family==='cheap-state'&&['INDEX','NOINDEX_FOLLOW'].includes(getSeoDisposition(p)?.decision)?p+'/':null;}

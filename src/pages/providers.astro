@@ -3,6 +3,10 @@ import CommerceGraphic from "@components/CommerceGraphic.astro";
 import Base from '@layouts/Base.astro';
 import {listOriginalProviderReferences} from '@lib/original-provider-reference.mjs';
 const originalReferences=listOriginalProviderReferences();
+import {listHistoricalEditorialPaths,historicalEditorialGuide} from '@lib/historical-editorial-guides.mjs';
+import {isIndexable} from '@lib/seo-publication.mjs';
+import {getSupplementalExpansionFamily} from '@lib/supplemental-local.mjs';
+const historicalReferences=listHistoricalEditorialPaths().filter(r=>r.family==='historical-provider'&&r.path.startsWith('/provider/')&&isIndexable(r.path)&&!getSupplementalExpansionFamily(r.path)&&!originalReferences.some(v=>v.path===r.path)).map(r=>({path:r.path,name:historicalEditorialGuide(r.path).options[0].name}));
 import references from '@data/commercial/provider-directory-references.json';
 import {formatDownloadMbps} from '@lib/offer-speed.mjs';
 const displayReferenceSpeeds=(speeds:number[])=>speeds.map(formatDownloadMbps).join(' / ');
@@ -315,6 +319,7 @@ const faqs=[{question:'How do I find internet providers near me?',answer:'Enter 
       <h2>More internet providers by brand</h2>
       <p>Compare published prices for specific markets and plans. Follow the provider’s listing to check current terms and service at your address.</p>
       <nav class="directory-nav" aria-label="Restored brand guides">{originalReferences.map(r=><a href={r.path+'/'}>{r.name}</a>)}</nav>
+      {historicalReferences.length>0&&<details class="provider-background-guides"><summary>More provider and legacy brand information</summary><p>Informational guides to provider technologies and brand changes. These are not additional Home Internet Match ordering programs.</p><nav class="directory-nav" aria-label="Provider information guides">{historicalReferences.map(r=><a href={r.path+'/'}>{r.name}</a>)}</nav></details>}
       <label class="reference-search">Find a provider
         <input type="search" id="reference-query" placeholder="Provider name or market" />
       </label>

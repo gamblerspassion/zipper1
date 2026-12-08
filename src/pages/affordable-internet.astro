@@ -109,7 +109,7 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).m
           { n: '2', title: 'Compare wired internet options', body: 'Compare the advertised fiber and cable rates for the speed tier you need. Include equipment and the ongoing rate.', link: '/check-availability', cta: 'Compare wired plans' },
           { n: '3', title: 'Review your current bill', body: 'Ask your provider about current options and compare the full monthly cost with competing plans.' },
           { n: '4', title: 'Look for New Customer Promotions', body: 'Compare documented new-customer offers with your current rate, including eligibility, fees and the price after any introductory period.', link: '/deals', cta: 'See Current Deals' },
-          { n: '5', title: 'Check Provider-Specific Income Programs', body: 'Review current eligibility and enrollment requirements for assistance programs.', link: '/provider-programs', cta: 'See All Programs' },
+          { n: '5', title: 'Check Provider-Specific Income Programs', body: 'Review current eligibility and enrollment requirements for assistance programs.', link: '/low-income-internet/', cta: 'See All Programs' },
         ].map((tip, i) => (
           <div class="card reveal" style={`transition-delay:${i * 60}ms;display:flex;gap:var(--space-lg);`}>
             <div style="width:40px;height:40px;border-radius:50%;background:var(--gradient-primary);display:grid;place-items:center;font-weight:800;font-size:var(--text-lg);flex-shrink:0;">{tip.n}</div>
