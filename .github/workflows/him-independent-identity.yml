@@ -35,6 +35,9 @@ jobs:
           candidates=[Path('astro.config.mjs'),Path('public/llms.txt'),Path('public/site.webmanifest')]
           for root in ('src/pages','src/components','src/layouts','src/lib','src/content'):
               candidates.extend(p for p in Path(root).rglob('*') if p.is_file() and p.suffix in ('.astro','.mjs','.ts','.md','.mdx','.json'))
+          # This exact historical origin is an input identity key, not an outbound URL.
+          # Preserve it so imported provider-city records still match their immutable source IDs.
+          candidates=[p for p in candidates if p!=Path('src/lib/final-target-closeout.mjs')]
           # Only first-party origin and explicit brand text; do not rewrite provider links or operational identifiers.
           for p in candidates:
               s=p.read_text(); t=s.replace(old,new)
