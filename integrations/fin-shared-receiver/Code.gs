@@ -68,7 +68,9 @@ function sheetFor(){
 function headerNames(sh){return sh.getRange(1,1,1,sh.getLastColumn()).getDisplayValues()[0];}
 function col(k,sh){if(!sh)return HEADERS.indexOf(k)+1;var i=headerNames(sh).indexOf(k);if(i<0)throw Error('missing_header_'+k);return i+1;}
 function sameRequest(a,b){
- var keys=['source','form_type','first_name','last_name','address','city','state','zip','email','phone','dob','ssn','provider','plan','need','install_date','additional_services'];
+ if((a.source==='HomeInternetMatch'||b.source==='HomeInternetMatch')&&a.source!==b.source)return false;
+ var keys=['form_type','first_name','last_name','address','city','state','zip','email','phone','dob','ssn','provider','plan','need','install_date','additional_services'];
+ if(b.source==='HomeInternetMatch')keys=keys.concat(['subject','message']);
  return keys.every(function(k){var x=String(a[k]||''),y=String(b[k]||'');if(k==='dob'||k==='install_date')return mdy(x)===mdy(y);return x.replace(/^'(?=[=+@-])/,'')===y;});
 }
 function rowFor(sh,ref){if(sh.getLastRow()<2)return 0;var hit=sh.getRange(2,col('order_ref',sh),sh.getLastRow()-1,1).createTextFinder(ref).matchEntireCell(true).findNext();return hit?hit.getRow():0;}
