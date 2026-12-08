@@ -68,6 +68,7 @@ import StickyCallBar from '@components/StickyCallBar.astro';
 /* Keep all initially visible controls stationary when asynchronous results arrive.
    The reserve is limited to ZIP-entry pages; no-query shopping remains compact. */
 body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace #ps-results{min-height:max(260px,calc(100svh - 180px))}
+body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace #ps-results:has([data-zip-not-found]){min-height:0}
 body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace .zip-shop-heading h1{min-height:2.4em}
 @media(min-width:800px){body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace .zip-shop-heading h1{min-height:1.25em}}
 body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace #ps-results[aria-busy="true"]{display:block;padding:16px 0}

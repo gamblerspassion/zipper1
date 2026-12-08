@@ -7,7 +7,7 @@ export function initShopInternet({doc=document,win=window,navigate=url=>win.loca
  const dialog=doc.getElementById('shop-internet-dialog');
  const locationButton=doc.querySelector('[data-shop-location]');
  const zipInput=doc.getElementById('shop-zip');
- const currentZip=()=>selectedShopZip(win.location.pathname,win.location.search,readServiceLocation()?.zip);
+ const currentZip=()=>{const root=doc.getElementById('ps-root');if(root?.querySelector('[data-zip-not-found]'))return null;return selectedShopZip(win.location.pathname,win.location.search,readServiceLocation()?.zip);};
  const refreshLocation=()=>{const zip=currentZip();for(const link of doc.querySelectorAll('a[data-shop-internet]'))link.setAttribute('href',zip?zipResultsUrl(zip):'/zip-results/');if(zip)void resolve(zip).then(url=>{if(url&&currentZip()===zip)for(const link of doc.querySelectorAll('a[data-shop-internet]'))link.setAttribute('href',url);});if(locationButton){locationButton.hidden=!zip;locationButton.textContent=zip||'';locationButton.setAttribute('aria-label',zip?'Change shopping ZIP '+zip:'Change shopping ZIP');}const drawerInput=doc.getElementById('drawer-zip-input');if(drawerInput&&(!drawerInput.value||drawerInput.value===drawerInput.dataset.prefilledZip)){drawerInput.value=zip||'';drawerInput.dataset.prefilledZip=zip||'';}};
  const openChange=()=>{if(!dialog?.showModal)return false;if(zipInput)zipInput.value=currentZip()||'';dialog.showModal();zipInput?.focus();zipInput?.select();return true;};
  locationButton?.addEventListener('click',openChange);
