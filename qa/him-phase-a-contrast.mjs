@@ -29,7 +29,7 @@ try {
   for(const s of row.sections)assert.equal(s.actual,s.want,s.selector);
   assert(row.samples.length>0);
   assert.deepEqual(row.samples.filter(s=>s.ratio<4.5),[],'Sampled lower-page text contrast below 4.5:1');
-  assert.deepEqual(row.scenarioLinks,['/movers','/high-speed-internet/','/affordable-internet/','/get-connected/']);
+  assert.deepEqual(row.scenarioLinks,['/movers/','/high-speed-internet/','/affordable-internet/','/get-connected/']);
   for(const path of row.scenarioLinks)assert.equal((await ctx.request.get(origin+path)).status(),200,path);
   await ctx.close();
  }
