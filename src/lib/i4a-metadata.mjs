@@ -1,4 +1,4 @@
-/** Internet 4 ALL search copy: shopping intent, truthful offers, exact geography. Build-only. */
+/** Home Internet Match search copy: shopping intent, truthful offers, exact geography. Build-only. */
 import {readFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {getRouteRecord} from './geographic-routes.mjs';
@@ -18,7 +18,7 @@ const price=p=>Number.isFinite(p?.startingPrice)&&p.startingPrice>0?'$'+p.starti
 const desc=(...sentences)=>sentences.filter(Boolean).join(' ');
 const meta=(title,description)=>({title,description});
 const staticPages={
- '/': ['Shop Home Internet Plans Near You | Internet 4 ALL','Find a better home internet plan. Compare prices and speeds from fiber, cable, 5G and satellite providers, then check your ZIP to get connected.'],
+ '/': ['Shop Home Internet Plans Near You | Home Internet Match','Find a better home internet plan. Compare prices and speeds from fiber, cable, 5G and satellite providers, then check your ZIP to get connected.'],
  '/providers':['Compare Internet Providers & Home Internet Plans','Shop plans from our internet provider network. Compare monthly rates, speed tiers and connection types before choosing service for your home.'],
  '/internet-providers':['Internet Providers by City, State & ZIP Code','Find your local internet shopping guide. Browse by state, city or ZIP code to compare provider plans and narrow your choices for your home.'],
  '/check-availability':['Check Internet Availability by ZIP Code','Enter your ZIP to compare home internet options, advertised rates and available connection types. Request help checking service at your address.'],
@@ -44,12 +44,12 @@ const staticPages={
  '/internet-monopoly-report':['Internet Provider Choice | Local Broadband Report','Explore differences in broadband provider choice and learn how local network options affect households shopping for internet.'],
  '/resources':['Home Internet Shopping Resources & Guides','Find practical guides for choosing internet, comparing speeds, moving, saving on your monthly bill and setting up your home connection.'],
  '/blog':['Internet Shopping Guides, Tips & Plan Comparisons','Read practical home internet guides about providers, prices, speed needs, switching service and setting up Wi-Fi.'],
- '/about':['About Internet 4 ALL | Home Internet Shopping','Learn about Internet 4 ALL, our provider comparison service and how we help households explore plans and request internet service.'],
- '/why-us':['Why Shop with Internet 4 ALL?','Learn how Internet 4 ALL helps customers compare partner internet plans, review offer details and request service for their home.'],
- '/contact':['Contact Internet 4 ALL | Customer Support','Contact our team for help with internet plan questions, service requests and next steps.'],
- '/methodology':['How Internet 4 ALL Compares Internet Plans','Learn how our site uses reported broadband footprints, advertised offers and partner information to present home internet shopping options.'],
- '/privacy':['Privacy Policy | Internet 4 ALL','Read how Internet 4 ALL handles personal information, privacy choices and service request data.'],
- '/terms':['Terms of Service | Internet 4 ALL','Review the terms governing Internet 4 ALL, our comparison service and customer service requests.'],
+ '/about':['About Home Internet Match | Home Internet Shopping','Learn about Home Internet Match, our provider comparison service and how we help households explore plans and request internet service.'],
+ '/why-us':['Why Shop with Home Internet Match?','Learn how Home Internet Match helps customers compare partner internet plans, review offer details and request service for their home.'],
+ '/contact':['Contact Home Internet Match | Customer Support','Contact our team for help with internet plan questions, service requests and next steps.'],
+ '/methodology':['How Home Internet Match Compares Internet Plans','Learn how our site uses reported broadband footprints, advertised offers and partner information to present home internet shopping options.'],
+ '/privacy':['Privacy Policy | Home Internet Match','Read how Home Internet Match handles personal information, privacy choices and service request data.'],
+ '/terms':['Terms of Service | Home Internet Match','Review the terms governing Home Internet Match, our comparison service and customer service requests.'],
 };
 const blog=new Map();for(const file of readdirSync(resolve('src/content/blog')).filter(f=>f.endsWith('.md'))){const f=readFileSync(resolve('src/content/blog',file),'utf8').split('---')[1];const val=k=>f.match(new RegExp('^'+k+':\\s*(.+)$','m'))?.[1].trim().replace(/^['"]|['"]$/g,'');const t=val('title'),d=val('description');if(t&&d)blog.set('/blog/'+file.slice(0,-3),meta(t.replace(/\s+(?:in|for) 2027\b/g,'').replace(/2027 buyer's guide/g,'buyer’s guide').replace(/2027 guide/g,'buyer’s guide').replace(/\s{2,}/g,' ').trim(),d));}
 const categories={guides:['Internet Buying & Setup Guides','Find practical help choosing a provider, comparing plan prices and getting your home connected.'],comparisons:['Internet Provider & Technology Comparisons','Compare connection types, plan costs and speed needs before choosing your next home internet service.'],deals:['Internet Deals Articles & Savings Guides','Explore plan offers, ways to reduce your internet bill and questions to ask before ordering.'],moving:['Moving & Internet Setup Guides','Get ready for moving day with tips for ordering internet, scheduling setup and testing your new connection.'],technology:['Home Internet Technology Explained','Learn how different internet connections work and compare equipment, speeds and installation needs.'],tips:['Home Internet Tips & Troubleshooting','Get practical tips for Wi-Fi, household speed needs and making better use of your internet plan.'],news:['Internet Industry News & Updates','Read updates about broadband and home internet services.']};
@@ -120,7 +120,7 @@ Object.assign(staticPages,{
  '/coverage-map':['Who Offers Internet Near You? See the Coverage Map','Explore reported internet provider coverage by state. Choose a provider, view its footprint and check your ZIP for local plans.'],
  '/bill-analyzer':['Paying Too Much for Internet? Compare Your Bill','Enter your monthly internet bill, speed and ZIP to compare local advertised rates. See what a comparable plan could cost.'],
  '/speed-test':['Internet Speed Test — Getting What You Pay For?','Test your download and upload speeds. See how your connection performs and explore internet plans that fit your household.'],
- '/internet-affordability-index':['Where Is Internet Cheapest in America?','Explore the Internet 4 ALL affordability index and compare published internet prices across regions. See how local choices affect cost.'],
+ '/internet-affordability-index':['Where Is Internet Cheapest in America?','Explore the Home Internet Match affordability index and compare published internet prices across regions. See how local choices affect cost.'],
  '/internet-monopoly-report':['How Much Internet Choice Do Americans Really Have?','See how internet provider choice differs across local broadband markets. Explore reported network competition and find local plans.'],
  '/bill-shock':['Internet Bill Shock? See How to Compare Your Rate','Understand introductory pricing, recurring charges and plan terms. Compare your current internet bill with advertised rates.'],
  '/resources':['Internet Buying Guide — Get More Speed for Less','Use internet shopping tools, speed tests, bill comparisons and guides to choose your next plan with confidence.'],
@@ -150,5 +150,5 @@ export function internet4AllMetadata(input,fallback={}){
  if(family==='comparison'||family==='historical-comparison'){const h=historicalEditorialGuide(path),names=h?h.options.map(o=>o.name):r.identity.split('|').map(x=>providers.get(x==='verizon'?'verizon-fios':x==='t-mobile-fiber'?'tmobile-fiber':x)?.name||label(x));return comparisonMeta(names,path);}
  if(family==='historical-provider'){const h=historicalEditorialGuide(path);if(h){const n=h.options[0].name;return meta(`${n}${/internet/i.test(n)?'':' Internet'} | Service Guide`,`Explore ${n} internet service, connection types and what to check before choosing a plan for your home.`);}}
  if(family==='historical-location'){const h=historicalLocationGuide(path);if(h)return meta(`Check Internet Near ${h.name}, ${h.state}`,`Explore home internet options near ${h.name}, ${h.state}. Check your service ZIP to compare providers and plans.`);}
- return meta(String(fallback.title||label(slug)||'Internet 4 ALL'),String(fallback.description||`Explore ${label(slug).toLowerCase()} and home internet shopping information from Internet 4 ALL.`));
+ return meta(String(fallback.title||label(slug)||'Home Internet Match'),String(fallback.description||`Explore ${label(slug).toLowerCase()} and home internet shopping information from Home Internet Match.`));
 }

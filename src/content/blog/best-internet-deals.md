@@ -3,7 +3,7 @@ title: "December 2026 Internet Deals — Compare Plans From $19.99/mo"
 description: "Compare recently researched fiber and cable deals, including entry rates from $19.99/mo. See offer terms before you switch."
 date: 2026-03-01
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "deals"
 tags: ["deals","home internet","best","internet","deals"]
 featured: true
@@ -56,4 +56,4 @@ Record the introductory price, discount requirements, promotion length, regular 
 
 ## Shop your local offers
 
-Use [the deals page](/deals) or [ZIP lookup](/check-availability) to compare internet for your home. Choose a plan and request service through Internet 4 ALL.
+Use [the deals page](/deals) or [ZIP lookup](/check-availability) to compare internet for your home. Choose a plan and request service through Home Internet Match.

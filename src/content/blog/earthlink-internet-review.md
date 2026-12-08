@@ -3,7 +3,7 @@ title: "EarthLink Internet — What to Know Before You Sign Up"
 description: "Understand EarthLink network arrangements, equipment and service terms. Compare alternative wired plans and check your local options."
 date: 2026-02-18
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","earthlink","internet","review"]
 featured: false
@@ -34,7 +34,7 @@ Request the download and upload tiers, introductory and regular prices, equipmen
 - **Kinetic:** Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.
 - **Brightspeed:** Limited availability; qualifying new customers and select plans only. Promotional credits, taxes and fees apply; standard rates after the promotional period.
 
-These rates describe the named providers' own advertised fiber offers, not EarthLink prices. Internet 4 ALL does not currently offer EarthLink orders; check EarthLink directly for its own rates and terms.
+These rates describe the named providers' own advertised fiber offers, not EarthLink prices. Home Internet Match does not currently offer EarthLink orders; check EarthLink directly for its own rates and terms.
 
 ## Compare service support
 

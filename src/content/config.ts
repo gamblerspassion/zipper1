@@ -7,7 +7,7 @@ const blog = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
-    author: z.string().default('Internet 4 ALL Team'),
+    author: z.string().default('Home Internet Match Team'),
     category: z.enum([
       'guides',
       'comparisons',

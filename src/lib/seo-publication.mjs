@@ -13,7 +13,8 @@ import {listOriginalProviderReferences} from './original-provider-reference.mjs'
 import {getSupplementalMarket} from './supplemental-market.mjs';
 import {listRecoveredCityPaths} from './recovered-city-shopping.mjs';
 import {listRecoveredNeighborhoodPaths} from './recovered-neighborhood-shopping.mjs';
-export const SITE='https://internet-4-all.com';
+import {SITE_ORIGIN} from './site-identity.mjs';
+export const SITE=SITE_ORIGIN;
 export const normalizePath=p=>{if(typeof p!=='string'||!p.startsWith('/')||p.startsWith('//')||/[?#\\\s]/.test(p))return null;return p==='/404.html'?'/404':p.replace(/\/+$/,'')||'/';};
 export const canonicalFor=p=>{const path=normalizePath(p);if(!path)throw Error('Invalid canonical path '+p);return SITE+(path==='/'?'/':path+'/');};
 const inventory=JSON.parse(readFileSync(resolve('src/data/geography/original-template-inventory.json'),'utf8'));

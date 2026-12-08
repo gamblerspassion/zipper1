@@ -4,12 +4,12 @@ import Breadcrumb from '@components/Breadcrumb.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
 
-const faqs=[{"question":"How can I find internet for my home?","answer":"Enter your service ZIP, compare advertised internet plans from our partners, and select the plan that works for your household."},{"question":"How does Internet 4 ALL make money?","answer":"Our shopping assistance is free to consumers. We may earn compensation from partner providers when you order service."},{"question":"How do I get connected?","answer":"Choose a provider and plan, complete the service request and arrange installation with our team."},{"question":"What do the displayed rates mean?","answer":"The published offer rates include the associated eligibility conditions. Review those terms when selecting a plan."}];
+const faqs=[{"question":"How can I find internet for my home?","answer":"Enter your service ZIP, compare advertised internet plans from our partners, and select the plan that works for your household."},{"question":"How does Home Internet Match make money?","answer":"Our shopping assistance is free to consumers. We may earn compensation from partner providers when you order service."},{"question":"How do I get connected?","answer":"Choose a provider and plan, complete the service request and arrange installation with our team."},{"question":"What do the displayed rates mean?","answer":"The published offer rates include the associated eligibility conditions. Review those terms when selecting a plan."}];
 ---
 <Base
   title="Why Internet4All — Independent Comparison You Can Trust"
   description="Compare internet options using ZIP-level service reports, advertised rates and plan details. Get help ordering wired internet."
-  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Why Us', url: 'https://internet-4-all.com/why-us' }]), generateFAQSchema(faqs)]}
+  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://homeinternetmatch.com' }, { name: 'Why Us', url: 'https://homeinternetmatch.com/why-us' }]), generateFAQSchema(faqs)]}
 >
   <section class="section finish-trust-page finish-why-us" style="padding-top:var(--space-xl);">
     <div class="container" style="max-width:900px;">

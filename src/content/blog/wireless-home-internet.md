@@ -3,7 +3,7 @@ title: "Wireless Home Internet — Can It Replace Your Cable Plan?"
 description: "Compare fixed wireless and 5G home internet with wired fiber and cable. Learn how signal, equipment and connection terms affect service."
 date: 2026-02-24
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "technology"
 tags: ["technology","home internet","wireless","home","internet"]
 featured: false

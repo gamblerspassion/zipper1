@@ -3,7 +3,7 @@ title: "Verizon Fios vs. Spectrum — Fiber or Cable for Your Home?"
 description: "Compare Fios and Spectrum speed tiers, advertised plan prices and contract terms. See which connection fits your household."
 date: 2026-02-19
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","verizon","spectrum"]
 featured: false

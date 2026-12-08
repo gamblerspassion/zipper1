@@ -3,7 +3,7 @@ title: "Apartment Internet — Get Connected Without the Headache"
 description: "Compare apartment-friendly plans, equipment, building access and flexible terms. Get ready for installation and avoid move-out surprises."
 date: 2026-02-23
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","internet","apartments"]
 featured: false

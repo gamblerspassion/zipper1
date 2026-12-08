@@ -3,7 +3,7 @@ title: "Spectrum Internet Review — Is Gigabit Worth the Upgrade?"
 description: "Compare Spectrum Advantage, Premier and Gig plans, introductory pricing and service terms. Choose a speed that fits your home."
 date: 2026-02-15
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","spectrum","internet","review"]
 featured: true

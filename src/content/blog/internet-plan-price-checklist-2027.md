@@ -3,7 +3,7 @@ title: "Internet Prices — What Will Your Plan REALLY Cost?"
 description: "Use this internet price checklist to compare published rates, payment discounts, equipment, installation and the regular monthly bill."
 date: 2026-11-30
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "tips"
 tags: ["tips","home internet","internet","plan","price"]
 featured: true

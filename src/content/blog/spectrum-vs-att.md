@@ -3,7 +3,7 @@ title: "Spectrum vs. AT&T Fiber — Which Plan Gives You More?"
 description: "Compare Spectrum and AT&T Fiber plan prices, speeds, service terms and installation. Check the first-year and ongoing costs before switching."
 date: 2026-02-19
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","spectrum"]
 featured: true

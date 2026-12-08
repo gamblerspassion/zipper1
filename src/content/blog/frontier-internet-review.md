@@ -3,7 +3,7 @@ title: "Frontier Fiber Review — From 200 Mbps to 7 Gig"
 description: "Compare Frontier Fiber plans, advertised prices and service terms. Find out whether you need an entry-level or multi-gigabit plan."
 date: 2026-02-17
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","frontier","internet","review"]
 featured: false

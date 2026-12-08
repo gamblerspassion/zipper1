@@ -3,7 +3,7 @@ title: "Internet for Streaming — Stop Paying for Speed You Don’t Need"
 description: "Find the right internet speed for 4K streaming and multiple TVs. Compare entry-level and mid-tier plans and troubleshoot buffering."
 date: 2026-02-21
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","best","internet","streaming"]
 featured: false

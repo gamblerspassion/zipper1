@@ -3,7 +3,7 @@ title: "Best Internet for Gaming — Fix Lag Before You Pay More"
 description: "Lagging during games? Compare gaming internet plans, latency, downloads and home network fixes before paying for a faster tier."
 date: 2026-02-20
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","best","internet","gaming"]
 featured: false

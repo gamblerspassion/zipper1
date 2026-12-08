@@ -69,7 +69,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Free Internet Speed Test',
-  url: 'https://internet-4-all.com/speed-test',
+  url: 'https://homeinternetmatch.com/speed-test',
   applicationCategory: 'UtilityApplication',
   operatingSystem: 'Any',
   browserRequirements: 'Requires a modern web browser with JavaScript enabled',
@@ -83,7 +83,7 @@ const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 
   title="Free Internet Speed Test — Check Speed, Ping & Jitter"
   description="Test your download speed, upload speed, ping & jitter in seconds. See if your ISP delivers what you pay for — then compare faster plans at your address."
   schema={[
-    generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Speed Test', url: 'https://internet-4-all.com/speed-test' }]),
+    generateBreadcrumbSchema([{ name: 'Home', url: 'https://homeinternetmatch.com' }, { name: 'Speed Test', url: 'https://homeinternetmatch.com/speed-test' }]),
     generateFAQSchema(speedTestFaqs),
     generateHowToSchema({ name: 'How to Run an Internet Speed Test', description: 'Step-by-step guide to accurately test your internet speed, check download and upload speeds, measure ping and jitter, and compare results with faster providers.', totalTime: 'PT2M', steps: howToSteps }),
     webAppSchema,

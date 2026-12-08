@@ -3,7 +3,7 @@ title: "AT&T Fiber Review — Which Speed Is Worth Your Money?"
 description: "Compare AT&T Fiber 300, 500 Mbps and 1 Gig plans, mobile savings and contract terms. Find the speed that fits your household."
 date: 2026-02-16
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","internet","review"]
 featured: false

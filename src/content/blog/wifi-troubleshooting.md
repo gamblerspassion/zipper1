@@ -3,7 +3,7 @@ title: "Slow Wi-Fi? Try These 5 Fixes Before You Upgrade"
 description: "Troubleshoot router placement, congestion, equipment and wired internet speeds. Find the bottleneck before paying for a new plan."
 date: 2026-02-26
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "tips"
 tags: ["tips","home internet","wifi","troubleshooting"]
 featured: false

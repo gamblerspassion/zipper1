@@ -3,7 +3,7 @@ title: "Low-Income Internet — Find Help and Lower-Cost Plans"
 description: "Compare internet assistance eligibility and affordable wired offers. Learn how to apply and calculate the final household cost."
 date: 2026-02-27
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","income","internet"]
 featured: false

@@ -3,7 +3,7 @@ title: "Working From Home? Get Internet That Can Keep Up"
 description: "Choose an internet plan for video calls, uploads and cloud work. Compare fiber tiers and build a reliable home office connection."
 date: 2025-01-05
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","best","internet","working"]
 featured: false

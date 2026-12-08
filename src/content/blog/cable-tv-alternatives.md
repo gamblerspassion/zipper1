@@ -3,7 +3,7 @@ title: "Ready to Ditch Cable TV? Compare Your Alternatives"
 description: "Compare streaming, antenna and internet-only options. Build a realistic viewing budget before you cancel cable."
 date: 2026-02-28
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "guides"
 tags: ["guides","home internet","cable","alternatives"]
 featured: false

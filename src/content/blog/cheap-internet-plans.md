@@ -3,7 +3,7 @@ title: "Cheap Internet Plans Near $30 — Get More for Your Money"
 description: "Compare advertised entry-level wired internet plans and assistance options. See when a cheaper speed tier is enough."
 date: 2026-02-23
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "deals"
 tags: ["deals","home internet","cheap","internet","plans"]
 featured: false

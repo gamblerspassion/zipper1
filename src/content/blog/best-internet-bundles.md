@@ -3,7 +3,7 @@ title: "Internet Bundles — Are You Really Saving Money?"
 description: "Compare internet and mobile bundles with standalone rates. Work out your full household bill before committing to a bundle."
 date: 2026-02-22
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "deals"
 tags: ["deals","home internet","best","internet","bundles"]
 featured: true

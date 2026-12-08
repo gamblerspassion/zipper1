@@ -195,7 +195,7 @@ const faqs=[
 {question:'Does '+provider.name+' have mobile bundle offers?',answer:provider.bundles.length?provider.bundles.map(b=>b.headline+': '+b.conditions).join(' '):'Compare the internet plans and any optional services available for your address.'},
 {question:'How do I choose a plan?',answer:'Compare download tiers, monthly cost and offer conditions. Select a plan to request service through our existing order form.'}
 ];
-const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com/'},{name:'Providers',url:'https://internet-4-all.com/providers'},{name:provider.name,url:'https://internet-4-all.com/provider/'+provider.slug}]),generateFAQSchema(faqs)];
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetmatch.com/'},{name:'Providers',url:'https://homeinternetmatch.com/providers'},{name:provider.name,url:'https://homeinternetmatch.com/provider/'+provider.slug}]),generateFAQSchema(faqs)];
 
 ---
 <Base

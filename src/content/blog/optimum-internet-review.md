@@ -3,7 +3,7 @@ title: "Optimum Internet Review — Fiber or Cable? Know the Difference"
 description: "Compare Optimum fiber plan prices, cable availability and offer terms. Choose a speed tier and check the connection serving your home."
 date: 2026-02-18
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "comparisons"
 tags: ["comparisons","home internet","optimum","internet","review"]
 featured: false

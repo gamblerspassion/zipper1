@@ -3,7 +3,7 @@ title: "9 Affordable Internet Providers — Who Gives You More?"
 description: "Compare nine internet providers by published entry rates, speeds and offer conditions. Check the real annual cost before switching."
 date: 2026-02-20
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "deals"
 tags: ["deals","home internet","cheapest","internet","providers"]
 featured: true

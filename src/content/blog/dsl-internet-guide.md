@@ -3,7 +3,7 @@ title: "Still Paying for DSL? Here’s When It’s Time to Switch"
 description: "Compare DSL with modern fiber and cable, evaluate your current connection and decide whether switching is worth the cost."
 date: 2026-02-24
 updated: 2026-11-30
-author: "Internet 4 ALL Team"
+author: "Home Internet Match Team"
 category: "technology"
 tags: ["technology","home internet","internet","guide"]
 featured: false

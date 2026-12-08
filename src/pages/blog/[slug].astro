@@ -33,9 +33,9 @@ const allPosts = (await getCollection('blog'))
 
 const schemas = [
   generateBreadcrumbSchema([
-    { name: 'Home', url: 'https://internet-4-all.com' },
-    { name: 'Blog', url: 'https://internet-4-all.com/blog' },
-    { name: post.data.title, url: `https://internet-4-all.com/blog/${post.slug}/` },
+    { name: 'Home', url: 'https://homeinternetmatch.com' },
+    { name: 'Blog', url: 'https://homeinternetmatch.com/blog' },
+    { name: post.data.title, url: `https://homeinternetmatch.com/blog/${post.slug}/` },
   ]),
   {
     '@context': 'https://schema.org',
@@ -47,18 +47,18 @@ const schemas = [
     author: {
       '@type': 'Organization',
       name: post.data.author,
-      url: 'https://internet-4-all.com/about',
+      url: 'https://homeinternetmatch.com/about',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Internet 4 ALL',
-      url: 'https://internet-4-all.com',
+      name: 'Home Internet Match',
+      url: 'https://homeinternetmatch.com',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://internet-4-all.com/logo.svg',
+        url: 'https://homeinternetmatch.com/logo.svg',
       },
     },
-    mainEntityOfPage: `https://internet-4-all.com/blog/${post.slug}/`,
+    mainEntityOfPage: `https://homeinternetmatch.com/blog/${post.slug}/`,
   },
   ...(blogFaqs.length ? [generateFAQSchema(blogFaqs)] : []),
 ];
