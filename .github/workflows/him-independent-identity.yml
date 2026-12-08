@@ -77,6 +77,10 @@ jobs:
           s=s.replace('For privacy-related questions or requests, please visit our <a href="/contact" style="color:var(--brand-blue-light);">Contact page</a>.','The independent privacy contact channel must be confirmed before launch. The development preview does not transmit contact requests.')
           assert 'We do not request Social Security numbers' not in s
           p.write_text(s)
+          # Standalone redirect has no Base layout; enforce preview nofollow there too.
+          p=Path('src/pages/provider-programs.astro');s=p.read_text()
+          assert 'content="noindex, follow"' in s
+          p.write_text(s.replace('content="noindex, follow"','content="noindex, nofollow"'))
           # Preserve lead reference protocol and provider ranking. All actual sensitive data/receiver work is separate.
           Path('evidence/identity-changes.json').write_text(json.dumps(changes,indent=2))
           print('Migrated text files:',len(changes),'origin occurrences:',sum(x['origin'] for x in changes.values()),'brand occurrences:',sum(x['brand'] for x in changes.values()))
