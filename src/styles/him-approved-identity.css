@@ -242,3 +242,15 @@ body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .
    grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important
  }
 }
+
+/* Actual 320px screenshot: prevent a clipped Search label and cramped ZIP dialog. */
+@media(max-width:360px){
+ body#i4a-marketplace .site-header .header-inner{gap:6px!important}
+ body#i4a-marketplace .site-header .logo{min-width:0!important;max-width:100%!important;flex:1 1 0!important}
+ body#i4a-marketplace .site-header .him-brand-logo{width:100%!important;max-width:180px!important}
+ body#i4a-marketplace .site-header .header-cta{flex:0 0 auto!important;min-width:64px!important;min-height:44px!important;padding-inline:8px!important;white-space:nowrap!important;overflow:visible!important}
+ body#i4a-marketplace .site-header .header-inner:has(.shop-location:not([hidden])) .header-cta{min-width:58px!important}
+ body#i4a-marketplace #shop-internet-dialog .shop-dialog-form>div{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ body#i4a-marketplace #shop-internet-dialog #shop-zip{width:100%!important;min-width:0!important;min-height:44px!important}
+ body#i4a-marketplace #shop-internet-dialog .shop-dialog-form button{width:100%!important;min-height:44px!important}
+}

@@ -1,13 +1,13 @@
 name: Home Internet Match - comprehensive rendered screenshot review
 on:
   push:
-    branches: [him-visual-conversion-review-2026-12-08]
+    branches: [him-visual-conversion-review-2026-12-08, him-visual-refinement-queue-2026-12-08]
 permissions:
   contents: read
 jobs:
   visual:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 55
     env:
       HIM_RELEASE_AUTHORIZED: 'false'
       I4A_RELEASE_AUTHORIZED: 'false'
@@ -39,8 +39,13 @@ jobs:
             sleep 2
           done
           set +e
-          node qa/him-visual-conversion-review.mjs | tee evidence/visual-capture.log
-          a=${PIPESTATUS[0]}
+          a=0
+          for width in 320 390 768 1440; do
+            echo "Starting visual capture at $width"
+            HIM_VISUAL_WIDTH="$width" timeout --kill-after=10s 7m node qa/him-visual-conversion-review.mjs | tee "evidence/visual-capture-$width.log"
+            result=${PIPESTATUS[0]}
+            if [ "$result" != 0 ]; then a=1; fi
+          done
           node qa/him-commercial-browser.mjs | tee evidence/commercial-browser.log
           b=${PIPESTATUS[0]}
           node qa/him-approved-visual.mjs | tee evidence/protected-home.log
