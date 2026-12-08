@@ -1342,6 +1342,25 @@ const allProviderNames:Record<string,string>=Object.fromEntries([...national,...
   }
 @media(max-width:600px){.su-overlay{padding:6px}.su-modal{max-height:calc(100dvh - 12px - env(safe-area-inset-bottom,0px));padding:12px;overflow-y:auto}.su-header{padding-right:38px}.su-close{min-width:44px;min-height:44px;right:4px;top:4px}.su-logo-row{gap:8px}.su-title{font-size:20px}.su-steps{margin-bottom:10px}.su-field{margin-bottom:10px}.su-label{margin-bottom:4px}.su-input,.su-select,.su-plan-trigger{min-height:44px;font-size:16px;min-width:0}.su-row{gap:8px}.su-nav-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:center}.su-nav-row .su-btn{width:100%;min-width:0;min-height:44px;font-size:14px;padding:9px 5px}.su-nav-row .su-btn-submit{font-size:15px}.su-nav-row .su-btn-back{grid-column:1}.su-page{min-width:0}.su-review-card{overflow-wrap:anywhere}.su-nav-row{padding-top:6px}.su-logo-row img{max-width:min(150px,45vw);object-fit:contain}.su-input,.su-select{scroll-margin-block:16px}.su-modal{overscroll-behavior:contain}}
 </style>
+<style is:global>
+#signup-modal .su-plan-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+#signup-modal .su-plan-option-rate{font-size:12px;color:#1749c6;font-weight:700;text-align:right;flex-shrink:0;white-space:nowrap}
+@media(max-width:600px){
+ #signup-modal #su-modal-inner .su-page[data-page="2"],#signup-modal #su-modal-inner .su-page[data-page="3"]{gap:8px}
+ #signup-modal #su-modal-inner .su-page[data-page="2"] .su-field{margin-bottom:0;gap:3px}
+ #signup-modal #su-modal-inner .su-page[data-page="2"] .su-label{margin-bottom:2px}
+ #signup-modal #su-modal-inner .su-review-card{margin-bottom:4px}
+ #signup-modal #su-modal-inner .su-review-card .su-rev-body{padding:10px 12px}
+ #signup-modal #su-modal-inner .su-review-card .su-rev-section{margin-bottom:8px}
+ #signup-modal #su-modal-inner .su-review-card .su-rev-row{padding:3px 0;gap:8px;align-items:baseline}
+ #signup-modal #su-modal-inner .su-review-card .su-rev-val{line-height:1.35;min-width:0;overflow-wrap:anywhere}
+}
+@media(min-width:360px) and (max-width:600px){
+ #signup-modal #su-modal-inner .su-page[data-page="2"]>.su-row:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #signup-modal #su-modal-inner .su-page[data-page="2"]>.su-row-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #signup-modal #su-modal-inner .su-page[data-page="2"]>.su-row-3>.su-field:first-child{grid-column:1/-1}
+}
+</style>
 
 <script>
 import {lookupZip} from '@lib/client/static-market.mjs';
@@ -1811,7 +1830,9 @@ document.addEventListener('DOMContentLoaded', () => {
     planMenu.innerHTML = options.map((o, i) => {
       const selected = o.value === planSelect.value;
       const check = selected ? '<span aria-hidden="true">✓</span>' : '';
-      return `<button type="button" class="su-plan-option${selected ? ' selected' : ''}" data-plan-index="${i}" role="option" aria-selected="${selected ? 'true' : 'false'}"><span>${esc(o.textContent || '')}</span>${check}</button>`;
+      const price=Number.parseFloat(o.dataset.price||'NaN');
+      const rate=Number.isFinite(price)&&price>0?'Listed '+String.fromCharCode(36)+price.toFixed(2)+'/mo':'Check pricing';
+      return `<button type="button" class="su-plan-option${selected ? ' selected' : ''}" data-plan-index="${i}" role="option" aria-selected="${selected ? 'true' : 'false'}"><span>${esc(o.textContent || '')}</span><span class="su-plan-option-rate">${esc(rate)} ${check}</span></button>`;
     }).join('');
   }
 

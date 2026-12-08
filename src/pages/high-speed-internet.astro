@@ -75,7 +75,7 @@ const schemas = [
       <div class="reveal" style="margin-bottom: var(--space-3xl);">
         <h2 style="margin-bottom: var(--space-sm);">High Speed Internet Providers ({year})</h2>
         <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">Compare listed providers with 100+ Mbps plans and check availability at your address.</p>
-        <div class="table-scroll">
+        <div class="table-scroll him-speed-provider-table">
           <table>
             <thead>
               <tr>
@@ -91,16 +91,16 @@ const schemas = [
             <tbody>
               {highSpeedProviders.map((p, i) => (
                 <tr>
-                  <td><strong>{i + 1}</strong></td>
-                  <td>
+                  <td data-label="Rank"><strong>{i + 1}</strong></td>
+                  <td data-label="Provider">
                     <a href={`/provider/${p.slug}`} style="font-weight: 600;">{p.name}</a>
                     {p.isPartner && <span class="badge badge-green" style="font-size:0.5rem;margin-left:4px;">Partner</span>}
                   </td>
-                  <td>{p.types.map(t => getTypeLabel(t)).join(', ')}</td>
-                  <td>{formatSpeed(getMaxSpeed(p))}</td>
-                  <td style="color: var(--brand-green); font-weight: 700;">{formatPrice(lowestAdvertisedPlan(p)?.promoPrice)}{lowestAdvertisedPlan(p)&&<>/mo · {formatSpeed(lowestAdvertisedPlan(p)?.speed)}<br/><small>{lowestAdvertisedPlan(p)?.priceNote}</small></>}</td>
-                  <td>{p.zipCount?.toLocaleString()}</td>
-                  <td><a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={lowestAdvertisedPlan(p)?.name} class="btn btn-cta btn-sm">Get Plan</a></td>
+                  <td data-label="Connection">{p.types.map(t => getTypeLabel(t)).join(', ')}</td>
+                  <td data-label="Highest listed tier">{formatSpeed(getMaxSpeed(p))}</td>
+                  <td data-label="Listed entry offer" style="color: var(--brand-green); font-weight: 700;">{formatPrice(lowestAdvertisedPlan(p)?.promoPrice)}{lowestAdvertisedPlan(p)&&<>/mo · {formatSpeed(lowestAdvertisedPlan(p)?.speed)}<br/><small>{lowestAdvertisedPlan(p)?.priceNote}</small></>}</td>
+                  <td data-label="Reported ZIP areas">{p.zipCount?.toLocaleString()}</td>
+                  <td data-label="Order"><a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={lowestAdvertisedPlan(p)?.name} class="btn btn-cta btn-sm">Get Plan</a></td>
                 </tr>
               ))}
             </tbody>
@@ -193,3 +193,18 @@ const schemas = [
     </div>
   </section>
 </Base>
+
+<style is:global>
+@media(max-width:700px){
+ body#i4a-marketplace main .him-speed-provider-table{overflow:visible!important;min-width:0!important;max-width:100%!important}
+ body#i4a-marketplace main .him-speed-provider-table table{display:block!important;width:100%!important;min-width:0!important}
+ body#i4a-marketplace main .him-speed-provider-table thead{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}
+ body#i4a-marketplace main .him-speed-provider-table tbody{display:grid!important;gap:10px!important;width:100%!important}
+ body#i4a-marketplace main .him-speed-provider-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;border:1px solid #d3dce8!important;background:white!important;border-radius:10px;padding:12px!important;min-height:0!important}
+ body#i4a-marketplace main .him-speed-provider-table td{display:block!important;padding:0!important;min-width:0!important;white-space:normal!important;overflow-wrap:break-word!important;color:#17283b!important;text-align:left!important;border:0!important}
+ body#i4a-marketplace main .him-speed-provider-table td::before{content:attr(data-label);display:block;font-size:11px;color:#536174;font-weight:600;margin-bottom:3px}
+ body#i4a-marketplace main .him-speed-provider-table td[data-label="Listed entry offer"],body#i4a-marketplace main .him-speed-provider-table td[data-label="Order"]{grid-column:1/-1}
+ body#i4a-marketplace main .him-speed-provider-table td[data-label="Order"]::before{display:none}
+ body#i4a-marketplace main .him-speed-provider-table td[data-label="Order"] a{display:flex!important;justify-content:center;min-height:44px!important;width:100%!important}
+}
+</style>
