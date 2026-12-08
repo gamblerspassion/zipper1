@@ -10,6 +10,7 @@
  *
  * Triggers: data-signup-modal, data-signup-provider="slug"
  */
+import { packSignupCatalog } from '@lib/signup-catalog-codec.mjs';
 import { getNationalAdvertisedMarket } from '@lib/commercial-market.mjs';
 import { toSignupCatalog } from '@lib/market-view.mjs';
 import { supplementalOffers } from '@lib/supplemental-catalog.mjs';
@@ -31,7 +32,7 @@ const allProviderNames:Record<string,string>=Object.fromEntries([...national,...
 
 <!-- Sign-Up Modal Overlay -->
 <a id="get-connected" aria-hidden="true" style="position:absolute;visibility:hidden;"></a>
-<div class="su-overlay" id="signup-modal" data-market-scoped={marketProviders!==undefined?"true":"false"} data-service-zip={serviceZip||""} data-partners={JSON.stringify(partnerData)} data-all-providers={JSON.stringify(allProviderNames)}>
+<div class="su-overlay" id="signup-modal" data-market-scoped={marketProviders!==undefined?"true":"false"} data-service-zip={serviceZip||""} data-partners={JSON.stringify(packSignupCatalog(partnerData))} data-all-providers={JSON.stringify(allProviderNames)}>
   <div class="su-modal" id="su-modal-inner">
     <button class="su-close" id="su-close" aria-label="Close">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1349,6 +1350,7 @@ import {findExactPlan,checkMarketSelection} from '@lib/client/checkout-selection
 import {providerHandoffUrl} from '@lib/provider-handoff.mjs';
 import {escapeReviewText as esc} from '@lib/client/lead-receipt.mjs';
 import {toSignupCatalog} from '@lib/market-view.mjs';
+import {unpackSignupCatalog} from '@lib/signup-catalog-codec.mjs';
 import {createLeadReference} from '@lib/client/lead-payload.mjs';
 import {requiresProviderSsn,isAdultDob} from '@lib/client/identity-requirements.mjs';
 document.addEventListener('DOMContentLoaded', () => {
@@ -1498,7 +1500,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Partner data from server
   interface PartnerPlan { name: string; speed: number|null; uploadSpeed: number|null; price: number|null; regularPrice: number|null; contract: string; dataCap: string; features: string[]; priceNote?: string; speedEvidence?: {kind:string;minMbps?:number;maxMbps?:number;uploadMinMbps?:number;uploadMaxMbps?:number}; }
   interface PartnerInfo { slug: string; name: string; logo: string | null; plans: PartnerPlan[]; }
-  const defaultPartners: PartnerInfo[] = JSON.parse(modal.dataset.partners || '[]');
+  const defaultPartners: PartnerInfo[] = unpackSignupCatalog(JSON.parse(modal.dataset.partners || '[]'));
   let partners=defaultPartners;
   const marketScoped=true;
   const allProviders: Record<string, string> = JSON.parse(modal.dataset.allProviders || '{}');
