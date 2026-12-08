@@ -170,7 +170,7 @@ const partners = getPartnerProviders();
     else if (tier <= 100) { grade = 'Standard'; gradeColor = 'var(--brand-blue-light)'; label = 'Streaming, video calls, moderate use'; }
     else if (tier <= 300) { grade = 'Power'; gradeColor = 'var(--brand-purple)'; label = 'Multiple users, gaming, HD streaming'; }
     else if (tier <= 500) { grade = 'Heavy'; gradeColor = 'var(--brand-blue)'; label = 'Large household, 4K streaming, competitive gaming'; }
-    else { grade = 'Ultra'; gradeColor = 'var(--brand-blue)'; label = 'Maximum performance, future-proof'; }
+    else { grade = 'Ultra'; gradeColor = 'var(--brand-blue)'; label = 'Heavy simultaneous use and large downloads'; }
 
     // Find matching plans from partners
     const matches = [];
@@ -197,7 +197,7 @@ const partners = getPartnerProviders();
           <div class="result-caption"><strong>${grade} internet</strong><p>${label}</p></div>
         </div>
         <div class="result-profile">
-          <h3>Matched to your household</h3>
+          <h3>Your suggested speed tier</h3>
           <dl class="result-facts">
             <div><dt>Household</dt><dd>${people === 5 ? '5+' : people === 3 ? '3–4' : people} ${people === 1 ? 'person' : 'people'}</dd></div>
             <div><dt>Connected devices</dt><dd>${({3:"1–3",7:"4–7",12:"8–12",20:"13+"})[devices] || devices}</dd></div>
@@ -221,7 +221,7 @@ const partners = getPartnerProviders();
               </div>
               <div class="finish-offer-price">$${price.toFixed(2)}<small>/mo</small></div>
               <p class="finish-offer-terms">${m.plan.priceNote||""}</p>
-              <div class="finish-offer-bottom"><span class="finish-budget-status">${m.exact ? 'Within your budget' : 'Above budget · meets speed needs'}</span>
+              <div class="finish-offer-bottom"><span class="finish-budget-status">${m.exact ? 'Within your plan budget' : 'Above budget · meets speed needs'}</span>
                 <a href="#get-connected" class="btn btn-cta" data-signup-provider="${m.provider.slug}" data-signup-plan="${m.plan.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">Order Now</a>
               </div>
             </div>

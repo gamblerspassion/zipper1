@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {transform} from '@astrojs/compiler';
 import {lowestAdvertisedPlan,isAdvertisedPrice} from '../src/lib/him-budget-plans.mjs';
 import {fastestFixedPlan,flexibleEntryPlan,flexibleServicePlan,listedTierRange} from '../src/lib/him-commercial-guide-plans.mjs';
-const pages=['movers','deals','affordable-internet','high-speed-internet','fastest-internet','no-contract-internet','home-internet','best-internet','provider/[slug]','provider/[slug]/[market]','deals/[slug]','compare/[slug]'];
+const pages=['movers','deals','affordable-internet','high-speed-internet','fastest-internet','no-contract-internet','home-internet','best-internet','provider/[slug]','provider/[slug]/[market]','deals/[slug]','compare/[slug]','wireless-internet','bill-analyzer','quiz','speed-test'];
 test('changed Astro templates compile with no compiler errors',async()=>{
  for(const page of pages){const filename='src/pages/'+page+'.astro';const source=readFileSync(filename,'utf8');const result=await transform(source,{filename});assert.deepEqual(result.diagnostics.filter(d=>d.severity===1),[],filename);}
 });
@@ -31,3 +31,5 @@ test('speed and flexible-term comparisons preserve exact plans',()=>{const data=
 
 import {sharedFixedTiers,listedRateDifference} from '../src/lib/him-pair-plan-comparison.mjs';
 test('all catalog pair comparisons preserve exact shared speed and original plan rows',()=>{const {providers}=JSON.parse(readFileSync('src/data/providers.json','utf8'));let pairs=0,tiers=0;for(let i=0;i<providers.length;i++)for(let j=i+1;j<providers.length;j++){const a=providers[i],b=providers[j];const rows=sharedFixedTiers(a,b);const expected=[...new Set(a.plans.map(o=>o.speed))].filter(s=>b.plans.some(o=>o.speed===s)).sort((x,y)=>x-y);assert.deepEqual(rows.map(r=>r.speed),expected);for(const r of rows){assert.deepEqual(r.a,a.plans.filter(o=>o.speed===r.speed));assert.deepEqual(r.b,b.plans.filter(o=>o.speed===r.speed));}pairs++;tiers+=rows.length;}assert.equal(listedRateDifference({price:70,promoPrice:49.99}),20.01);assert.equal(listedRateDifference({price:null,promoPrice:40}),null);assert.equal(listedRateDifference({price:70,promoPrice:null}),null);console.log('PAIR_CATALOG_AUDIT',JSON.stringify({pairs,tiers}));});
+
+test('conversion tools retain shopping actions and exclude invalid rates',()=>{const bill=readFileSync('src/pages/bill-analyzer.astro','utf8'),quiz=readFileSync('src/pages/quiz.astro','utf8'),speed=readFileSync('src/pages/speed-test.astro','utf8'),wireless=readFileSync('src/pages/wireless-internet.astro','utf8');assert.doesNotMatch(bill,/annualSavings/);assert.match(bill,/data-signup-provider/);assert.match(quiz,/data-signup-plan/);assert.match(speed,/received === size/);assert.match(wireless,/<SupplementalShopping options=\{supplemental\}/);assert.doesNotMatch(wireless,/wirelessProviders\.map/);});

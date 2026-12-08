@@ -23,9 +23,9 @@ const wirelessProviders = allProviders
     if (!a.isPartner && b.isPartner) return 1;
     return 0;
   });
-const fiveGProviders = allProviders.filter(p => p.types.includes('5g'));
+const fiveGProviders = supplemental.filter(p=>p.technologies.includes('5g'));
 const fixedWirelessProviders = allProviders.filter(p => p.types.includes('fixed-wireless'));
-const satelliteProviders = allProviders.filter(p => p.types.includes('satellite'));
+const satelliteProviders = supplemental.filter(p=>p.technologies.includes('satellite'));
 const mobileHotspotProviders = allProviders.filter(p => p.types.includes('5g') || p.types.includes('fixed-wireless'));
 
 const wirelessTypes = [
@@ -98,7 +98,7 @@ const schemas = [
           <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-lg);">
             <div class="flex items-center gap-sm" style="margin-bottom: var(--space-md);">
               <h3 style="margin: 0; font-size: var(--text-xl);">{wt.name}</h3>
-              <span class="badge badge-blue" style="margin-left: auto;">{wt.providers.length} providers</span>
+              {wt.providers.length>0&&<span class="badge badge-blue" style="margin-left: auto;">{wt.providers.length} listed options</span>}
             </div>
             <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">{wt.desc}</p>
             <div class="grid grid-2" style="gap: var(--space-lg); margin-bottom: var(--space-lg);">
@@ -125,43 +125,6 @@ const schemas = [
             )}
           </div>
         ))}
-      </div>
-
-      <!-- Rankings Table -->
-      <div class="reveal" style="margin-bottom: var(--space-3xl);">
-        <h2 style="margin-bottom: var(--space-sm);">All Wireless Internet Providers Ranked ({year})</h2>
-        <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">Every wireless internet provider compared by speed, price, type, and rating.</p>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Provider</th>
-                <th>Wireless Types</th>
-                <th>Max Speed</th>
-                <th>Starting Price</th>
-                <th>Reported ZIP areas</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {wirelessProviders.map((p, i) => (
-                <tr>
-                  <td><strong>{i + 1}</strong></td>
-                  <td>
-                    <a href={`/provider/${p.slug}`} style="font-weight: 600;">{p.name}</a>
-                    {p.isPartner && <span class="badge badge-green" style="font-size:0.5rem;margin-left:4px;">Partner</span>}
-                  </td>
-                  <td>{p.types.filter(t => ['5g', 'fixed-wireless', 'satellite'].includes(t)).map(t => getTypeLabel(t)).join(', ')}</td>
-                  <td>{formatSpeed(getMaxSpeed(p))}</td>
-                  <td style="color: var(--brand-green); font-weight: 700;">{formatPrice(getMinPrice(p))}/mo</td>
-                  <td>{p.zipCount?.toLocaleString()}</td>
-                  <td><a href="#get-connected" class="btn btn-cta btn-sm">Get Plan</a></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </div>
 
       <!-- Wireless vs Wired Comparison -->

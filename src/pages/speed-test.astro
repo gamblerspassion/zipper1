@@ -293,11 +293,11 @@ const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 
   <section id="how-it-works" class="st-content-section">
     <div class="container container--narrow">
       <h2>How This Internet Speed Test Works</h2>
-      <p>We run actual data transfers against high-capacity Cloudflare CDN endpoints to measure your <strong>download speed</strong>, <strong>upload speed</strong>, <strong>ping latency</strong>, and <strong>network jitter</strong>. This is not a simulated meter — every measurement reflects your real connection performance right now.</p>
+      <p>Measure your <strong>download speed</strong>, <strong>upload speed</strong>, <strong>ping latency</strong>, and <strong>jitter</strong> using real Cloudflare data transfers.</p>
       <div class="grid grid-3 st-explainer-grid">
           <div>
             <h4>Download Speed Test</h4>
-            <p>Measures how fast data reaches your device by downloading progressively larger files (100 KB to 25 MB). Your ISP advertises this number — we check if they deliver it. A good download speed is 100+ Mbps for modern households.</p>
+            <p>Measures how fast data reaches your device by downloading progressively larger files (100 KB to 35 MB). Your ISP advertises this number — we check if they deliver it. A good download speed is 100+ Mbps for modern households.</p>
           </div>
           <div>
             <h4>Upload Speed Test</h4>
@@ -536,7 +536,7 @@ const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 
           </ol>
           <div class="st-throttle-cta">
             <p class="st-throttle-cta-title">Tired of being throttled?</p>
-            <p class="text-sm text-secondary">Fiber internet providers don't need to throttle because fiber has massive capacity. Switching from cable to fiber eliminates throttling and gives you consistent speeds at all hours.</p>
+            <p class="text-sm text-secondary">If your connection is consistently slow, compare faster internet plans available in your ZIP.</p>
             <div class="st-throttle-cta-actions">
               <a href="/check-availability" class="btn btn-primary">Find Fiber at My Address</a>
               <a href="/internet-types/fiber" class="btn btn-secondary">Learn About Fiber</a>
@@ -897,7 +897,7 @@ const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 
         }
 
         const elapsed = (performance.now() - start) / 1000;
-        if (elapsed > 0 && received > 0 && i > 0) {
+        if (elapsed > 0 && received === size && i > 0) {
           // Skip warmup (first chunk)
           speeds.push((received * 8) / (elapsed * 1_000_000));
         }
