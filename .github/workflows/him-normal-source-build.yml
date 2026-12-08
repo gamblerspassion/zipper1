@@ -1,0 +1,61 @@
+name: Home Internet Match - normal source preview build
+on:
+  push:
+    branches: [home-internet-match-source-2026-12-08]
+    paths: [.github/workflows/him-normal-source-build.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Build directly from ordinary source, no release wrapper or artifact
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          /usr/bin/time -v npm run build 2>&1 | tee evidence/build.log
+          npm run validate:commercial | tee evidence/commercial.log
+          npm run validate:geographic | tee evidence/geographic.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip,json,re
+          p=Path('dist')
+          files=[x for x in p.rglob('*') if x.is_file()]
+          html=[x for x in files if x.suffix=='.html']
+          assert len(html)==56812,len(html)
+          assert 'Disallow: /' in (p/'robots.txt').read_text()
+          assert 'X-Robots-Tag: noindex, nofollow' in (p/'_headers').read_text()
+          assert not list(p.glob('sitemap*.xml')) and not (p/'_redirects').exists()
+          sample=['index.html','zip-results/index.html','check-availability/index.html','internet-providers/index.html','internet-providers/ohio/index.html','internet-providers/cincinnati-oh/index.html','internet-providers/oh/cincinnati-avondale/index.html','internet-providers/zip/01002/index.html','provider/spectrum/cincinnati-oh/index.html','provider/spectrum/index.html','privacy/index.html','blog/index.html']
+          result=[]
+          for n in sample:
+              b=(p/n).read_bytes();s=b.decode('utf8')
+              assert 'noindex, nofollow' in s and 'G-JV0XPY7ZEQ' not in s,n
+              form=re.search(r'<div[^>]+id="signup-modal"[^>]*>',s)
+              result.append({'path':n,'htmlBytes':len(b),'gzipBytes':len(gzip.compress(b,compresslevel=6)),'signupOpeningTagBytes':len(form.group(0).encode()) if form else 0,'inlineStyleBytes':sum(len(x.encode()) for x in re.findall(r'<style[^>]*>(.*?)</style>',s,re.S)),'inlineScriptBytes':sum(len(x.encode()) for x in re.findall(r'<script[^>]*>(.*?)</script>',s,re.S))})
+          report={'htmlFiles':len(html),'files':len(files),'totalBytes':sum(x.stat().st_size for x in files),'htmlBytes':sum(x.stat().st_size for x in html),'samples':result}
+          Path('evidence/build-summary.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-normal-source-build-evidence
+          path: evidence/
+          retention-days: 14
