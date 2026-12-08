@@ -142,3 +142,25 @@ body#i4a-marketplace :is(#static-providers,#provider-plans,#results-section,#ps-
  body#i4a-marketplace[data-him-home] #compare-providers.home-shopping .home-offer-heading h2{font-size:23px!important;line-height:1.15!important;letter-spacing:-.035em!important}
  body#i4a-marketplace[data-him-home] #compare-providers.home-shopping .home-offer-heading h2:before{height:25px!important}
 }
+
+/* Phase A: reconcile measured source conflicts only in existing lower homepage sections.
+   No selector reaches the approved hero, header, or provider shopping section. */
+body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-buying,.him-states,.him-faq){background:#f3f6f9!important;color:#0b2d6b!important}
+body#i4a-marketplace[data-him-home] main>:is(.him-situations,.him-benefits,.home-network,.home-brand-section){background:#fff!important;color:#0b2d6b!important}
+body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-situations,.him-buying,.him-benefits,.him-states,.him-faq,.home-network) :is(.section-subtitle,.text-secondary,.text-tertiary){color:#43536b!important}
+body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-situations,.him-benefits,.him-states) :is(.how-it-works-grid,.trigger-grid,.comparison-grid,.states-grid){background:transparent!important;padding:0!important;box-shadow:none!important;gap:12px!important}
+body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-situations,.him-benefits,.him-states) :is(.how-it-works-grid,.trigger-grid,.comparison-grid,.states-grid)>:is(a,div,article){background:#fff!important;border:1px solid #d5e0eb!important;box-shadow:0 2px 6px #0b2d6b0d!important}
+body#i4a-marketplace[data-him-home] main>.him-buying .him-buying-grid>div>div{background:#fff!important;border:1px solid #d5e0eb!important;min-width:0}
+body#i4a-marketplace[data-him-home] main>.him-resources .him-resource-grid>.card{min-width:0}
+body#i4a-marketplace[data-him-home] main>.him-resources .him-resource-grid>.card h4{color:#0b2d6b!important}
+body#i4a-marketplace[data-him-home] main>.home-network .home-network-grid{background:transparent!important;padding:0!important;gap:12px!important}
+body#i4a-marketplace[data-him-home] main>.home-network .home-network-grid>a.card{background:#f3f6f9!important;border:1px solid #d5e0eb!important;border-radius:10px!important;color:#0b2d6b!important;padding:16px!important}
+body#i4a-marketplace[data-him-home] main>.home-network .home-network-grid>a.card :is(h3,strong){color:#0b2d6b!important}
+body#i4a-marketplace[data-him-home] main>.home-network .home-network-grid>a.card p,body#i4a-marketplace[data-him-home] main>.home-network> .container>p{color:#43536b!important}
+body#i4a-marketplace[data-him-home] main>.home-network .home-network-grid>a.card span,body#i4a-marketplace[data-him-home] main>.home-network a:not(.card){color:#075fce!important}
+body#i4a-marketplace[data-him-home] main>.home-brand-section .home-provider-note{color:#43536b!important}
+body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-situations,.him-buying,.him-benefits,.him-resources,.him-states,.home-network,.him-faq,.home-brand-section) :is(a,button,summary):focus-visible{outline:3px solid #075fce!important;outline-offset:3px!important}
+body#i4a-marketplace[data-him-home] main>.him-resources :is(a,button):focus-visible{outline-color:#087d35!important}
+@media(max-width:760px){
+ body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-situations,.him-buying,.him-benefits,.him-resources,.him-states,.home-network,.him-faq) .container>div[style*="margin-top: var(--space-2xl)"]{margin-top:18px!important}
+}

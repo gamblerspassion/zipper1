@@ -3,7 +3,8 @@ import SearchBar from "@components/SearchBar.astro";
 import Base from '@layouts/Base.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
-import { formatSpeed, formatPrice, getMinPrice, getMaxSpeed, stateNames } from '@lib/providers';
+import { formatSpeed, formatPrice, getMinPrice } from '@lib/providers';
+import {budgetPlans,lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
 import { buildCheapStateMeta } from '@lib/location-meta';
 import {stateDirectory} from '@lib/market-context.mjs';
@@ -20,11 +21,7 @@ const month = new Date().toLocaleString('en-US', { month: 'long' });
 
 const stateProviders=market.providers.map(toOriginalProvider).sort((a,b)=>(getMinPrice(a)??Infinity)-(getMinPrice(b)??Infinity));
 // Get cheap plans for this state
-const cheapPlans = stateProviders.flatMap(p =>
-  p.plans
-    .filter(plan => plan.promoPrice!=null&&plan.promoPrice <= 55)
-    .map(plan => ({ provider: p, plan }))
-).sort((a, b) => a.plan.promoPrice - b.plan.promoPrice);
+const cheapPlans = budgetPlans(stateProviders,55);
 
 const cheapestPrice = cheapPlans[0]?.plan.promoPrice??null;
 const cheapestProvider = cheapPlans[0]?.provider.name || 'local providers';
@@ -121,7 +118,7 @@ const meta = buildCheapStateMeta(`/cheap-internet/${stateAbbr.toLowerCase()}`, s
                   <td>{plan.priceNote}</td>
                   <td>{plan.contract}</td>
                   <td>
-                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">
+                    <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={plan.name} class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">
                       Order
                     </a>
                   </td>
@@ -137,7 +134,7 @@ const meta = buildCheapStateMeta(`/cheap-internet/${stateAbbr.toLowerCase()}`, s
         <h2 style="margin-bottom: var(--space-xl);">Affordable Internet Providers in {stateName}</h2>
         <div class="provider-list">
           {stateProviders.map((p, i) => {
-            const cheapest = p.plans.reduce((a, b) => a.promoPrice < b.promoPrice ? a : b);
+            const cheapest = lowestAdvertisedPlan(p);
             return (
               <div class="card" style={`padding: var(--space-xl); margin-bottom: var(--space-md); ${!p.isPartner ? 'opacity:0.85;' : ''}`}>
                 <div class="flex items-center gap-lg flex-wrap">
@@ -154,7 +151,7 @@ const meta = buildCheapStateMeta(`/cheap-internet/${stateAbbr.toLowerCase()}`, s
                       {p.isPartner && <span class="badge badge-green" style="font-size:0.65rem;">RECOMMENDED</span>}
                     </div>
                     <div class="text-secondary" style="font-size:var(--text-sm);margin-top:var(--space-xs);">
-                      Starting at <strong style="color:var(--brand-green);">{formatPrice(cheapest.promoPrice)}/mo</strong> • Up to {formatSpeed(getMaxSpeed(p))} • {p.types.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}
+                      {cheapest ? <>{cheapest.pricePrefix||'Listed offer'} <strong style="color:var(--brand-green);">{formatPrice(cheapest.promoPrice)}/mo</strong> • {formatSpeed(cheapest.speed)}{cheapest.type&&<> • {cheapest.type}</>}<br/><small>{cheapest.priceNote}</small></> : 'Explore available plans'}
                     </div>
                     <div class="flex gap-sm mt-sm flex-wrap">
                       {p.pros.slice(0, 3).map(pro => (

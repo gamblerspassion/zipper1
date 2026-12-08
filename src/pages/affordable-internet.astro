@@ -4,6 +4,7 @@ import Breadcrumb from '@components/Breadcrumb.astro';
 import SearchBar from '@components/SearchBar.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 import { getPartnerProviders, formatSpeed, formatPrice } from '@lib/providers';
+import {lowestAdvertisedPlan,isBudgetPrice} from '@lib/him-budget-plans.mjs';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
 
 const partners = getPartnerProviders();
@@ -11,7 +12,7 @@ const year = new Date().getFullYear();
 
 const faqs=[{"q":"How do I compare plans?","a":"Search your ZIP, compare speed tiers and published offer prices, and select the plan that fits your home."},{"q":"What determines the total monthly cost?","a":"Review the published offer conditions, payment discounts, equipment charges, taxes and regular rate after the introductory period."},{"q":"What speed should I choose?","a":"Consider simultaneous streaming, work calls and large downloads. A 100–300 Mbps plan can suit many households; higher tiers can help homes with heavier concurrent use."},{"q":"Do I need a contract?","a":"Read the service term and any promotional requirements for the provider and plan you select."},{"q":"How do I get connected?","a":"Choose your provider and plan, then complete our service request form. Our team can help with the order and installation arrangements."}];
 
-const plans=partners.flatMap(p=>p.plans.filter(o=>o.promoPrice!=null&&o.promoPrice<=50).map(o=>({name:p.name+' '+o.name,price:formatPrice(o.promoPrice),speed:formatSpeed(o.speed),contract:o.contract,color:'var(--brand-blue)',note:o.pricePrefix||'Advertised rate',terms:o.priceNote,slug:p.slug,plan:o.name}))).sort((a,b)=>Number(a.price.slice(1))-Number(b.price.slice(1)));
+const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).map(o=>({name:p.name+' '+o.name,price:formatPrice(o.promoPrice),speed:formatSpeed(o.speed),contract:o.contract,color:'var(--brand-blue)',note:o.pricePrefix||'Advertised rate',terms:o.priceNote,slug:p.slug,plan:o.name}))).sort((a,b)=>Number(a.price.slice(1))-Number(b.price.slice(1)));
 ---
 <Base
   title="Affordable Internet Plans — Low Cost Home Internet"
@@ -107,7 +108,7 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>o.promoPrice!=null&&o.promoPri
           { n: '1', title: 'Check Lifeline eligibility', body: 'Eligible households may receive a discount through participating providers. Review the official program and confirm plan eligibility.' },
           { n: '2', title: 'Compare wired internet options', body: 'Compare the advertised fiber and cable rates for the speed tier you need. Include equipment and the ongoing rate.', link: '/check-availability', cta: 'Compare wired plans' },
           { n: '3', title: 'Review your current bill', body: 'Ask your provider about current options and compare the full monthly cost with competing plans.' },
-          { n: '4', title: 'Look for New Customer Promotions', body: 'New customers always get the best deal. If you haven\'t switched providers in 2+ years, you\'re almost certainly paying above-promotional-period rates. A fresh signup with a new provider resets your promotional pricing.', link: '/deals', cta: 'See Current Deals' },
+          { n: '4', title: 'Look for New Customer Promotions', body: 'Compare documented new-customer offers with your current rate, including eligibility, fees and the price after any introductory period.', link: '/deals', cta: 'See Current Deals' },
           { n: '5', title: 'Check Provider-Specific Income Programs', body: 'Review current eligibility and enrollment requirements for assistance programs.', link: '/provider-programs', cta: 'See All Programs' },
         ].map((tip, i) => (
           <div class="card reveal" style={`transition-delay:${i * 60}ms;display:flex;gap:var(--space-lg);`}>
@@ -130,7 +131,7 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>o.promoPrice!=null&&o.promoPri
       <p class="text-center reveal" style="max-width:500px;margin:var(--space-sm) auto var(--space-xl);">Partner providers with affordable internet plans and fast setup. Sign up for current pricing and availability.</p>
       <div class="grid grid-2">
         {partners.slice(0, 6).map((p, i) => {
-          const cheapest = p.plans.reduce((a, b) => (a.promoPrice || a.price) < (b.promoPrice || b.price) ? a : b);
+          const cheapest = lowestAdvertisedPlan(p);
           return (
             <div class={`card reveal`} style={`transition-delay:${i * 60}ms;`}>
               <div class="flex items-center" style="justify-content:space-between;margin-bottom:var(--space-md);">
@@ -139,14 +140,14 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>o.promoPrice!=null&&o.promoPri
                   <span style="font-size:var(--text-xs);color:var(--text-muted);">{p.types.join(' · ')}</span>
                 </div>
                 <div style="text-align:right;">
-                  <div style="font-size:var(--text-xs);color:var(--text-muted);">Starting at</div>
-                  <div style="font-size:var(--text-xl);font-weight:800;color:var(--brand-green);">{formatPrice(cheapest.promoPrice || cheapest.price)}<span style="font-size:var(--text-xs);font-weight:400;">/mo</span></div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);">{cheapest?.pricePrefix||'Listed offer'}</div>
+                  <div style="font-size:var(--text-xl);font-weight:800;color:var(--brand-green);">{formatPrice(cheapest?.promoPrice)}{cheapest&&<span style="font-size:var(--text-xs);font-weight:400;">/mo</span>}</div>
                 </div>
               </div>
               <div class="flex" style="gap:var(--space-xs);flex-wrap:wrap;margin-bottom:var(--space-md);">
-                <span class="badge">{formatSpeed(p.plans[p.plans.length - 1].speed)} max</span>
-                <span class="badge">{cheapest.contract}</span>
-                <span class="badge">{cheapest.dataCap}</span>
+                <span class="badge">{formatSpeed(cheapest?.speed)}</span>
+                <span class="badge">{cheapest?.contract||'Check terms'}</span>
+                <span class="badge">{cheapest?.dataCap||'Check data allowance'}</span>
               </div>
               <a href="#get-connected" class="btn btn-cta" style="width:100%;text-align:center;">Get Affordable {p.name} Rates</a>
             </div>

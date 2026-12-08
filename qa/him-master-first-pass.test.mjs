@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isBudgetPrice,budgetPlans} from '../src/lib/him-budget-plans.mjs';
+import {isBudgetPrice,budgetPlans,lowestAdvertisedPlan} from '../src/lib/him-budget-plans.mjs';
 import {selectBorderingDestinations} from '../src/lib/him-contextual-links.mjs';
 test('budget selection rejects missing, zero, negative, strings and nonfinite values; includes $50',()=>{
  for(const v of [null,undefined,0,-5,'30',NaN,Infinity,50.01])assert.equal(isBudgetPrice(v),false);
@@ -15,4 +15,12 @@ test('nearby links deduplicate canonical guides, sum actual ZIP edges, exclude p
  assert.deepEqual(selected.map(x=>[x.zip,x.guidePath,x.sharedZipEdges]),[['10002','/city-a',5],['10003','/city-b',4],['10005',null,99]]);
  assert.equal(selectBorderingDestinations(Array.from({length:10},(_,i)=>row(String(i),'/city-'+i,1)),{limit:20}).length,6);
  assert.deepEqual(selectBorderingDestinations([],{}),[]);
+});
+
+test('state ceiling and exact published offer without regular-price fallback',()=>{
+ const p={plans:[{promoPrice:null,price:20},{promoPrice:54,speed:300,priceScope:'published-guide'},{promoPrice:29,speed:100,priceScope:'select-market'}]};
+ assert.equal(budgetPlans([p],55).length,2);
+ assert.equal(budgetPlans([p],50).length,1);
+ assert.equal(lowestAdvertisedPlan(p).speed,300);
+ assert.equal(lowestAdvertisedPlan({plans:[{promoPrice:null,price:20}]}),null);
 });

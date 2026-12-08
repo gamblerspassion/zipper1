@@ -103,7 +103,7 @@ const schemas = [
                   <td>{plan.priceNote}</td>
                   <td>{plan.contract}</td>
                   <td>
-                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">
+                    <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={plan.name} class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">
                       Order
                     </a>
                   </td>
@@ -125,12 +125,12 @@ const schemas = [
           <div class="text-secondary" style="font-size: var(--text-sm);">Plans at $50 or Less</div>
         </div>
         <div class="card text-center" style="padding: var(--space-xl);">
-          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">$0</div>
-          <div class="text-secondary" style="font-size: var(--text-sm);">Data Caps on Select Plans</div>
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{cheapProviders.length}</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Providers with Listed Budget Plans</div>
         </div>
         <div class="card text-center" style="padding: var(--space-xl);">
-          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">0</div>
-          <div class="text-secondary" style="font-size: var(--text-sm);">Contracts Required*</div>
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">Terms</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Compare Data Allowances and Contracts</div>
         </div>
       </div>
 
@@ -155,7 +155,7 @@ const schemas = [
                       {i + 1}. {p.name}
                       {p.isPartner && <span class="badge badge-green" style="margin-left:var(--space-xs);font-size:0.65rem;">RECOMMENDED</span>}
                     </h3>
-                    <span class="text-secondary" style="font-size:var(--text-sm);">Listed at {formatPrice(cheapestPlan.promoPrice)}/mo • {formatSpeed(cheapestPlan.speed)}</span>
+                    <span class="text-secondary" style="font-size:var(--text-sm);">{cheapestPlan.pricePrefix||'Listed at'} {formatPrice(cheapestPlan.promoPrice)}/mo • {formatSpeed(cheapestPlan.speed)}</span><p class="text-secondary" style="font-size:var(--text-xs);">{cheapestPlan.priceNote}</p>
                   </div>
                 </div>
                 <p class="text-secondary" style="font-size:var(--text-sm);margin-bottom:var(--space-md);">{p.description}</p>
