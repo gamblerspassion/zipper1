@@ -1,0 +1,90 @@
+name: Home Internet Match - compiled site acceptance
+on:
+  push:
+    branches: [home-internet-match-source-2026-12-08]
+    paths: [.github/workflows/him-compiled-acceptance.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Build current integrated static site and verify regression gates
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node --test qa/him-metadata-quality.test.mjs qa/him-receiver-hardening.test.mjs qa/him-publication-draft.test.mjs netlify/tests/receipt-core.test.mjs | tee evidence/unit.log
+          /usr/bin/time -v npm run build 2>&1 | tee evidence/build.log
+          npm run validate:commercial | tee evidence/commercial.log
+          npm run validate:geographic | tee evidence/geographic.log
+          node --input-type=module - <<'JS'
+          import {writeFileSync} from 'node:fs';
+          import {listSeoDispositions} from './src/lib/seo-publication.mjs';
+          writeFileSync('evidence/provisional-eligibility.json',JSON.stringify(listSeoDispositions().filter(x=>x.decision==='INDEX').map(({path,family})=>({path,family}))));
+          JS
+          node scripts/him-publication-draft.mjs dist evidence/provisional-eligibility.json evidence/draft-sitemap
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path('dist')
+          assert 'Disallow: /' in (root/'robots.txt').read_text()
+          assert 'X-Robots-Tag: noindex, nofollow' in (root/'_headers').read_text()
+          assert not list(root.glob('sitemap*.xml'))
+          a=json.loads(Path('evidence/draft-sitemap/audit.json').read_text())
+          assert not a['errors'] and not a['duplicateTitles'] and not a['duplicateDescriptions']
+          print(json.dumps(a['counts']))
+          PY
+      - name: Test customer journeys against compiled static output
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright lighthouse
+          npx playwright install --with-deps chromium
+          ./node_modules/.bin/astro preview --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          node qa/him-combined-customer.mjs | tee evidence/browser.log
+          # Local production-build measurements; no deployment or real submissions.
+          # SEO scores are intentionally not reported for noindex preview pages.
+          export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          for entry in 'home|/' 'zip|/zip-results/?zip=01002' 'city|/internet-providers/cincinnati-oh/' 'provider|/provider/spectrum/'; do
+            name="${entry%%|*}"; path="${entry#*|}"
+            ./node_modules/.bin/lighthouse "http://127.0.0.1:4173$path" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices --output=json --output-path="evidence/lighthouse-$name.json"
+          done
+          node --input-type=module - <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const samples=['home','zip','city','provider'].map(name=>{
+            const r=JSON.parse(readFileSync('evidence/lighthouse-'+name+'.json','utf8'));
+            if(r.runtimeError)throw Error(name+': '+r.runtimeError.message);
+            const a=r.audits;
+            return {name,performance:Math.round(r.categories.performance.score*100),accessibility:Math.round(r.categories.accessibility.score*100),bestPractices:Math.round(r.categories['best-practices'].score*100),lcpMs:a['largest-contentful-paint'].numericValue,fcpMs:a['first-contentful-paint'].numericValue,tbtMs:a['total-blocking-time'].numericValue,cls:a['cumulative-layout-shift'].numericValue};
+          });
+          writeFileSync('evidence/lighthouse-summary.json',JSON.stringify(samples,null,2));
+          console.log(JSON.stringify(samples));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-compiled-acceptance-evidence
+          path: evidence/
+          retention-days: 14
