@@ -25,6 +25,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
+      - name: Memory-bounded publication audit regression before full build
+        run: node --test qa/him-publication-draft.test.mjs
       - name: Integrated build, source regression, and draft-only publication
         run: |
           set -euo pipefail

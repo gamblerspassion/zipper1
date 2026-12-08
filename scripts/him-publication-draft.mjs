@@ -4,6 +4,8 @@ import {join,relative,resolve,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 export const ORIGIN='https://homeinternetmatch.com';
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+// Copy short metadata strings out of the large HTML backing store. V8 substring views can otherwise retain entire pages.
+const detach=s=>Buffer.from(s,'utf8').toString('utf8');
 const decode=s=>s.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&#x27;',"'");
 const attrs=s=>Object.fromEntries([...s.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(m=>[m[1].toLowerCase(),decode(m[2]??m[3])]));
 const canon=(origin,path)=>origin+(path==='/'?'/':path.replace(/\/+$/,'')+'/');
@@ -31,7 +33,7 @@ export function audit({pages,eligibility,origin=ORIGIN,preview=true}){
   if(!selected){counts.excluded++;continue;}
   if(!/^[a-z][a-z0-9-]*$/.test(selected.family))errors.push({path,error:'invalid family'});
   entries.push({url,family:selected.family});counts.eligible++;
-  for(const [map,k] of [[titles,v.title],[descriptions,v.description[0]]]){if(!k)continue;const row=map.get(k)??{count:0,examples:[]};row.count++;if(row.examples.length<5)row.examples.push(path);map.set(k,row);}
+  for(const [map,k] of [[titles,v.title],[descriptions,v.description[0]]]){if(!k)continue;const key=detach(k);const row=map.get(key)??{count:0,examples:[]};row.count++;if(row.examples.length<5)row.examples.push(path);map.set(key,row);}
  }
  for(const [url,row] of wanted)if(!seen.has(url))errors.push({path:row.path,error:'eligible route was not emitted'});
  const duplicates=map=>[...map].filter(([,r])=>r.count>1).map(([text,row])=>({text,...row})).sort((a,b)=>b.count-a.count);
