@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {listAdditionalIndependentZips} from '../src/lib/recovered-independent-zips.mjs';
+import {getPostalRole,getRouteRecord} from '../src/lib/geographic-routes.mjs';
+import {getSeoDisposition,listProposedRedirects} from '../src/lib/seo-publication.mjs';
+import {routeScope,postalNavigation} from '../src/lib/geographic-scope.mjs';
+import {getTemplateMarket,listStateTemplatePaths} from '../src/lib/template-market.mjs';
+import {getSupplementalMarket} from '../src/lib/supplemental-market.mjs';
+import {supplementalZipEvidence} from '../src/lib/supplemental-local.mjs';
+import {providerLocalReports} from '../src/lib/fin-editorial.mjs';
+import {preferredGuide} from '../src/lib/client/zip-routing.mjs';
+import {internet4AllMetadata} from '../src/lib/i4a-metadata.mjs';
+test('all final independent ZIPs use dated positive approved network evidence, direct state links and exact ZIP routing',()=>{let wireless=0,wired=0;const zs=listAdditionalIndependentZips(),redirects=new Set(listProposedRedirects().map(r=>r.from));assert.equal(zs.length,362);for(const z of zs){const p='/internet-providers/zip/'+z,r=getRouteRecord(p),s=routeScope(p),m=getTemplateMarket(p);assert.equal(getPostalRole(z).role,'INDEPENDENT_ZIP_DETAIL');assert.equal(getSeoDisposition(p).decision,'INDEX');assert.equal(getSeoDisposition(r.parent).decision,'INDEX');assert.equal(preferredGuide(postalNavigation(z)),p);assert.deepEqual(s.zips,[z]);assert.equal(m.parent.path,r.parent);assert.ok(listStateTemplatePaths(r.state,'zip').includes(p));assert.ok(!redirects.has(p));const meta=internet4AllMetadata(p);assert.ok(meta.title.includes(z)&&meta.description.includes(z));if(r.coverage==='EXACT_APPROVED_SUPPLEMENTAL_ZIP_REPORT'){wireless++;const e=supplementalZipEvidence(z),opts=getSupplementalMarket([z]);assert.ok(opts.some(o=>e.providers.some(v=>v.slug===o.slug&&v.modeledLocations>0)&&providerLocalReports([z],o.slug).some(r=>r.locations>0)));}else{wired++;assert.ok(m.providers.some(o=>providerLocalReports([z],o.slug).some(r=>r.locations>0&&o.technologies.includes(r.technology))));}}assert.equal(wireless,360);assert.equal(wired,2);});

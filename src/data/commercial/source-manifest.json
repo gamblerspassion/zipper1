@@ -1,0 +1,19 @@
+{
+  "source_commit": "84c2a6da6110a2ef16335482216917f15701b0ff",
+  "fin_pricing_commit": "8ca0fd7066ba1451ee1fc50c136ec855f2288505",
+  "fin_xfinity_commit": "b3f34ec7ebaa96b0c085d39c1e3e11f36cc7362e",
+  "fin_price_guide_blob": "17c1144a3136576ca89f37a34e25fb87132512d5",
+  "counts": {
+    "zip": 41209,
+    "positive_zip": 17628,
+    "pairs": 26283,
+    "city": 6125,
+    "area": 13742,
+    "city_editorial_sources": 6122,
+    "plans": 36
+  },
+  "sha256": {
+    "city-editorial-evidence.json.gz": "c8399bc41d80b0ed6e84c95cc294af94b9bbcc04682334fbcffbd4976f829304",
+    "market-input.json.gz": "5246d2e821155dde08ea0efd831e4f73a80cf44f2ec5dd775b188c98900aaaa1"
+  }
+}

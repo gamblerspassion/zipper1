@@ -1,0 +1,16 @@
+---
+import {format as fmt} from '../lib/fin-extended.mjs';
+import {nationalIntelligence} from '../lib/geographic-intelligence.mjs';
+const data=nationalIntelligence(),s=data.aggregate.network.thresholds;
+---
+<section class="fin-national" id="network-research" aria-label="National broadband research">
+ <h2>What the network research measures</h2>
+ <p>Our December 2025 FCC-derived research contains {fmt(s.all)} ZIP records in the shopping inventory: {fmt(s.direct)} with direct evidence and {fmt(s.context)} without direct observations. The following counts are calculated from those records, separate from the sales partner catalog.</p>
+ <div class="grid grid-1" style="gap:var(--space-md)">
+  <article class="card"><h3>Reported footprint thresholds</h3><p>At least one individual fiber network reports a footprint of 25% or more in {fmt(s.fiber25)} ZIP areas; at least one cable network meets that threshold in {fmt(s.cable25)}. In {fmt(s.fiberCable25)} ZIP areas, both technologies meet it. These are separate network footprints, not summed households.</p></article>
+  <article class="card"><h3>Wireless alternatives to wired broadband</h3><p>In {fmt(s.wirelessOnly25)} direct-evidence ZIP areas, fixed wireless reaches the 25% reported footprint threshold without a fiber, cable or DSL network meeting that same threshold. Other wired service may still be reported; verify the address.</p></article>
+  <article class="card"><h3>Gigabit reporting depth</h3><p>At least one fiber or cable network has a positive 1,000 Mbps download threshold location count in {fmt(s.gigEvidence)} ZIP areas. In {fmt(s.gigMajority)} of those, at least one such network reports the threshold for half or more of its own source locations. This does not establish the share of all homes served or current plan eligibility.</p></article>
+ </div>
+ <p>We treat all ZIP areas equally for these counts. They are not population-weighted, current household availability, speed tests, plan prices, or market share estimates. Older map-cell observations are separately labeled with their unconfirmed observation dates. Explore your own <a href="/check-availability/">ZIP-area network research</a> or consult the <a href="https://broadbandmap.fcc.gov/">FCC Broadband Map</a>.</p>
+</section>
+<style>.fin-national{margin-top:var(--space-2xl)}.fin-national p{margin-block:.75rem}.fin-national h3{margin-bottom:.5rem}</style>

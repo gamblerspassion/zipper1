@@ -1,0 +1,759 @@
+---
+import CommerceGraphic from "@components/CommerceGraphic.astro";
+import PartnerOfferNotice from '@components/PartnerOfferNotice.astro';
+import Base from '@layouts/Base.astro';
+import OfferDetails from '@components/OfferDetails.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import CoverageMap from '@components/CoverageMap.astro';
+import NationalProviderEvidence from '@components/NationalProviderEvidence.astro';
+import { existsSync, readFileSync } from 'node:fs';
+import { getAllProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getMaxUpload, getTypeLabel, getTypeColor, renderStars, stateNames, isCallForPricing } from '@lib/providers';
+import { generateProductSchema, generateBreadcrumbSchema, generateFAQSchema, generateSpeakableSchema, generateFactCheckSchema } from '@lib/utils';
+import {nationalProvider,comparisonDirectory} from '@lib/national-market.mjs';
+import {listTemplatePaths} from '@lib/template-market.mjs';
+import {editorialView} from '@lib/editorial-market.mjs';
+import SearchBar from '@components/SearchBar.astro';
+
+export function getStaticPaths(){return listTemplatePaths('provider').map(path=>({params:{slug:path.split('/').at(-1)},props:{slug:path.split('/').at(-1)}}));}
+const market=nationalProvider(Astro.props.slug);if(!market)throw Error('Missing provider');
+const provider=editorialView(market);
+const minPrice = getMinPrice(provider);
+const maxSpeed = getMaxSpeed(provider);
+const maxUpload = getMaxUpload(provider);
+const callForPricing = isCallForPricing(provider);
+const year = new Date().getFullYear();
+
+const keywordFileBySlug: Record<string, string> = {
+  spectrum: 'SpectrumKeywords.txt',
+  frontier: 'FrontierKeywords.txt',
+  kinetic: 'KineticKeywords.txt',
+  brightspeed: 'BrightspeedKeywords.txt',
+  altafiber: 'AltafiberKeywords.txt',
+  'att-fiber': 'At&tFiberKeywords.txt',
+  'att-air': 'At&tAirKeywords.txt',
+  earthlink: 'EarthlinkKeywords.txt',
+  optimum: 'OptimumKeywords.txt',
+  'tmobile-fiber': 'T-FiberKeywords.txt',
+  xfinity: 'XfinityKeywords.txt',
+  cox: 'CoxKeywords.txt',
+  starlink: 'StarlinkKeywords.txt',
+  'google-fiber': 'GoogleFiberKeywords.txt',
+  mediacom: 'MediacomKeywords.txt',
+  wow: 'WowKeywords.txt',
+  fidium: 'FidiumKeywords.txt',
+  ziply: 'ZiplyKeywords.txt',
+  hughesnet: 'HughesNetKeywords.txt',
+  viasat: 'ViasatKeywords.txt',
+  'tmobile-5g': 'TMobile5GKeywords.txt',
+  uscellular: 'USCellularKeywords.txt',
+  geolinks: 'GeoLinksKeywords.txt',
+};
+
+const brandTokensBySlug: Record<string, string[]> = {
+  spectrum: ['spectrum', 'charter'],
+  frontier: ['frontier'],
+  kinetic: ['kinetic', 'windstream'],
+  brightspeed: ['brightspeed', 'bright speed'],
+  altafiber: ['altafiber', 'cincinnati bell', 'fioptics', 'fi optics'],
+  'att-fiber': ['at&t', 'att'],
+  'att-air': ['at&t', 'att', 'internet air'],
+  earthlink: ['earthlink'],
+  optimum: ['optimum', 'altice'],
+  'tmobile-fiber': ['t mobile', 'tmobile'],
+  xfinity: ['xfinity', 'comcast', 'xfi'],
+  cox: ['cox', 'cox communications'],
+  starlink: ['starlink', 'spacex'],
+  'google-fiber': ['google fiber'],
+  mediacom: ['mediacom'],
+  wow: ['wow', 'wideopenwest'],
+  fidium: ['fidium', 'consolidated communications'],
+  ziply: ['ziply'],
+  hughesnet: ['hughesnet', 'hughes net'],
+  viasat: ['viasat', 'exede'],
+  'tmobile-5g': ['tmobile home internet', 't mobile home internet', '5g home internet'],
+  uscellular: ['uscellular', 'us cellular'],
+  geolinks: ['geolinks'],
+  astound: ['astound', 'wave broadband', 'rcn', 'grande communications', 'entouch'],
+  'consolidated-communications': ['consolidated communications', 'consolidated', 'fidium', 'consolidated telephone'],
+  lumen: ['lumen', 'centurylink', 'century link', 'quantum fiber'],
+  metronet: ['metronet'],
+  sparklight: ['sparklight', 'cable one', 'cableone'],
+};
+
+function getProviderKeywordClusters(slug: string, providerName: string) {
+  const keywordFile = keywordFileBySlug[slug];
+  if (!keywordFile) {
+    return { shortTail: [] as string[], longTail: [] as string[] };
+  }
+
+  const keywordPath = new URL(`../../../${keywordFile}`, import.meta.url);
+  if (!existsSync(keywordPath)) {
+    return { shortTail: [] as string[], longTail: [] as string[] };
+  }
+
+  const includeIntent = /\b(internet|fiber|broadband|wifi|isp|availability|speed|plans?|pricing|price|deals?|address|zip|gig|mbps|streaming|gaming|upload|download|latency|modem|router|no contract|business internet)\b/i;
+  const excludeNoise = /\b(customer service|support|phone number|phone service|tv|television|mobile phones?|cell phone|iphone|android|store|career|jobs?|login|pay bill|prepaid|retailers?)\b/i;
+  const brandTokens = (brandTokensBySlug[slug] || [providerName.toLowerCase()]).map(t => t.toLowerCase());
+
+  const lines = readFileSync(keywordPath, 'utf-8').split('\n').slice(1).filter(Boolean);
+  const terms = lines
+    .map((line) => (line.split('\t')[0] || '').trim().toLowerCase())
+    .filter((term) => term && includeIntent.test(term) && !excludeNoise.test(term))
+    .filter((term) => brandTokens.some(token => term.includes(token)));
+
+  const deduped = Array.from(new Set(terms));
+  const shortTail = deduped
+    .filter(t => t.split(/\s+/).length <= 3)
+    .slice(0, 8);
+  const longTail = deduped
+    .filter(t => t.split(/\s+/).length >= 4)
+    .sort((a, b) => b.split(/\s+/).length - a.split(/\s+/).length)
+    .slice(0, 14);
+
+  return { shortTail, longTail };
+}
+
+const keywordClusters = getProviderKeywordClusters(provider.slug, provider.name);
+const primarySeoPhrase = keywordClusters.longTail[0] || `${provider.name.toLowerCase()} internet plans by address`;
+
+const _kw = [...keywordClusters.shortTail, ...keywordClusters.longTail];
+
+const providerTileSlug=provider.slug,hasMap=true;
+const kwHasAvailability=true,kwHasDeals=true,kwHasGaming=true,kwHasNoContract=false,kwHasEquipment=true,kwHasGig=maxSpeed>=1000,kwShowSection=true;
+const topCityLinks=market.cityLinks.slice(0,60).map(c=>({label:c.name+', '+(stateNames[c.state]||c.state),href:c.path}));
+const relatedComparisons=comparisonDirectory().filter(c=>c.name.split(' vs. ').includes(provider.name));
+// Brand colors for each provider
+const brandColors: Record<string, { primary: string; light: string; dark: string }> = {
+  'spectrum': { primary: '#0052FF', light: '#e6eeff', dark: '#003bba' },
+  'att-fiber': { primary: '#009FDB', light: '#e0f4fc', dark: '#007bad' },
+  'frontier': { primary: '#FF0037', light: '#ffe6ec', dark: '#cc002c' },
+  'att-air': { primary: '#009FDB', light: '#e0f4fc', dark: '#007bad' },
+  'tmobile-fiber': { primary: '#E20074', light: '#fde0ef', dark: '#b5005c' },
+  // Kinetic — purple + teal direction
+  'kinetic': { primary: '#6A3FB0', light: '#efe9fb', dark: '#0A8E9A' },
+  // Optimum brand palette
+  'optimum': { primary: '#F66608', light: '#fff1e6', dark: '#002864' },
+  'earthlink': { primary: '#009933', light: '#e0f5e8', dark: '#007526' },
+  // Brightspeed brand palette (softened gold for better on-page balance)
+  'brightspeed': { primary: '#E0B100', light: '#fff6d9', dark: '#1F1F1F' },
+  'altafiber': { primary: '#1C3D69', light: '#e5eaf1', dark: '#142d4f' },
+  'xfinity': { primary: '#6023E1', light: '#ede6fc', dark: '#4a1bb3' },
+  'tmobile-5g': { primary: '#E20074', light: '#fde0ef', dark: '#b5005c' },
+  'cox': { primary: '#0D47A1', light: '#e3ecf8', dark: '#09357a' },
+  'ziply': { primary: '#00A651', light: '#e0f5ec', dark: '#00803e' },
+  'starlink': { primary: '#000000', light: '#f0f0f0', dark: '#000000' },
+  'viasat': { primary: '#0066CC', light: '#e0effa', dark: '#004d99' },
+  'hughesnet': { primary: '#003366', light: '#e0eaf3', dark: '#002244' },
+  'wow': { primary: '#0077C8', light: '#e0f0fa', dark: '#005c9b' },
+  'fidium': { primary: '#1B3C6E', light: '#e5eaf2', dark: '#132b4f' },
+  'google-fiber': { primary: '#4285F4', light: '#e8f0fe', dark: '#3266c2' },
+  'geolinks': { primary: '#00AEEF', light: '#e0f5fd', dark: '#0089bd' },
+  'uscellular': { primary: '#1A1A6C', light: '#e5e5f2', dark: '#121250' },
+  'mediacom': { primary: '#00529B', light: '#e0edf7', dark: '#003d74' },
+  // Astound Broadband — navy blue
+  'astound': { primary: '#1B3C7C', light: '#e5eaf3', dark: '#122a58' },
+  // Consolidated Communications — blue
+  'consolidated-communications': { primary: '#004B8D', light: '#e0eaf4', dark: '#003568' },
+  // Lumen — bold red/black brand
+  'lumen': { primary: '#CC0000', light: '#fce0e0', dark: '#990000' },
+  // Metronet — green
+  'metronet': { primary: '#00A651', light: '#e0f5ec', dark: '#007A3D' },
+  // Sparklight — blue/teal
+  'sparklight': { primary: '#007ABC', light: '#e0f1f9', dark: '#005c8f' },
+};
+const brand = brandColors[provider.slug] || { primary: '#0052FF', light: '#e6eeff', dark: '#003bba' };
+const heroBg = provider.slug === 'brightspeed' ? '#1F1F1F' : brand.primary;
+
+// Technology descriptions
+const techDescriptions: Record<string, string> = {
+  'fiber': 'fiber-optic infrastructure that transmits data using light pulses through glass strands, delivering the fastest and most reliable residential internet speeds available',
+  'cable': 'cable infrastructure using coaxial lines shared with TV service, offering fast download speeds with widespread availability across urban and suburban areas',
+  '5g': '5G wireless technology that beams high-speed internet directly to your home without the need for wired infrastructure, perfect for quick setup and areas without cable or fiber',
+  'satellite': 'satellite technology that beams internet from orbiting satellites, making it available virtually anywhere including the most rural and remote locations',
+  'dsl': 'DSL technology that delivers internet over existing telephone lines, providing reliable service in areas where fiber and cable have not yet reached',
+  'fixed-wireless': 'fixed wireless technology that uses radio signals transmitted from towers to a receiver at your home, bridging the gap between wired and mobile internet',
+};
+const primaryType = provider.types[0] || 'cable';
+const techDesc = techDescriptions[primaryType] || 'broadband technology delivering reliable internet service to homes and businesses';
+
+// Determine popular use cases
+const speedTier = maxSpeed >= 2000 ? 'ultra-high' : maxSpeed >= 1000 ? 'gigabit' : maxSpeed >= 300 ? 'high' : maxSpeed >= 100 ? 'moderate' : 'basic';
+const useCases = {
+  'ultra-high': ['4K/8K streaming on 10+ devices', 'professional content creation', 'competitive gaming', 'running a home business', 'smart home with 50+ devices'],
+  'gigabit': ['4K streaming on multiple screens', 'working from home with video calls', 'online gaming', 'large file downloads', 'smart home automation'],
+  'high': ['HD/4K streaming', 'video conferencing', 'online gaming', 'multiple connected devices', 'social media and browsing'],
+  'moderate': ['HD streaming', 'web browsing', 'email and social media', 'casual gaming', 'video calls'],
+  'basic': ['web browsing and email', 'social media', 'SD video streaming', 'online shopping', 'light video calls'],
+};
+
+const faqs=[
+{question:'Is '+provider.name+' available in my area?',answer:provider.name+' reports service in '+market.zipCount.toLocaleString()+' ZIP areas across '+market.stateCounts.length+' states. Search your ZIP to explore plans for your home.'},
+{question:'How much does '+provider.name+' internet cost?',answer:'Advertised plans start at '+formatPrice(minPrice)+'/mo. '+market.startingPriceNote},
+{question:'What is '+provider.name+'’s fastest plan?',answer:'Advertised download tiers reach '+formatSpeed(maxSpeed)+'. Compare the plans below and select the tier that fits your household.'},
+{question:'Does '+provider.name+' require a contract?',answer:provider.contract+'. '+provider.contractTerms},
+{question:'Does '+provider.name+' have mobile bundle offers?',answer:provider.bundles.length?provider.bundles.map(b=>b.headline+': '+b.conditions).join(' '):'Compare the internet plans and any optional services available for your address.'},
+{question:'How do I choose a plan?',answer:'Compare download tiers, monthly cost and offer conditions. Select a plan to request service through our existing order form.'}
+];
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com/'},{name:'Providers',url:'https://internet-4-all.com/providers'},{name:provider.name,url:'https://internet-4-all.com/provider/'+provider.slug}]),generateFAQSchema(faqs)];
+
+---
+<Base
+  title={`${provider.name} Internet Plans & Pricing (${year})`}
+  description={`${provider.name} internet plans from ${formatPrice(minPrice)}/mo. Compare speeds, promotional offers, contract terms and service areas.`}
+  schema={schemas}
+  marketProviders={[market]}
+>
+  <style define:vars={{ brandPrimary: brand.primary, brandLight: brand.light, brandDark: brand.dark, brandHero: heroBg }}>
+    /* Immersive brand hero */
+    .provider-hero {
+      border-top: none !important;
+      background: var(--brandHero) !important;
+      color: white !important;
+      border-color: transparent !important;
+    }
+    .provider-hero h1 { color: white !important; }
+    .provider-hero .tag {
+      background: rgba(255,255,255,0.18) !important;
+      color: white !important;
+      border: 1px solid rgba(255,255,255,0.25) !important;
+    }
+    .provider-hero .rating .star-filled,
+    .provider-hero .star-filled { color: #ffd700 !important; }
+    .provider-hero .rating .star-empty,
+    .provider-hero .star-empty { color: rgba(255,255,255,0.3) !important; }
+    .provider-hero .rating-value { color: white !important; }
+    .provider-hero .rating-count { color: rgba(255,255,255,0.7) !important; }
+    .provider-hero .btn-cta {
+      background: white !important;
+      color: #0b1736 !important;
+      font-weight: 800 !important;
+    }
+    .provider-hero .btn-cta:hover {
+      background: var(--brandLight) !important;
+      color: #08102a !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .provider-hero .btn-secondary {
+      background: rgba(0,0,0,0.16) !important;
+      border-color: rgba(255,255,255,0.4) !important;
+      color: white !important;
+    }
+    .provider-hero .btn-secondary:hover {
+      background: rgba(0,0,0,0.28) !important;
+      border-color: rgba(255,255,255,0.6) !important;
+    }
+    .provider-hero .stats-bar {
+      border-top-color: rgba(255,255,255,0.15) !important;
+      background: rgba(255,255,255,0.08);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      margin-left: calc(-1 * var(--space-lg));
+      margin-right: calc(-1 * var(--space-lg));
+      margin-bottom: calc(-1 * var(--space-lg));
+    }
+    .provider-hero .stat-value,
+    .provider-hero .stat-value.brand-stat-value { color: white !important; }
+    .provider-hero .stat-label { color: rgba(255,255,255,0.7) !important; }
+    .provider-hero .brand-logo-wrap {
+      background: white;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    .provider-hero .brand-logo-wrap {
+      width: 128px;
+      height: 128px;
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .provider-hero .brand-logo-wrap img {
+      width: 128px;
+      height: 128px;
+      object-fit: contain;
+      padding: 12px;
+    }
+    .provider-hero .brand-logo-wrap .brand-logo-fallback {
+      font-weight: 900;
+      font-size: 3rem;
+      color: #334155;
+      line-height: 1;
+    }
+
+    @media (max-width: 640px) {
+      .provider-hero .brand-logo-wrap {
+        width: 96px;
+        height: 96px;
+        border-radius: var(--radius-lg);
+      }
+      .provider-hero .brand-logo-wrap img {
+        width: 96px;
+        height: 96px;
+        padding: 10px;
+      }
+      .provider-hero .brand-logo-wrap .brand-logo-fallback {
+        font-size: 2.2rem;
+      }
+    }
+
+    /* Plan cards — branded accents */
+    .brand-plan-card {
+      border-top: 4px solid var(--brandPrimary);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .brand-plan-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px color-mix(in srgb, var(--brandPrimary) 18%, transparent);
+    }
+    .brand-plan-card .btn-cta {
+      background: var(--brandPrimary) !important;
+      color: white !important;
+      border: 1px solid color-mix(in srgb, var(--brandDark) 40%, transparent) !important;
+    }
+    .brand-plan-card .btn-cta:hover {
+      background: var(--brandDark) !important;
+      color: white !important;
+    }
+    .brand-plan-card--featured {
+      border-color: var(--brandPrimary);
+      border-top-width: 5px;
+      box-shadow: 0 4px 24px color-mix(in srgb, var(--brandPrimary) 22%, transparent);
+    }
+
+    /* Section headings */
+    .brand-section-heading {
+      color: var(--brandPrimary);
+      position: relative;
+      display: inline-block;
+      padding-bottom: var(--space-xs);
+    }
+    .brand-section-heading::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 36px;
+      height: 3px;
+      background: var(--brandPrimary);
+      border-radius: 2px;
+    }
+
+    /* Brand tags & accents */
+    .brand-tag {
+      background: var(--brandLight);
+      color: var(--brandDark);
+      border: 1px solid color-mix(in srgb, var(--brandPrimary) 20%, transparent);
+      font-weight: 600;
+    }
+    .brand-stat-value { color: var(--brandPrimary); }
+
+    /* Ensure in-page anchor navigation does not hide heading under sticky header. */
+    #provider-plans,
+    #provider-overview,
+    #provider-technology,
+    #provider-faq,
+    #get-connected {
+      scroll-margin-top: 108px;
+    }
+
+    @media (max-width: 768px) {
+      #provider-plans,
+      #provider-overview,
+      #provider-technology,
+      #provider-faq,
+      #get-connected {
+        scroll-margin-top: 92px;
+      }
+    }
+  @media(max-width:600px){.provider-hero{padding:14px!important}.provider-hero>.flex{gap:10px;display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr)}.provider-hero .brand-logo-wrap{width:100%;height:64px;border-radius:8px}.provider-hero .brand-logo-wrap img{width:100%;height:100%;padding:4px;object-fit:contain}.provider-hero h1{font-size:clamp(1.35rem,5vw,1.75rem)!important}.provider-hero .provider-hero-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.provider-hero .provider-hero-actions .btn{min-height:44px;min-width:0;white-space:normal;font-size:13px;padding:8px 6px}.provider-hero .stats-bar{margin-top:12px!important;gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:0;margin-bottom:0;padding:10px 0}.provider-hero .stat-item{min-width:0;padding:4px}.provider-hero .stat-value{font-size:clamp(1.1rem,4.5vw,1.5rem)!important;overflow-wrap:anywhere}.provider-hero .stat-label{font-size:11px}}
+</style>
+
+  <section class="section provider-editorial-page" style="padding-top: var(--space-xl);">
+    <div class="container">
+      
+
+      <Breadcrumb items={[
+        { name: 'Providers', url: '/providers' },
+        { name: provider.name },
+      ]} />
+
+      <!-- Provider Header -->
+      <div class="provider-hero premium-provider-profile" style="margin-bottom: var(--space-2xl); padding: var(--space-2xl);">
+        <div class="flex items-center gap-lg flex-wrap provider-identity">
+          <div class="brand-logo-wrap">
+            {provider.logo ? (
+              <img src={provider.logo} alt={`${provider.name} logo`} width="128" height="128" />
+            ) : (
+              <span class="brand-logo-fallback">{provider.name.charAt(0)}</span>
+            )}
+          </div>
+          <div style="flex:1; min-width: 0;">
+            <div class="flex items-center gap-sm flex-wrap">
+              <h1 style="font-size: var(--text-3xl);">{provider.name} internet</h1>
+            </div>
+            <div class="flex items-center gap-md flex-wrap mt-sm">
+              {provider.types.map(t => (
+                <span class={`tag tag-${t}`}>{getTypeLabel(t)}</span>
+              ))}
+              <span>{market.zipCount.toLocaleString()} ZIP areas with service reports</span>
+            </div>
+          </div>
+          <div class="flex gap-sm provider-hero-actions">
+            <a href="#provider-plans" class="btn btn-cta">View Plans</a>
+            {provider.isPartner && <a href="#get-connected" class="btn btn-secondary" data-signup-provider={provider.slug}>Order Now</a>}
+          </div>
+        </div>
+
+      </div>
+
+      <PartnerOfferNotice slug={provider.slug}/>
+      <!-- Plans -->
+      <div id="provider-plans" class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Internet Plans</h2>
+        {provider.slug==='tmobile-fiber'&&<p style="margin-bottom:var(--space-md)">Looking for MetroNet? <a href="/provider/metronet/" style="color:var(--brand-blue);font-weight:700">Compare the legacy MetroNet plan lineup.</a></p>}
+        <div class="grid grid-3 provider-plan-lineup">
+          {provider.plans.map((plan, i) => (
+            <div class={`plan-card brand-plan-card `}>
+              
+              <div class="plan-name">{plan.name}</div>
+              <div class="plan-speed-block"><div class="plan-speed">{formatSpeed(plan.speed)}</div>
+              <div class="plan-speed-unit">download {plan.uploadSpeed!=null&&<>· {formatSpeed(plan.uploadSpeed)} upload</>}</div></div>
+              <div class="plan-rate-block">{plan.pricePrefix && (
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary); margin-top: var(--space-sm);">{plan.pricePrefix}</div>
+              )}
+              <div class="plan-price">
+                {formatPrice(plan.promoPrice)} <span>/mo</span>
+              </div>
+              {plan.price!=null && plan.promoPrice!=null && plan.promoPrice < plan.price && (
+                <div class="plan-original-price">Reg. {formatPrice(plan.price)}/mo</div>
+              )}</div>
+              <div class="plan-disclosure" style="font-size: var(--text-xs); color: var(--text-tertiary); padding: var(--space-sm) 0; border-bottom: 1px solid var(--border); margin-bottom: var(--space-sm);">
+                {plan.priceNote}<br/>{plan.contract} {plan.dataCap&&<>· {plan.dataCap}</>}
+              </div>
+              <ul class="plan-features">
+                {plan.features.filter(f => f.trim().toLowerCase() !== (plan.contract || "").trim().toLowerCase()).map(f => <li>{f}</li>)}
+              </ul>
+              {provider.isPartner && (
+                <a href="#get-connected" class="btn btn-cta w-full" style="margin-top: auto; padding-top: var(--space-md);" data-signup-provider={provider.slug} data-signup-plan={plan.name}>
+                  Order Now
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+        <OfferDetails slug={provider.slug} name={provider.name} />
+      </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-bar provider-stats-detail" style="margin-top: var(--space-xl); border-top-color: var(--border);">
+          <div class="stat-item">
+            <div class="stat-value brand-stat-value">{formatSpeed(maxSpeed)}</div>
+            <div class="stat-label">Top advertised download tier</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value brand-stat-value">{provider.types.map(getTypeLabel).join(" / ")}</div><div class="stat-label">Connection type</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value brand-stat-value" style={callForPricing ? 'font-size:var(--text-lg);' : ''}>{callForPricing ? 'Explore plans' : formatPrice(minPrice)}</div>
+            <div class="stat-label">Advertised from</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{provider.plans.length}</div>
+            <div class="stat-label">Plan options</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{provider.contract}</div>
+            <div class="stat-label">Contract terms</div>
+          </div>
+        </div>
+
+      <!-- On This Page — anchor nav -->
+      <nav class="provider-page-nav" aria-label="On this page">
+        <a href="#provider-plans">Plans &amp; pricing</a>
+        <a href="#provider-overview">Overview</a>
+        <a href="#provider-technology">Technology</a>
+        <a href="#provider-pros-cons">Pros &amp; cons</a>
+        <a href="#provider-coverage">Coverage</a>
+        <a href="#provider-service">Service terms</a>
+        <a href="#provider-faq">FAQs</a>
+        <a class="provider-nav-check" href="#get-connected">Check availability</a>
+      </nav>
+
+
+      <!-- Description -->
+      <div class="reveal provider-editorial-lead" style="margin-bottom: var(--space-2xl);">
+        <p style="font-size: var(--text-lg); color: var(--text-secondary); max-width: 800px;">{provider.description}</p>
+      </div>
+
+      <!-- Coverage -->
+      <div id="provider-coverage" class="reveal provider-editorial-section" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Coverage & Availability</h2>
+        <NationalProviderEvidence providers={[{slug:provider.slug,name:provider.name}]}/>
+
+        {hasMap && (
+          <div style="margin-bottom: var(--space-lg);">
+            <CoverageMap preselect={providerTileSlug!} height="440px" />
+            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin-top: var(--space-sm); text-align: center;">
+              Coverage area shown is approximate. <a href="/coverage-map" style="color: var(--brand-blue);">View all providers on the full coverage map →</a>
+            </p>
+          </div>
+        )}
+
+        <div class="card" style="padding: var(--space-xl);">
+          <p>{provider.name} reports service in {market.zipCount.toLocaleString()} ZIP areas across {market.stateCounts.length} states. Select your local guide or search by ZIP to compare options.</p>
+          {!provider.coverage.includes('Nationwide') && (
+            <div class="flex flex-wrap gap-sm" style="margin-bottom: var(--space-md);">
+              {market.stateLinks.map(region => (
+                <a href={region.path} class="brand-tag" style="padding:4px 12px;border-radius:99px;font-size:var(--text-sm);text-decoration:none;">{stateNames[region.state] || region.state}</a>
+              ))}
+            </div>
+          )}
+          {provider.isPartner ? (
+            <p style="font-size: var(--text-sm); color: var(--brand-green); font-weight: 600;">
+              ✓ Your area may be covered — <a href="#get-connected" style="color: var(--brand-green);">sign up now to confirm availability at your address →</a>
+            </p>
+          ) : (
+            <p style="font-size: var(--text-sm); color: var(--text-tertiary);">
+              Enter your address to confirm availability, or <a href="/check-availability" style="color: var(--brand-blue);">compare alternative providers at your address →</a>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <!-- Top Cities -->
+      {topCityLinks.length > 0 && (
+        <div class="reveal" style="margin-bottom: var(--space-3xl);">
+          <h2 style="margin-bottom: var(--space-xl);">Top {provider.name} Service Cities</h2>
+          <div class="card" style="padding: var(--space-xl);">
+            <p style="margin-bottom: var(--space-md); color: var(--text-secondary);">Explore {provider.name} plans and reported service in these cities:</p>
+            <div class="flex flex-wrap gap-sm">
+              {topCityLinks.map(city => (
+                <a href={city.href} class="brand-tag" style="padding: 6px 12px; border-radius: 999px; text-decoration: none; font-size: var(--text-sm);">
+                  {city.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <!-- Overview / About Section — SEO content -->
+      <div id="provider-overview" class="reveal provider-editorial-section" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">{provider.name} Internet Overview ({year})</h2>
+        <div class="card" style="padding: var(--space-xl);">
+          <p style="margin-bottom: var(--space-md); line-height: 1.8; color: var(--text-secondary);">
+            {provider.name} delivers internet service using {techDesc}. With plans ranging from {formatPrice(minPrice)}/mo to {formatPrice(provider.plans[provider.plans.length - 1]?.promoPrice || provider.plans[provider.plans.length - 1]?.price || 0)}/mo, {provider.name} caters to a wide range of households — from light users who mainly browse and stream to power users running smart homes and home offices.
+          </p>
+          <p style="margin-bottom: var(--space-md); line-height: 1.8; color: var(--text-secondary);">
+            Download speeds range from {formatSpeed(provider.plans[0]?.speed || 0)} on the entry-level plan up to {formatSpeed(maxSpeed)} on the top tier{maxUpload >= 100 ? `, with upload speeds reaching ${formatSpeed(maxUpload)}` : ''}. {provider.plans[0]?.dataCap === 'Unlimited' ? `All plans include unlimited data with no overage fees or throttling.` : `Data allowances vary by plan — check individual plan details for caps.`}
+          </p>
+          <div style="margin-top: var(--space-lg);">
+            <h4 style="margin-bottom: var(--space-sm);">Best For:</h4>
+            <div class="flex flex-wrap gap-sm">
+              {(useCases[speedTier] || useCases['moderate']).map(use => (
+                <span class="brand-tag" style="padding: 4px 12px; border-radius: 99px; font-size: var(--text-sm);">{use}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technology Deep-Dive — SEO content -->
+      <div id="provider-technology" class="reveal provider-editorial-section" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Technology & Network</h2>
+        <div class="grid grid-2" style="gap: var(--space-lg);">
+          <div class="card" style="padding: var(--space-xl);">
+            <h4 class="brand-section-heading" style="margin-bottom: var(--space-md);">Connection Types</h4>
+            <div class="flex flex-col gap-md">
+              {provider.types.map(t => (
+                <div style="display:flex;align-items:flex-start;gap:var(--space-sm);">
+                  <span class="brand-tag" style="padding:4px 10px;border-radius:var(--radius-sm);font-size:var(--text-xs);font-weight:700;white-space:nowrap;">{getTypeLabel(t)}</span>
+                  <span style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.6;">
+                    {t === 'fiber' ? 'Uses fiber-optic connections that can support high download and upload capacity.' : t === 'cable' ? 'Uses existing coaxial infrastructure for fast download speeds and wide availability.' : t === '5g' ? 'Wireless broadband with no wiring required — quick self-install and growing coverage.' : t === 'satellite' ? 'Reaches virtually anywhere, including remote and rural locations.' : t === 'dsl' ? 'Reliable service over phone lines, available in most areas.' : 'Tower-based wireless for areas without wired infrastructure.'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="card" style="padding: var(--space-xl);">
+            <h4 class="brand-section-heading" style="margin-bottom: var(--space-md);">Key Features</h4>
+            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:var(--space-sm);">
+              <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:var(--text-sm);">
+                <span style="color:var(--brand-green);font-weight:700;">✓</span>
+                Speeds up to {formatSpeed(maxSpeed)} download
+              </li>
+              <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:var(--text-sm);">
+                <span style="color:var(--brand-green);font-weight:700;">✓</span>
+                {provider.types.map(getTypeLabel).join(' / ')} network options
+              </li>
+              <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:var(--text-sm);">
+                <span style="color:var(--brand-green);font-weight:700;">✓</span>
+                {provider.plans.length} plan tiers to compare
+              </li>
+              <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:var(--text-sm);">
+                <span style="color:var(--brand-green);font-weight:700;">✓</span>
+                {provider.contract}
+              </li>
+              <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:var(--text-sm);">
+                <span style="color:var(--brand-green);font-weight:700;">✓</span>
+                {provider.plans.length} plan{provider.plans.length !== 1 ? 's' : ''} starting at {formatPrice(minPrice)}/mo
+              </li>
+              <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:var(--text-sm);">
+                <span style="color:var(--brand-green);font-weight:700;">✓</span>
+                {market.zipCount.toLocaleString()} ZIP areas with reported service
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pros & Cons -->
+      <div id="provider-pros-cons" class="reveal provider-editorial-section" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Pros & Cons</h2>
+        <div class="pros-cons">
+          <div class="card">
+            <h4 style="color: var(--brand-green); margin-bottom: var(--space-md);">✓ Pros</h4>
+            <ul class="pros-list">
+              {provider.pros.map(p => <li>{p}</li>)}
+            </ul>
+          </div>
+          <div class="card">
+            <h4 style="color: var(--brand-red); margin-bottom: var(--space-md);">✕ Cons</h4>
+            <ul class="cons-list">
+              {provider.cons.map(c => <li>{c}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Experience — SEO content -->
+      <div id="provider-service" class="reveal provider-editorial-section" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Service and Plan Details</h2>
+        <div class="grid grid-3" style="gap: var(--space-lg);">
+          <div class="card" style="padding: var(--space-xl); text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom:var(--space-sm);">⭐</div>
+            <div class="brand-stat-value" style="font-size: var(--text-3xl); font-weight: 900;">{market.zipCount.toLocaleString()}</div>
+            <div style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">ZIP areas with reported service</div>
+            {provider.reviewSource && provider.reviewUrl && (
+              <a href={provider.reviewUrl} target="_blank" rel="noopener noreferrer" style="font-size: var(--text-xs); color: var(--text-tertiary); margin-top: var(--space-xs); display: block;">{provider.reviewSource}</a>
+            )}
+          </div>
+          <div class="card" style="padding: var(--space-xl); text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom:var(--space-sm);">📋</div>
+            <div class="brand-stat-value" style="font-size: var(--text-3xl); font-weight: 900;">{provider.contract}</div>
+            <div style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Service terms</div>
+          </div>
+          <div class="card" style="padding: var(--space-xl); text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom:var(--space-sm);">📊</div>
+            <div class="brand-stat-value" style="font-size: var(--text-3xl); font-weight: 900;">{provider.plans.length}</div>
+            <div style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Plans Available</div>
+          </div>
+        </div>
+      </div>
+
+      {kwShowSection && (
+        <div class="reveal" style="margin-bottom: var(--space-3xl);">
+          <h2 style="margin-bottom: var(--space-xl);">{provider.name} Internet: What to Know Before You Sign Up</h2>
+
+          {kwHasAvailability && (
+            <div style="margin-bottom: var(--space-xl);">
+              <h3 style="margin-bottom: var(--space-sm);">Check {provider.name} Availability by Address</h3>
+              <p style="color: var(--text-secondary); line-height: 1.7;">
+                {provider.name} availability varies by neighborhood, so checking your specific address is the only reliable way to confirm service.
+                Use our <a href="/check-availability" style="color: var(--brandPrimary);">address availability checker</a> to request confirmation of service and the speed tiers offered at your home.
+              </p>
+            </div>
+          )}
+
+          <div style="margin-bottom: var(--space-xl);">
+            <h3 style="margin-bottom: var(--space-sm);">{provider.name} Internet Plans and Pricing</h3>
+            <p style="color: var(--text-secondary); line-height: 1.7;">
+              {provider.name} internet plans start at {formatPrice(minPrice)}/mo and scale up to {formatSpeed(maxSpeed)} download speeds.
+              {kwHasGig && <> Whether you need a 1 Gig or 2 Gig internet plan for a large household, or a more affordable mid-tier option, </>}
+              {!kwHasGig && <> Whether you need a fast plan for a large household, or a budget-friendly option, </>}
+              you can <a href="#provider-plans" style="color: var(--brandPrimary);">compare all {provider.name} plans</a> above or
+              run a side-by-side <a href="/compare" style="color: var(--brandPrimary);">comparison against other providers</a> in your area.
+              {kwHasNoContract && <> {provider.name} also offers no-contract internet plans if you prefer the flexibility to switch without penalties.</>}
+            </p>
+          </div>
+
+          {kwHasDeals && (
+            <div style="margin-bottom: var(--space-xl);">
+              <h3 style="margin-bottom: var(--space-sm);">{provider.name} Internet Deals for New Customers</h3>
+              <p style="color: var(--text-secondary); line-height: 1.7;">
+                Compare advertised offers and their eligibility terms. Check our <a href="/deals" style="color: var(--brandPrimary);">deals page</a> for the latest {provider.name} internet offers,
+                or see our <a href="/cheap-internet" style="color: var(--brandPrimary);">cheap internet guide</a> if budget is your top priority.
+              </p>
+            </div>
+          )}
+
+          {kwHasGaming && (
+            <div style="margin-bottom: var(--space-xl);">
+              <h3 style="margin-bottom: var(--space-sm);">{provider.name} Internet for Gaming and Streaming</h3>
+              <p style="color: var(--text-secondary); line-height: 1.7;">
+                For competitive gaming and 4K streaming, the two factors that matter most are low latency and consistent upload speeds —
+                not just peak download speed. {primaryType === 'fiber' ? `${provider.name}'s fiber network delivers symmetrical upload speeds and sub-20ms latency, making it one of the strongest choices for gamers.` : `Aim for a ${provider.name} plan in the 300 Mbps or higher range to handle simultaneous gaming and streaming across multiple devices.`}
+                {kwHasEquipment && <> Using {provider.name}'s recommended modem and router setup also ensures you're not losing speed to outdated equipment.</>}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <!-- FAQ -->
+      <div id="provider-faq" class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} FAQ</h2>
+        {faqs.map(faq => (
+          <div class="faq-item">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Related Resources -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">More {provider.name} Resources</h2>
+        <div class="grid grid-3 provider-resource-list" style="gap: var(--space-md);">
+          <a href={`/speed-test/${provider.slug}`} class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">⚡</div>
+            <h4 style="color: var(--text-primary); margin-bottom: var(--space-xs);">{provider.name} Speed Test</h4>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary);">Test your current {provider.name} speed and see if you're getting what you pay for →</p>
+          </a>
+          <a href="/compare" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">📊</div>
+            <h4 style="color: var(--text-primary); margin-bottom: var(--space-xs);">Compare Providers</h4>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary);">See how {provider.name} stacks up against Spectrum, Xfinity, AT&T, and more →</p>
+          </a>
+          <a href="/best-internet" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size: 1.5rem; margin-bottom: var(--space-xs);">🏆</div>
+            <h4 style="color: var(--text-primary); margin-bottom: var(--space-xs);">Best Internet Providers</h4>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary);">See where {provider.name} ranks among the top providers of {year} →</p>
+          </a>
+          {relatedComparisons.map(c=><a href={c.path} class="card" style="padding:var(--space-lg);text-decoration:none;"><h4>{c.name}</h4><p>Compare plans, offer terms and service areas →</p></a>)}
+          {provider.types.map(t => (
+            <a href={`/internet-types/${t}`} class="card" style="padding: var(--space-lg); text-decoration: none;">
+              <h4 style="color: var(--text-primary); margin-bottom: var(--space-xs);">{t === 'fiber' ? 'Fiber' : t === 'cable' ? 'Cable' : t === '5g' ? '5G Home' : t === 'satellite' ? 'Satellite' : t === 'dsl' ? 'DSL' : 'Fixed Wireless'} Internet Guide</h4>
+              <p style="font-size: var(--text-sm); color: var(--text-secondary);">How {provider.name}'s {t} technology works, speeds, and what to expect →</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Last Reviewed -->
+      <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin-bottom: var(--space-2xl);">
+        <strong>Pricing research:</strong> November 2026 provider-published offers. See offer conditions above.
+      </p>
+
+    </div>
+  </section>
+
+  <StickyCallBar text={`Get ${provider.name} — compare plans and get connected.`} provider={provider.slug} />
+</Base>
+
+<style>.provider-page-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin-bottom:var(--space-xl);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}.provider-page-nav a{display:inline-flex;align-items:center;min-height:40px;padding:6px 10px;font-size:.875rem;font-weight:700;border-radius:6px}.provider-page-nav a:hover{background:var(--surface-secondary)}.provider-nav-check{color:var(--brand-blue)}#provider-overview,#provider-plans,#provider-technology,#provider-pros-cons,#provider-coverage,#provider-service,#provider-faq{scroll-margin-top:6rem}</style>

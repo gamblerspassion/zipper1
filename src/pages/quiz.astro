@@ -1,0 +1,298 @@
+---
+import CommerceGraphic from "@components/CommerceGraphic.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getPartnerProviders, formatSpeed, formatPrice } from '@lib/providers';
+import { generateBreadcrumbSchema } from '@lib/utils';
+
+const partners = getPartnerProviders();
+---
+<Base
+  title="Internet Provider Quiz — Find Your Perfect Plan (2026)"
+  description="Answer five questions about household internet use and budget to compare advertised plan examples."
+  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Internet Quiz', url: 'https://internet-4-all.com/quiz' }])]}
+>
+  <section class="section" style="padding-top:var(--space-xl);">
+    <div class="container tool-container">
+      <Breadcrumb items={[{ name: 'Internet Quiz' }]} />
+
+      <div class="tool-workspace quiz-workspace"><div class="tool-intro quiz-intro"><h1>Find the right speed for your home</h1><p>Five questions about your household, connected devices and budget.</p><div class="rebuild-tool-feature"><span class="rebuild-kicker">5 questions</span><strong>Find your speed.<br/> Then find a plan.</strong></div><div class="tool-explain"><strong>Your recommendation</strong><span>Suggested speed range</span><span>Advertised plan examples</span><span>Compare options in your ZIP</span></div><a class="tool-skip" href="/zip-results/" data-shop-internet>Already know what you need? Shop internet</a></div>
+      <!-- Quiz Container -->
+      <div id="quiz" class="reveal tool-form quiz-form">
+        <!-- Progress Bar -->
+        <div style="margin-bottom:var(--space-xl);">
+          <div class="flex items-center" style="justify-content:space-between;margin-bottom:var(--space-xs);">
+            <span id="quiz-step" style="font-size:var(--text-sm);font-weight:700;">Question 1 of 5</span>
+            <span id="quiz-pct" style="font-size:var(--text-sm);color:var(--text-muted);">20%</span>
+          </div>
+          <div class="progress-bar"><div id="quiz-bar" class="progress-fill" style="width:20%;"></div></div>
+        </div>
+
+        <!-- Questions -->
+        <div id="q-container">
+          <!-- Q1 -->
+          <div class="quiz-question card" data-q="1">
+            <h3 style="margin-bottom:var(--space-lg);">How many people are in your household?</h3>
+            <div class="grid grid-2" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--space-sm);" role="radiogroup" aria-label="Household size">
+              <button class="quiz-opt btn btn-secondary" data-value="1" aria-pressed="false">Just me</button>
+              <button class="quiz-opt btn btn-secondary" data-value="2" aria-pressed="false">2 people</button>
+              <button class="quiz-opt btn btn-secondary" data-value="3" aria-pressed="false">3-4 people</button>
+              <button class="quiz-opt btn btn-secondary" data-value="5" aria-pressed="false">5+ people</button>
+            </div>
+          </div>
+          <!-- Q2 -->
+          <div class="quiz-question card" data-q="2" style="display:none;">
+            <h3 style="margin-bottom:var(--space-lg);">What do you mainly use the internet for?</h3>
+            <div class="grid grid-2" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--space-sm);" role="radiogroup" aria-label="Primary internet use">
+              <button class="quiz-opt btn btn-secondary" data-value="basic" aria-pressed="false">Email & browsing</button>
+              <button class="quiz-opt btn btn-secondary" data-value="streaming" aria-pressed="false">Streaming (Netflix, YouTube)</button>
+              <button class="quiz-opt btn btn-secondary" data-value="gaming" aria-pressed="false">Gaming</button>
+              <button class="quiz-opt btn btn-secondary" data-value="wfh" aria-pressed="false">Work from home</button>
+            </div>
+          </div>
+          <!-- Q3 -->
+          <div class="quiz-question card" data-q="3" style="display:none;">
+            <h3 style="margin-bottom:var(--space-lg);">How many devices connect to your WiFi?</h3>
+            <div class="grid grid-2" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--space-sm);" role="radiogroup" aria-label="Number of devices">
+              <button class="quiz-opt btn btn-secondary" data-value="3" aria-pressed="false">1-3 devices</button>
+              <button class="quiz-opt btn btn-secondary" data-value="7" aria-pressed="false">4-7 devices</button>
+              <button class="quiz-opt btn btn-secondary" data-value="12" aria-pressed="false">8-12 devices</button>
+              <button class="quiz-opt btn btn-secondary" data-value="20" aria-pressed="false">13+ devices</button>
+            </div>
+          </div>
+          <!-- Q4 -->
+          <div class="quiz-question card" data-q="4" style="display:none;">
+            <h3 style="margin-bottom:var(--space-lg);">Do multiple people stream or game at the same time?</h3>
+            <div class="grid grid-2" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--space-sm);" role="radiogroup" aria-label="Simultaneous usage">
+              <button class="quiz-opt btn btn-secondary" data-value="0" aria-pressed="false">Almost never</button>
+              <button class="quiz-opt btn btn-secondary" data-value="1" aria-pressed="false">Sometimes</button>
+              <button class="quiz-opt btn btn-secondary" data-value="2" aria-pressed="false">Often</button>
+              <button class="quiz-opt btn btn-secondary" data-value="3" aria-pressed="false">All the time</button>
+            </div>
+          </div>
+          <!-- Q5 -->
+          <div class="quiz-question card" data-q="5" style="display:none;">
+            <h3 style="margin-bottom:var(--space-lg);">What's your monthly budget for internet?</h3>
+            <div class="grid grid-2" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--space-sm);" role="radiogroup" aria-label="Monthly budget">
+              <button class="quiz-opt btn btn-secondary" data-value="30" aria-pressed="false">Under $30/mo</button>
+              <button class="quiz-opt btn btn-secondary" data-value="50" aria-pressed="false">$30-$50/mo</button>
+              <button class="quiz-opt btn btn-secondary" data-value="75" aria-pressed="false">$50-$75/mo</button>
+              <button class="quiz-opt btn btn-secondary" data-value="999" aria-pressed="false">$75+/mo (I want the best)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="quiz-results" class="finish-tool-results" aria-live="polite" style="display:none;"></div>
+      </div></div>
+
+    </div>
+  </section>
+
+  <StickyCallBar text="Need help choosing? Talk to an expert." />
+
+<script define:vars={{ partners: partners.map(p => ({ name: p.name, slug: p.slug, logo: p.logo, phone: p.phone, types: p.types, plans: p.plans })) }}>
+(function() {
+  const quizRoot = document.getElementById('quiz');
+  if (!quizRoot) return;
+
+  const answers = {};
+  let advancing = false;
+  let current = 1;
+  const total = 5;
+
+  document.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const q = parseInt(this.closest('.quiz-question').dataset.q);
+      if (advancing || q !== current) return;
+      advancing = true;
+      answers[q] = this.dataset.value;
+      
+      // Highlight selected
+      this.closest('.quiz-question').querySelectorAll('.quiz-opt').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-secondary');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      this.classList.add('btn-primary');
+      this.classList.remove('btn-secondary');
+      this.setAttribute('aria-pressed', 'true');
+      
+      setTimeout(() => {
+        if (q < total) {
+          // Next question
+          document.querySelector(`.quiz-question[data-q="${q}"]`).style.display = 'none';
+          document.querySelector(`.quiz-question[data-q="${q + 1}"]`).style.display = 'block';
+          current = q + 1;
+          document.getElementById('quiz-step').textContent = `Question ${current} of ${total}`;
+          document.getElementById('quiz-pct').textContent = Math.round(current / total * 100) + '%';
+          document.getElementById('quiz-bar').style.width = (current / total * 100) + '%';
+        } else {
+          // Show results
+          showResults();
+        }
+        advancing = false;
+      }, 300);
+    });
+  });
+
+  function showResults() {
+    document.getElementById('quiz-step').textContent = 'Results';
+    document.getElementById('quiz-pct').textContent = '100%';
+    document.getElementById('quiz-bar').style.width = '100%';
+    document.querySelector(`.quiz-question[data-q="${total}"]`).style.display = 'none';
+
+    // Calculate recommended speed
+    const people = parseInt(answers[1]) || 1;
+    const usage = answers[2] || 'basic';
+    const devices = parseInt(answers[3]) || 3;
+    const concurrent = parseInt(answers[4]) || 0;
+    const budget = parseInt(answers[5]) || 50;
+
+    let baseSpeed = 25;
+    if (usage === 'streaming') baseSpeed = 50;
+    if (usage === 'gaming') baseSpeed = 100;
+    if (usage === 'wfh') baseSpeed = 75;
+
+    let recSpeed = baseSpeed * people;
+    recSpeed += devices * 5;
+    recSpeed += concurrent * 50;
+    recSpeed = Math.max(25, Math.min(recSpeed, 2000));
+
+    // Round to common tiers
+    const tiers = [25, 50, 100, 200, 300, 500, 1000, 2000];
+    let tier = tiers.find(t => t >= recSpeed) || 2000;
+
+    // Grade
+    let grade, gradeColor, label;
+    if (tier <= 50) { grade = 'Basic'; gradeColor = 'var(--brand-green)'; label = 'Light browsing, email, social media'; }
+    else if (tier <= 100) { grade = 'Standard'; gradeColor = 'var(--brand-blue-light)'; label = 'Streaming, video calls, moderate use'; }
+    else if (tier <= 300) { grade = 'Power'; gradeColor = 'var(--brand-purple)'; label = 'Multiple users, gaming, HD streaming'; }
+    else if (tier <= 500) { grade = 'Heavy'; gradeColor = 'var(--brand-blue)'; label = 'Large household, 4K streaming, competitive gaming'; }
+    else { grade = 'Ultra'; gradeColor = 'var(--brand-blue)'; label = 'Maximum performance, future-proof'; }
+
+    // Find matching plans from partners
+    const matches = [];
+    partners.forEach(p => {
+      const priced = [...p.plans].filter(pl => pl.speed >= tier && Number.isFinite(pl.promoPrice) && pl.promoPrice > 0).sort((a,b)=>a.promoPrice-b.promoPrice);
+      const plan = priced.find(pl => pl.promoPrice <= budget);
+      const any = priced[0];
+      if (plan) {
+        matches.push({ provider: p, plan, exact: true });
+      } else if (any) {
+        matches.push({ provider: p, plan: any, exact: false });
+      }
+    });
+    matches.sort((a, b) => a.plan.promoPrice - b.plan.promoPrice);
+
+    let html = `
+      <section class="finish-result-summary result-recommendation" aria-label="Your internet recommendation">
+        <div class="result-lead">
+          <span class="result-kicker"><span class="result-dot" aria-hidden="true"></span> YOUR RECOMMENDATION</span>
+          <div class="result-speed-line">
+            <svg class="result-symbol" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M8 48a25 25 0 1 1 48 0" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".36"/><path d="M8 48a25 25 0 0 1 36-32" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m32 40 13-18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="currentColor"/><path d="M22 53h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="result-number">${tier >= 1000 ? tier / 1000 : tier}<span>${tier >= 1000 ? 'Gig' : 'Mbps'}</span></h2>
+          </div>
+          <div class="result-caption"><strong>${grade} internet</strong><p>${label}</p></div>
+        </div>
+        <div class="result-profile">
+          <h3>Matched to your household</h3>
+          <dl class="result-facts">
+            <div><dt>Household</dt><dd>${people === 5 ? '5+' : people === 3 ? '3–4' : people} ${people === 1 ? 'person' : 'people'}</dd></div>
+            <div><dt>Connected devices</dt><dd>${({3:"1–3",7:"4–7",12:"8–12",20:"13+"})[devices] || devices}</dd></div>
+            <div><dt>Monthly budget</dt><dd>$${budget === 999 ? '75+' : budget}</dd></div>
+          </dl>
+        </div>
+      </section>
+    `;
+
+    if (matches.length > 0) {
+      html += `<h3 style="margin-bottom:var(--space-lg);">Advertised Plans From Our Partners</h3><p class="text-sm text-secondary">These are published plan examples. Search your ZIP to compare local options.</p>`;
+      matches.slice(0, 4).forEach(m => {
+        const price = m.plan.promoPrice;
+        html += `
+          <div class="card finish-result-offer" style="margin-bottom:var(--space-md);">
+            <div class="finish-offer-layout">
+              <div class="finish-offer-brand">
+                ${m.provider.logo ? `<img src="${m.provider.logo}" alt="" width="100" height="36" loading="lazy">` : ''}
+                <h4>${m.provider.name}</h4>
+                <div class="finish-offer-speed">${m.plan.name} · <strong>${m.plan.speed >= 1000 ? (m.plan.speed / 1000) + ' Gbps' : m.plan.speed + ' Mbps'}</strong></div>
+              </div>
+              <div class="finish-offer-price">$${price.toFixed(2)}<small>/mo</small></div>
+              <p class="finish-offer-terms">${m.plan.priceNote||""}</p>
+              <div class="finish-offer-bottom"><span class="finish-budget-status">${m.exact ? 'Within your budget' : 'Above budget · meets speed needs'}</span>
+                <a href="#get-connected" class="btn btn-cta" data-signup-provider="${m.provider.slug}" data-signup-plan="${m.plan.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">Order Now</a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    } else {
+      html += `
+        <div class="card text-center" style="padding:var(--space-xl);">
+          <p>No matching advertised price was found. Check your ZIP for local options.</p>
+          <a href="#get-connected" class="btn btn-cta" style="margin-top:var(--space-md);font-size:var(--text-lg);">Get Connected</a>
+        </div>
+      `;
+    }
+
+    html += `
+      <div class="text-center" style="margin-top:var(--space-xl);">
+        <button id="quiz-restart" class="btn btn-secondary">↩ Retake Quiz</button>
+      </div>
+    `;
+
+    const resultsEl = document.getElementById('quiz-results');
+    resultsEl.innerHTML = html;
+    resultsEl.style.display = 'block';
+    quizRoot.closest('.tool-workspace')?.classList.add('finish-quiz-complete');
+
+    document.getElementById('quiz-restart')?.addEventListener('click', () => {
+      resultsEl.style.display = 'none';
+      resultsEl.innerHTML = '';
+      quizRoot.closest('.tool-workspace')?.classList.remove('finish-quiz-complete');
+      Object.keys(answers).forEach((k) => delete answers[k]);
+      document.querySelector('.quiz-question[data-q="1"]').style.display = 'block';
+      document.querySelectorAll('.quiz-opt').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-secondary');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      current = 1;
+      advancing = false;
+      document.getElementById('quiz-step').textContent = 'Question 1 of 5';
+      document.getElementById('quiz-pct').textContent = '20%';
+      document.getElementById('quiz-bar').style.width = '20%';
+    });
+  }
+})();
+</script>
+
+<style>
+  @media (max-width: 640px) {
+    #quiz .grid-2 {
+      grid-template-columns: 1fr !important;
+    }
+
+    #quiz .quiz-opt {
+      min-height: 46px;
+      font-size: var(--text-sm);
+    }
+
+    #quiz-results .card [style*="justify-content:space-between"] {
+      flex-direction: column;
+      align-items: flex-start !important;
+    }
+
+    #quiz-results .card [style*="text-align:right"] {
+      text-align: left !important;
+      width: 100%;
+    }
+
+    #quiz-results .btn {
+      width: 100%;
+    }
+  }
+</style>
+</Base>

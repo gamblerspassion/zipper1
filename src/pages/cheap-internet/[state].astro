@@ -1,0 +1,218 @@
+---
+import SearchBar from "@components/SearchBar.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { formatSpeed, formatPrice, getMinPrice, getMaxSpeed, stateNames } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+import { buildCheapStateMeta } from '@lib/location-meta';
+import {stateDirectory} from '@lib/market-context.mjs';
+import {getStateMarket} from '@lib/commercial-market.mjs';
+import {toOriginalProvider} from '@lib/market-view.mjs';
+
+export function getStaticPaths(){return stateDirectory().map(st=>({params:{state:st.state.toLowerCase()},props:{stateAbbr:st.state,stateName:st.name,path:st.path}}));}
+const {stateAbbr,stateName,path}=Astro.props;
+// The directory includes supplemental states without original template routes.
+const market=getStateMarket(stateAbbr);
+if(!market||market.state!==stateAbbr)throw Error('Missing state market for '+stateAbbr+' ('+path+')');
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+
+const stateProviders=market.providers.map(toOriginalProvider).sort((a,b)=>(getMinPrice(a)??Infinity)-(getMinPrice(b)??Infinity));
+// Get cheap plans for this state
+const cheapPlans = stateProviders.flatMap(p =>
+  p.plans
+    .filter(plan => plan.promoPrice!=null&&plan.promoPrice <= 55)
+    .map(plan => ({ provider: p, plan }))
+).sort((a, b) => a.plan.promoPrice - b.plan.promoPrice);
+
+const cheapestPrice = cheapPlans[0]?.plan.promoPrice??null;
+const cheapestProvider = cheapPlans[0]?.provider.name || 'local providers';
+
+const faqs=[{"question":"How do I compare internet plans?","answer":"Search your ZIP, compare the advertised prices, speed tiers and promotion conditions, and select your preferred plan to get connected."},{"question":"How do I choose a speed?","answer":"Consider simultaneous streaming, video calls and downloads. Compare a plan that fits your household rather than paying for capacity you will not use."},{"question":"What is included in the price?","answer":"Review the offer conditions, discounts, equipment, installation and ongoing rate for the selected plan."},{"question":"How do I get connected?","answer":"Choose your preferred provider and plan and complete our service request. Our team can help arrange service at your address."}];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'Cheap Internet', url: 'https://internet-4-all.com/cheap-internet' },
+    { name: `Cheap Internet in ${stateName}`, url: `https://internet-4-all.com/cheap-internet/${stateAbbr.toLowerCase()}` },
+  ]),
+  generateFAQSchema(faqs),
+];
+
+const meta = buildCheapStateMeta(`/cheap-internet/${stateAbbr.toLowerCase()}`, stateName);
+---
+<Base
+  noSuffix
+  title={meta.title}
+  description={meta.description}
+  schema={schemas} marketProviders={market.providers}
+>
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[
+        { name: 'Cheap Internet', url: '/cheap-internet' },
+        { name: `${stateName}` },
+      ]} />
+
+      <!-- Hero -->
+      <div class="text-center reveal conversion-landing-hero finish-pair-hero" style="margin-bottom: var(--space-3xl);">
+        
+        <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
+          {meta.h1Prefix} <span class="gradient-text">{stateName}</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 660px; margin-inline: auto;">
+          {cheapPlans.length ? `Compare ${cheapPlans.length} listed plans at $55/month or less from providers reporting service in ${stateName}.` : `Check your ZIP for affordable internet options in ${stateName}. No wired partner plan at $55/month or less is listed in our state data.`}
+          {cheapestPrice!=null&&<>Advertised from {formatPrice(cheapestPrice)}/mo. {cheapPlans[0].plan.priceNote}</>}
+        </p>
+        <div class="conversion-zip"><SearchBar size="large" placeholder="Enter ZIP code"/></div>
+        <a href="#get-connected" class="btn btn-cta mt-lg" style="font-size: var(--text-lg);">
+          Find Best Deals in {stateName}
+        </a>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-3 reveal" style="margin-bottom: var(--space-3xl);">
+        <div class="card text-center" style="padding: var(--space-xl);">
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{cheapestPrice!=null?formatPrice(cheapestPrice):'Check plans'}</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Cheapest Plan</div>
+        </div>
+        <div class="card text-center" style="padding: var(--space-xl);">
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{stateProviders.length}</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Providers in {stateAbbr}</div>
+        </div>
+        <div class="card text-center" style="padding: var(--space-xl);">
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{cheapPlans.length}</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Affordable Plans</div>
+        </div>
+      </div>
+
+      <!-- Cheapest Plans Table -->
+      <div class="card reveal" style="margin-bottom: var(--space-3xl); overflow: hidden;">
+        <div style="padding: var(--space-xl) var(--space-xl) var(--space-md);">
+          <h2>Cheapest Internet Plans in {stateName}</h2>
+          <p class="text-secondary">{cheapPlans.length ? `Listed affordable plans in ${stateName}, sorted by price. Confirm eligibility at your address.` : 'No qualifying wired partner plans are listed here. Compare other connection options using your ZIP.'} <a href={path}>Compare internet providers in {stateName}</a>.</p>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="comparison-table" style="width:100%;">
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Plan</th>
+                <th>Monthly Price</th>
+                <th>Speed</th>
+                <th>Offer conditions</th>
+                <th>Contract</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {cheapPlans.map(({ provider: p, plan }) => (
+                <tr style={p.isPartner ? '' : 'opacity:0.85;'}>
+                  <td>
+                    <div class="flex items-center gap-sm">
+                      <span style="font-weight:600;">{p.name}</span>
+                      {p.isPartner && <span class="badge badge-green" style="font-size:0.6rem;">Partner</span>}
+                    </div>
+                  </td>
+                  <td>{plan.name}</td>
+                  <td style="font-weight:700;color:var(--brand-green);">{formatPrice(plan.promoPrice)}/mo</td>
+                  <td>{formatSpeed(plan.speed)}</td>
+                  <td>{plan.priceNote}</td>
+                  <td>{plan.contract}</td>
+                  <td>
+                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">
+                      Order
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Provider Cards -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Affordable Internet Providers in {stateName}</h2>
+        <div class="provider-list">
+          {stateProviders.map((p, i) => {
+            const cheapest = p.plans.reduce((a, b) => a.promoPrice < b.promoPrice ? a : b);
+            return (
+              <div class="card" style={`padding: var(--space-xl); margin-bottom: var(--space-md); ${!p.isPartner ? 'opacity:0.85;' : ''}`}>
+                <div class="flex items-center gap-lg flex-wrap">
+                  <div style="width:56px;height:56px;border-radius:var(--radius-md);background:var(--gray-100);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                    {p.logo ? (
+                      <img src={p.logo} alt={p.name} width="56" height="56" style="padding:6px;object-fit:contain;" />
+                    ) : (
+                      <span style="font-weight:800;color:var(--text-tertiary);">{p.name.charAt(0)}</span>
+                    )}
+                  </div>
+                  <div style="flex:1;min-width:200px;">
+                    <div class="flex items-center gap-sm">
+                      <h3 style="font-size: var(--text-lg); margin-bottom: 0;">{p.name}</h3>
+                      {p.isPartner && <span class="badge badge-green" style="font-size:0.65rem;">RECOMMENDED</span>}
+                    </div>
+                    <div class="text-secondary" style="font-size:var(--text-sm);margin-top:var(--space-xs);">
+                      Starting at <strong style="color:var(--brand-green);">{formatPrice(cheapest.promoPrice)}/mo</strong> • Up to {formatSpeed(getMaxSpeed(p))} • {p.types.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}
+                    </div>
+                    <div class="flex gap-sm mt-sm flex-wrap">
+                      {p.pros.slice(0, 3).map(pro => (
+                        <span style="font-size:0.7rem;color:var(--text-tertiary);">✓ {pro}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div class="flex gap-sm">
+                    <a href={`/provider/${p.slug}`} class="btn btn-secondary" style="font-size:var(--text-sm);">View Plans</a>
+                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-sm);">
+                      Order Now
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Budget Tips for State -->
+      <div class="card reveal" style="margin-bottom: var(--space-3xl); padding: var(--space-2xl);">
+        <h2>How to Get Cheap Internet in {stateName}</h2>
+        <p class="text-secondary" style="margin-bottom: var(--space-lg);">Here's how {stateName} residents can lower their internet bills:</p>
+        <ol style="padding-left: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-md);">
+          <li><strong>Compare all available providers</strong> — {stateProviders.length} wired partners report service somewhere in {stateName}. Check your ZIP and service address to see which options actually overlap.</li>
+          <li><strong>Consider 5G home internet</strong> — Compare the wired options in your service ZIP and choose a speed tier that suits your home.</li>
+          <li><strong>Ask about promotional pricing</strong> — Compare published offer conditions and the regular rate.</li>
+          <li><strong>Check for assistance programs</strong> — {stateName} residents may qualify for Lifeline or provider-specific low-income programs. <a href="/low-income-internet">See all programs</a>.</li>
+          <li><strong>Buy your own equipment</strong> — Skip modem rental fees ($10-15/mo) by purchasing a compatible modem and router.</li>
+        </ol>
+      </div>
+
+      <!-- State Navigation -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">Cheap Internet in Other States</h2>
+        <div class="flex gap-sm flex-wrap">
+          {stateDirectory().filter(st=>st.state!==stateAbbr).map(st=>[st.state,st.name]).slice(0, 20).map(([abbr, name]) => (
+            <a href={`/cheap-internet/${abbr.toLowerCase()}`} style="font-size:var(--text-sm);color:var(--brand-blue);text-decoration:none;">
+              {name}
+            </a>
+          ))}
+          <span class="text-tertiary" style="font-size:var(--text-sm);">and more...</span>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Frequently Asked Questions</h2>
+        {faqs.map(faq => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+
+    </div>
+  </section>
+  <StickyCallBar text={`Cheapest ${stateName} deals — sign up for free help`} />
+</Base>

@@ -1,0 +1,2243 @@
+{
+  "source": "Internet 4 ALL commercial pricing authority",
+  "priceScope": "advertised guide, not an address quote",
+  "providers": [
+    {
+      "id": "tmobile",
+      "slug": "tmobile-fiber",
+      "name": "T-Mobile Fiber",
+      "logo": "/tmobile-fiber-logo.webp",
+      "types": [
+        "fiber"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Fiber 300 Mbps",
+          "speed": 300,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 35,
+          "priceScope": "published-guide",
+          "priceNote": "AutoPay pricing; $35 for 300 Mbps and higher-speed plans available at eligible addresses.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Confirm plan terms, equipment return and any outstanding charges.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 55,
+          "priceScope": "published-guide",
+          "priceNote": "AutoPay pricing; $35 for 300 Mbps and higher-speed plans available at eligible addresses.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Confirm plan terms, equipment return and any outstanding charges.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "speed": 2000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 70,
+          "priceScope": "published-guide",
+          "priceNote": "AutoPay pricing; $35 for 300 Mbps and higher-speed plans available at eligible addresses.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Confirm plan terms, equipment return and any outstanding charges.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 5 Gig",
+          "speed": 5000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 90,
+          "priceScope": "published-guide",
+          "priceNote": "AutoPay pricing; $35 for 300 Mbps and higher-speed plans available at eligible addresses.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Confirm plan terms, equipment return and any outstanding charges.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        }
+      ],
+      "description": "Fiber internet with advertised download tiers up to 5 Gbps. No annual contract",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No annual contract",
+        "Plans up to 5 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "AZ",
+        "CO",
+        "CT",
+        "FL",
+        "IA",
+        "IL",
+        "IN",
+        "KY",
+        "LA",
+        "MI",
+        "MN",
+        "MO",
+        "MS",
+        "NC",
+        "NE",
+        "NM",
+        "OH",
+        "OK",
+        "TX",
+        "VA",
+        "WI"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 35,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "AutoPay pricing; $35 for 300 Mbps and higher-speed plans available at eligible addresses.",
+      "contract": "No annual contract",
+      "contractTerms": "Confirm plan terms, equipment return and any outstanding charges.",
+      "bundles": [
+        {
+          "headline": "Mobile + fiber bill credit",
+          "conditions": "Qualifying credit, eligible postpaid voice line as fiber account phone number, and fiber plan of 500 Mbps or higher required. Published credit amounts vary by offer; confirm the amount at checkout."
+        }
+      ],
+      "promotions": [],
+      "additionalFiber": [],
+      "callForPricing": false,
+      "zipCount": 750,
+      "stateCounts": [
+        {
+          "state": "AZ",
+          "zipCount": 8
+        },
+        {
+          "state": "CO",
+          "zipCount": 9
+        },
+        {
+          "state": "CT",
+          "zipCount": 1
+        },
+        {
+          "state": "FL",
+          "zipCount": 45
+        },
+        {
+          "state": "IA",
+          "zipCount": 71
+        },
+        {
+          "state": "IL",
+          "zipCount": 66
+        },
+        {
+          "state": "IN",
+          "zipCount": 89
+        },
+        {
+          "state": "KY",
+          "zipCount": 21
+        },
+        {
+          "state": "LA",
+          "zipCount": 25
+        },
+        {
+          "state": "MI",
+          "zipCount": 77
+        },
+        {
+          "state": "MN",
+          "zipCount": 115
+        },
+        {
+          "state": "MO",
+          "zipCount": 5
+        },
+        {
+          "state": "MS",
+          "zipCount": 1
+        },
+        {
+          "state": "NC",
+          "zipCount": 36
+        },
+        {
+          "state": "NE",
+          "zipCount": 10
+        },
+        {
+          "state": "NM",
+          "zipCount": 10
+        },
+        {
+          "state": "OH",
+          "zipCount": 33
+        },
+        {
+          "state": "OK",
+          "zipCount": 5
+        },
+        {
+          "state": "TX",
+          "zipCount": 104
+        },
+        {
+          "state": "VA",
+          "zipCount": 14
+        },
+        {
+          "state": "WI",
+          "zipCount": 5
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "frontier",
+      "slug": "frontier",
+      "name": "Frontier",
+      "logo": "/frontier-logo.webp",
+      "types": [
+        "fiber"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Fiber 200",
+          "speed": 200,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 29.99,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay discount with qualifying billing and service. Taxes and fees additional. Later partner guidance describes four- or five-year price guarantees by eligible tier; confirm plan and address.",
+          "type": "fiber",
+          "contract": "No annual service commitment",
+          "contractTerms": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual service commitment"
+          ]
+        },
+        {
+          "name": "Fiber 500",
+          "speed": 500,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 44.99,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay discount with qualifying billing and service. Taxes and fees additional. Later partner guidance describes four- or five-year price guarantees by eligible tier; confirm plan and address.",
+          "type": "fiber",
+          "contract": "No annual service commitment",
+          "contractTerms": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual service commitment"
+          ]
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 64.99,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay discount with qualifying billing and service. Taxes and fees additional. Later partner guidance describes four- or five-year price guarantees by eligible tier; confirm plan and address.",
+          "type": "fiber",
+          "contract": "No annual service commitment",
+          "contractTerms": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual service commitment"
+          ]
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "speed": 2000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 79.99,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay discount with qualifying billing and service. Taxes and fees additional. Later partner guidance describes four- or five-year price guarantees by eligible tier; confirm plan and address.",
+          "type": "fiber",
+          "contract": "No annual service commitment",
+          "contractTerms": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual service commitment"
+          ]
+        },
+        {
+          "name": "Fiber 5 Gig",
+          "speed": 5000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 104.99,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay discount with qualifying billing and service. Taxes and fees additional. Later partner guidance describes four- or five-year price guarantees by eligible tier; confirm plan and address.",
+          "type": "fiber",
+          "contract": "No annual service commitment",
+          "contractTerms": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual service commitment"
+          ]
+        },
+        {
+          "name": "Fiber 7 Gig",
+          "speed": 7000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 124.99,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay discount with qualifying billing and service. Taxes and fees additional. Later partner guidance describes four- or five-year price guarantees by eligible tier; confirm plan and address.",
+          "type": "fiber",
+          "contract": "No annual service commitment",
+          "contractTerms": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual service commitment"
+          ]
+        }
+      ],
+      "description": "Fiber internet with advertised download tiers up to 7 Gbps. No annual service commitment",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No annual service commitment",
+        "Plans up to 7 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "AZ",
+        "CA",
+        "CT",
+        "FL",
+        "GA",
+        "IA",
+        "IL",
+        "IN",
+        "KY",
+        "MA",
+        "MD",
+        "MI",
+        "MN",
+        "NC",
+        "NE",
+        "NJ",
+        "NV",
+        "NY",
+        "OH",
+        "OK",
+        "PA",
+        "RI",
+        "SC",
+        "TN",
+        "TX",
+        "VA",
+        "WI",
+        "WV"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 29.99,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "Listed rates include $10 AutoPay discount with qualifying billing and service. Taxes and fees additional. Later partner guidance describes four- or five-year price guarantees by eligible tier; confirm plan and address.",
+      "contract": "No annual service commitment",
+      "contractTerms": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+      "bundles": [],
+      "promotions": [
+        {
+          "headline": "Eligible new fiber customers: two months of service on us",
+          "conditions": "October 27 partner guide and November 13 expansion notice: qualifying new fiber accounts, including eligible copper-to-fiber and voice-only upgrades. Offer is lead-list/address dependent; verify eligibility in the order flow. No automatic credit is assumed in the listed monthly rates. Terms and taxes may apply. The guide describes a four- or five-year price guarantee by qualifying tier; confirm the guarantee for the selected plan."
+        }
+      ],
+      "additionalFiber": [],
+      "callForPricing": false,
+      "zipCount": 3156,
+      "stateCounts": [
+        {
+          "state": "AZ",
+          "zipCount": 7
+        },
+        {
+          "state": "CA",
+          "zipCount": 456
+        },
+        {
+          "state": "CT",
+          "zipCount": 283
+        },
+        {
+          "state": "FL",
+          "zipCount": 207
+        },
+        {
+          "state": "GA",
+          "zipCount": 1
+        },
+        {
+          "state": "IA",
+          "zipCount": 4
+        },
+        {
+          "state": "IL",
+          "zipCount": 165
+        },
+        {
+          "state": "IN",
+          "zipCount": 127
+        },
+        {
+          "state": "KY",
+          "zipCount": 6
+        },
+        {
+          "state": "MA",
+          "zipCount": 17
+        },
+        {
+          "state": "MD",
+          "zipCount": 9
+        },
+        {
+          "state": "MI",
+          "zipCount": 140
+        },
+        {
+          "state": "MN",
+          "zipCount": 43
+        },
+        {
+          "state": "NC",
+          "zipCount": 31
+        },
+        {
+          "state": "NE",
+          "zipCount": 1
+        },
+        {
+          "state": "NJ",
+          "zipCount": 2
+        },
+        {
+          "state": "NV",
+          "zipCount": 1
+        },
+        {
+          "state": "NY",
+          "zipCount": 313
+        },
+        {
+          "state": "OH",
+          "zipCount": 207
+        },
+        {
+          "state": "OK",
+          "zipCount": 1
+        },
+        {
+          "state": "PA",
+          "zipCount": 296
+        },
+        {
+          "state": "RI",
+          "zipCount": 7
+        },
+        {
+          "state": "SC",
+          "zipCount": 16
+        },
+        {
+          "state": "TN",
+          "zipCount": 22
+        },
+        {
+          "state": "TX",
+          "zipCount": 354
+        },
+        {
+          "state": "VA",
+          "zipCount": 7
+        },
+        {
+          "state": "WI",
+          "zipCount": 61
+        },
+        {
+          "state": "WV",
+          "zipCount": 372
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "kinetic",
+      "slug": "kinetic",
+      "name": "Kinetic",
+      "logo": "/kinetic-logo.webp",
+      "types": [
+        "fiber"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Fiber 100",
+          "speed": 100,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 19.99,
+          "priceScope": "published-guide",
+          "priceNote": "Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "New customers must not have received Kinetic internet within 30 days. AutoPay enrollment is separate; the credit may take two billing cycles. Gateway and extender charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 300",
+          "speed": 300,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 29.99,
+          "priceScope": "published-guide",
+          "priceNote": "Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "New customers must not have received Kinetic internet within 30 days. AutoPay enrollment is separate; the credit may take two billing cycles. Gateway and extender charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 39.99,
+          "priceScope": "published-guide",
+          "priceNote": "Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "New customers must not have received Kinetic internet within 30 days. AutoPay enrollment is separate; the credit may take two billing cycles. Gateway and extender charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "speed": 2000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 59.99,
+          "priceScope": "published-guide",
+          "priceNote": "Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "New customers must not have received Kinetic internet within 30 days. AutoPay enrollment is separate; the credit may take two billing cycles. Gateway and extender charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber Max 2 Gig",
+          "speed": 2000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 79.99,
+          "priceScope": "published-guide",
+          "priceNote": "Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "New customers must not have received Kinetic internet within 30 days. AutoPay enrollment is separate; the credit may take two billing cycles. Gateway and extender charges may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        }
+      ],
+      "description": "Fiber internet with advertised download tiers up to 2 Gbps. No annual contract",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No annual contract",
+        "Plans up to 2 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "AL",
+        "AR",
+        "FL",
+        "GA",
+        "IA",
+        "IL",
+        "KS",
+        "KY",
+        "MN",
+        "MO",
+        "MS",
+        "NC",
+        "NE",
+        "NY",
+        "OH",
+        "OK",
+        "PA",
+        "SC",
+        "TX",
+        "WV"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 19.99,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.",
+      "contract": "No annual contract",
+      "contractTerms": "New customers must not have received Kinetic internet within 30 days. AutoPay enrollment is separate; the credit may take two billing cycles. Gateway and extender charges may apply.",
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": [
+        {
+          "headline": "Choose a local fiber tier",
+          "conditions": "Use your street address to see which Kinetic fiber speeds you can order and the monthly rate for each."
+        }
+      ],
+      "callForPricing": false,
+      "zipCount": 1613,
+      "stateCounts": [
+        {
+          "state": "AL",
+          "zipCount": 28
+        },
+        {
+          "state": "AR",
+          "zipCount": 88
+        },
+        {
+          "state": "FL",
+          "zipCount": 50
+        },
+        {
+          "state": "GA",
+          "zipCount": 255
+        },
+        {
+          "state": "IA",
+          "zipCount": 164
+        },
+        {
+          "state": "IL",
+          "zipCount": 2
+        },
+        {
+          "state": "KS",
+          "zipCount": 1
+        },
+        {
+          "state": "KY",
+          "zipCount": 199
+        },
+        {
+          "state": "MN",
+          "zipCount": 5
+        },
+        {
+          "state": "MO",
+          "zipCount": 44
+        },
+        {
+          "state": "MS",
+          "zipCount": 13
+        },
+        {
+          "state": "NC",
+          "zipCount": 88
+        },
+        {
+          "state": "NE",
+          "zipCount": 125
+        },
+        {
+          "state": "NY",
+          "zipCount": 61
+        },
+        {
+          "state": "OH",
+          "zipCount": 116
+        },
+        {
+          "state": "OK",
+          "zipCount": 23
+        },
+        {
+          "state": "PA",
+          "zipCount": 284
+        },
+        {
+          "state": "SC",
+          "zipCount": 20
+        },
+        {
+          "state": "TX",
+          "zipCount": 40
+        },
+        {
+          "state": "WV",
+          "zipCount": 7
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "att",
+      "slug": "att-fiber",
+      "name": "AT&T Fiber",
+      "logo": "/att-fiber-logo.webp",
+      "types": [
+        "fiber"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Internet 300",
+          "speed": 300,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 35,
+          "priceScope": "published-guide",
+          "priceNote": "Eligible new customers with applicable discounts; introductory rate for 12 months. Taxes and fees additional.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Confirm installation charges and any promotional conditions.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Internet 500",
+          "speed": 500,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 50,
+          "priceScope": "published-guide",
+          "priceNote": "Eligible new customers with applicable discounts; introductory rate for 12 months. Taxes and fees additional.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Confirm installation charges and any promotional conditions.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Internet 1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 60,
+          "priceScope": "published-guide",
+          "priceNote": "Eligible new customers with applicable discounts; introductory rate for 12 months. Taxes and fees additional.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Confirm installation charges and any promotional conditions.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        }
+      ],
+      "description": "Fiber internet with advertised download tiers up to 1 Gbps. No annual contract",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No annual contract",
+        "Plans up to 1 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "AL",
+        "AR",
+        "AZ",
+        "CA",
+        "FL",
+        "GA",
+        "IL",
+        "IN",
+        "KS",
+        "KY",
+        "LA",
+        "MI",
+        "MN",
+        "MO",
+        "MS",
+        "NC",
+        "NM",
+        "NV",
+        "OH",
+        "OK",
+        "PA",
+        "SC",
+        "TN",
+        "TX",
+        "WI"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 35,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "Eligible new customers with applicable discounts; introductory rate for 12 months. Taxes and fees additional.",
+      "contract": "No annual contract",
+      "contractTerms": "Confirm installation charges and any promotional conditions.",
+      "bundles": [
+        {
+          "headline": "20% off eligible fiber service",
+          "conditions": "Eligible wireless plan required. New internet/wireless and existing-customer offers have different eligibility; confirm which applies."
+        }
+      ],
+      "promotions": [
+        {
+          "headline": "20% off eligible fiber service",
+          "conditions": "Eligible AT&T wireless service required. Confirm your specific account and address eligibility; credits and promotions may change."
+        }
+      ],
+      "additionalFiber": [
+        {
+          "headline": "Fiber tiers up to 5 Gig",
+          "conditions": "Available in select areas. Maximum speed depends on equipment and connection; check pricing at your address."
+        }
+      ],
+      "callForPricing": false,
+      "zipCount": 5872,
+      "stateCounts": [
+        {
+          "state": "AL",
+          "zipCount": 288
+        },
+        {
+          "state": "AR",
+          "zipCount": 83
+        },
+        {
+          "state": "AZ",
+          "zipCount": 23
+        },
+        {
+          "state": "CA",
+          "zipCount": 928
+        },
+        {
+          "state": "FL",
+          "zipCount": 484
+        },
+        {
+          "state": "GA",
+          "zipCount": 326
+        },
+        {
+          "state": "IL",
+          "zipCount": 333
+        },
+        {
+          "state": "IN",
+          "zipCount": 185
+        },
+        {
+          "state": "KS",
+          "zipCount": 119
+        },
+        {
+          "state": "KY",
+          "zipCount": 124
+        },
+        {
+          "state": "LA",
+          "zipCount": 248
+        },
+        {
+          "state": "MI",
+          "zipCount": 273
+        },
+        {
+          "state": "MN",
+          "zipCount": 22
+        },
+        {
+          "state": "MO",
+          "zipCount": 177
+        },
+        {
+          "state": "MS",
+          "zipCount": 189
+        },
+        {
+          "state": "NC",
+          "zipCount": 271
+        },
+        {
+          "state": "NM",
+          "zipCount": 11
+        },
+        {
+          "state": "NV",
+          "zipCount": 36
+        },
+        {
+          "state": "OH",
+          "zipCount": 255
+        },
+        {
+          "state": "OK",
+          "zipCount": 132
+        },
+        {
+          "state": "PA",
+          "zipCount": 19
+        },
+        {
+          "state": "SC",
+          "zipCount": 166
+        },
+        {
+          "state": "TN",
+          "zipCount": 257
+        },
+        {
+          "state": "TX",
+          "zipCount": 779
+        },
+        {
+          "state": "WI",
+          "zipCount": 144
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "brightspeed",
+      "slug": "brightspeed",
+      "name": "Brightspeed",
+      "logo": "/brightspeed-logo.webp",
+      "types": [
+        "fiber"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Fiber 500",
+          "speed": 500,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 59.99,
+          "priceScope": "published-guide",
+          "priceNote": "Limited availability; qualifying new customers and select plans only. Promotional credits, taxes and fees apply; standard rates after the promotional period.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Qualifying service only. Speed based on wired connection; Wi-Fi speeds vary. Promotions may use bill credits and require redemption.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 79.99,
+          "priceScope": "published-guide",
+          "priceNote": "Limited availability; qualifying new customers and select plans only. Promotional credits, taxes and fees apply; standard rates after the promotional period.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Qualifying service only. Speed based on wired connection; Wi-Fi speeds vary. Promotions may use bill credits and require redemption.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "speed": 2000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 89.99,
+          "priceScope": "published-guide",
+          "priceNote": "Limited availability; qualifying new customers and select plans only. Promotional credits, taxes and fees apply; standard rates after the promotional period.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "Qualifying service only. Speed based on wired connection; Wi-Fi speeds vary. Promotions may use bill credits and require redemption.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        }
+      ],
+      "description": "Fiber internet with advertised download tiers up to 2 Gbps. No annual contract",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No annual contract",
+        "Plans up to 2 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "AL",
+        "AR",
+        "GA",
+        "IA",
+        "IL",
+        "IN",
+        "KS",
+        "LA",
+        "MD",
+        "MI",
+        "MN",
+        "MO",
+        "MS",
+        "NC",
+        "NJ",
+        "OH",
+        "OK",
+        "PA",
+        "SC",
+        "TN",
+        "TX",
+        "VA",
+        "WI"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 59.99,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "Limited availability; qualifying new customers and select plans only. Promotional credits, taxes and fees apply; standard rates after the promotional period.",
+      "contract": "No annual contract",
+      "contractTerms": "Qualifying service only. Speed based on wired connection; Wi-Fi speeds vary. Promotions may use bill credits and require redemption.",
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": [
+        {
+          "headline": "Explore multi-gig fiber",
+          "conditions": "Shopping for more than 2 Gig? Ask about Brightspeed’s 8 Gig tier, offered in some markets with professional setup and compatible devices."
+        }
+      ],
+      "callForPricing": false,
+      "zipCount": 1526,
+      "stateCounts": [
+        {
+          "state": "AL",
+          "zipCount": 105
+        },
+        {
+          "state": "AR",
+          "zipCount": 90
+        },
+        {
+          "state": "GA",
+          "zipCount": 14
+        },
+        {
+          "state": "IA",
+          "zipCount": 1
+        },
+        {
+          "state": "IL",
+          "zipCount": 10
+        },
+        {
+          "state": "IN",
+          "zipCount": 79
+        },
+        {
+          "state": "KS",
+          "zipCount": 30
+        },
+        {
+          "state": "LA",
+          "zipCount": 41
+        },
+        {
+          "state": "MD",
+          "zipCount": 4
+        },
+        {
+          "state": "MI",
+          "zipCount": 22
+        },
+        {
+          "state": "MN",
+          "zipCount": 1
+        },
+        {
+          "state": "MO",
+          "zipCount": 136
+        },
+        {
+          "state": "MS",
+          "zipCount": 3
+        },
+        {
+          "state": "NC",
+          "zipCount": 325
+        },
+        {
+          "state": "NJ",
+          "zipCount": 44
+        },
+        {
+          "state": "OH",
+          "zipCount": 175
+        },
+        {
+          "state": "OK",
+          "zipCount": 2
+        },
+        {
+          "state": "PA",
+          "zipCount": 101
+        },
+        {
+          "state": "SC",
+          "zipCount": 23
+        },
+        {
+          "state": "TN",
+          "zipCount": 46
+        },
+        {
+          "state": "TX",
+          "zipCount": 89
+        },
+        {
+          "state": "VA",
+          "zipCount": 98
+        },
+        {
+          "state": "WI",
+          "zipCount": 87
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "verizon-fios",
+      "slug": "verizon-fios",
+      "name": "Verizon Fios",
+      "logo": "/verizon-logo.webp",
+      "types": [
+        "fiber"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Fios 300 Mbps",
+          "speed": 300,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 30,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay and paperless billing discount. Regional, mobile bundle and address eligibility may affect price. Confirm applicable price guarantee.",
+          "type": "fiber",
+          "contract": "Month-to-month service",
+          "contractTerms": "Review equipment and promotion terms for your selected plan.",
+          "dataCap": null,
+          "features": [
+            "Month-to-month service"
+          ]
+        },
+        {
+          "name": "Fios 500 Mbps",
+          "speed": 500,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 65,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay and paperless billing discount. Regional, mobile bundle and address eligibility may affect price. Confirm applicable price guarantee.",
+          "type": "fiber",
+          "contract": "Month-to-month service",
+          "contractTerms": "Review equipment and promotion terms for your selected plan.",
+          "dataCap": null,
+          "features": [
+            "Month-to-month service"
+          ]
+        },
+        {
+          "name": "Fios 1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 80,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay and paperless billing discount. Regional, mobile bundle and address eligibility may affect price. Confirm applicable price guarantee.",
+          "type": "fiber",
+          "contract": "Month-to-month service",
+          "contractTerms": "Review equipment and promotion terms for your selected plan.",
+          "dataCap": null,
+          "features": [
+            "Month-to-month service"
+          ]
+        },
+        {
+          "name": "Fios 2 Gig",
+          "speed": 2000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 90,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay and paperless billing discount. Regional, mobile bundle and address eligibility may affect price. Confirm applicable price guarantee.",
+          "type": "fiber",
+          "contract": "Month-to-month service",
+          "contractTerms": "Review equipment and promotion terms for your selected plan.",
+          "dataCap": null,
+          "features": [
+            "Month-to-month service"
+          ]
+        },
+        {
+          "name": "Fios 5 Gig",
+          "speed": 5000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 100,
+          "priceScope": "published-guide",
+          "priceNote": "Listed rates include $10 AutoPay and paperless billing discount. Regional, mobile bundle and address eligibility may affect price. Confirm applicable price guarantee.",
+          "type": "fiber",
+          "contract": "Month-to-month service",
+          "contractTerms": "Review equipment and promotion terms for your selected plan.",
+          "dataCap": null,
+          "features": [
+            "Month-to-month service"
+          ]
+        }
+      ],
+      "description": "Fiber internet with advertised download tiers up to 5 Gbps. Month-to-month service",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "Month-to-month service",
+        "Plans up to 5 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "CT",
+        "DC",
+        "DE",
+        "MA",
+        "MD",
+        "NJ",
+        "NY",
+        "PA",
+        "RI",
+        "VA"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 30,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "Listed rates include $10 AutoPay and paperless billing discount. Regional, mobile bundle and address eligibility may affect price. Confirm applicable price guarantee.",
+      "contract": "Month-to-month service",
+      "contractTerms": "Review equipment and promotion terms for your selected plan.",
+      "bundles": [],
+      "promotions": [
+        {
+          "headline": "Eligible new Fios customers: two months of service on us",
+          "conditions": "November 5 partner guide: qualifying customers receive service credits on bills three and four after paying the first bill and maintaining an eligible account in good standing, with balance below $50. One per account; excludes taxes, fees and optional equipment. Confirm eligibility and current offer in the order flow. Published eligible 300/500 Mbps tiers have a three-year price guarantee; 1 Gig and higher have a five-year guarantee."
+        }
+      ],
+      "additionalFiber": [],
+      "callForPricing": false,
+      "zipCount": 1569,
+      "stateCounts": [
+        {
+          "state": "CT",
+          "zipCount": 3
+        },
+        {
+          "state": "DC",
+          "zipCount": 15
+        },
+        {
+          "state": "DE",
+          "zipCount": 22
+        },
+        {
+          "state": "MA",
+          "zipCount": 142
+        },
+        {
+          "state": "MD",
+          "zipCount": 145
+        },
+        {
+          "state": "NJ",
+          "zipCount": 387
+        },
+        {
+          "state": "NY",
+          "zipCount": 406
+        },
+        {
+          "state": "PA",
+          "zipCount": 349
+        },
+        {
+          "state": "RI",
+          "zipCount": 1
+        },
+        {
+          "state": "VA",
+          "zipCount": 99
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "spectrum",
+      "slug": "spectrum",
+      "name": "Spectrum",
+      "logo": "/spectrum-logo.webp",
+      "types": [
+        "fiber",
+        "cable"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Internet Advantage 100",
+          "speed": 100,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 30,
+          "priceScope": "published-guide",
+          "priceNote": "Eligible new customers; typically a first-year promotional rate.",
+          "contract": "No contract on advertised packages",
+          "contractTerms": "Check new-customer eligibility and the regular rate after any promotion.",
+          "dataCap": null,
+          "features": [
+            "No contract on advertised packages"
+          ]
+        },
+        {
+          "name": "Internet Premier 500",
+          "speed": 500,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 40,
+          "priceScope": "published-guide",
+          "priceNote": "Eligible new customers; typically a first-year promotional rate.",
+          "contract": "No contract on advertised packages",
+          "contractTerms": "Check new-customer eligibility and the regular rate after any promotion.",
+          "dataCap": null,
+          "features": [
+            "No contract on advertised packages"
+          ]
+        },
+        {
+          "name": "Internet Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 60,
+          "priceScope": "published-guide",
+          "priceNote": "Eligible new customers; typically a first-year promotional rate.",
+          "contract": "No contract on advertised packages",
+          "contractTerms": "Check new-customer eligibility and the regular rate after any promotion.",
+          "dataCap": null,
+          "features": [
+            "No contract on advertised packages"
+          ]
+        }
+      ],
+      "description": "Fiber and Cable internet with advertised download tiers up to 1 Gbps. No contract on advertised packages",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No contract on advertised packages",
+        "Plans up to 1 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "OH"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 30,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "Eligible new customers; typically a first-year promotional rate.",
+      "contract": "No contract on advertised packages",
+      "contractTerms": "Check new-customer eligibility and the regular rate after any promotion.",
+      "bundles": [
+        {
+          "headline": "Internet + Wi-Fi + mobile",
+          "conditions": "Spectrum One combines internet, Advanced WiFi and an Unlimited Mobile line; confirm address, new-customer and offer conditions."
+        }
+      ],
+      "promotions": [],
+      "additionalFiber": [],
+      "callForPricing": false,
+      "zipCount": 128,
+      "stateCounts": [
+        {
+          "state": "OH",
+          "zipCount": 128
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "optimum",
+      "slug": "optimum",
+      "name": "Optimum",
+      "logo": "/optimum-logo.webp",
+      "types": [
+        "fiber",
+        "cable"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "Fiber 300",
+          "speed": 300,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 35,
+          "priceScope": "published-guide",
+          "priceNote": "1-year price lock for eligible new residential customers; includes $10/mo ACH AutoPay and paperless billing discount. Taxes and fees additional.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "After 12 months, rates may increase by no more than $15/mo per year until standard rates. Service renews monthly; equipment and installation fees may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 500",
+          "speed": 500,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 45,
+          "priceScope": "published-guide",
+          "priceNote": "1-year price lock for eligible new residential customers; includes $10/mo ACH AutoPay and paperless billing discount. Taxes and fees additional.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "After 12 months, rates may increase by no more than $15/mo per year until standard rates. Service renews monthly; equipment and installation fees may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 55,
+          "priceScope": "published-guide",
+          "priceNote": "1-year price lock for eligible new residential customers; includes $10/mo ACH AutoPay and paperless billing discount. Taxes and fees additional.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "After 12 months, rates may increase by no more than $15/mo per year until standard rates. Service renews monthly; equipment and installation fees may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "speed": 2000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 65,
+          "priceScope": "published-guide",
+          "priceNote": "1-year price lock for eligible new residential customers; includes $10/mo ACH AutoPay and paperless billing discount. Taxes and fees additional.",
+          "type": "fiber",
+          "contract": "No annual contract",
+          "contractTerms": "After 12 months, rates may increase by no more than $15/mo per year until standard rates. Service renews monthly; equipment and installation fees may apply.",
+          "dataCap": null,
+          "features": [
+            "No annual contract"
+          ]
+        }
+      ],
+      "description": "Fiber and Cable internet with advertised download tiers up to 2 Gbps. No annual contract",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No annual contract",
+        "Plans up to 2 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "AR",
+        "AZ",
+        "CA",
+        "CT",
+        "ID",
+        "KS",
+        "KY",
+        "LA",
+        "MO",
+        "MS",
+        "NC",
+        "NJ",
+        "NM",
+        "NV",
+        "NY",
+        "OH",
+        "OK",
+        "PA",
+        "TX",
+        "VA",
+        "WV"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 35,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "1-year price lock for eligible new residential customers; includes $10/mo ACH AutoPay and paperless billing discount. Taxes and fees additional.",
+      "contract": "No annual contract",
+      "contractTerms": "After 12 months, rates may increase by no more than $15/mo per year until standard rates. Service renews monthly; equipment and installation fees may apply.",
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": [],
+      "callForPricing": false,
+      "zipCount": 1866,
+      "stateCounts": [
+        {
+          "state": "AR",
+          "zipCount": 87
+        },
+        {
+          "state": "AZ",
+          "zipCount": 22
+        },
+        {
+          "state": "CA",
+          "zipCount": 41
+        },
+        {
+          "state": "CT",
+          "zipCount": 72
+        },
+        {
+          "state": "ID",
+          "zipCount": 8
+        },
+        {
+          "state": "KS",
+          "zipCount": 6
+        },
+        {
+          "state": "KY",
+          "zipCount": 39
+        },
+        {
+          "state": "LA",
+          "zipCount": 93
+        },
+        {
+          "state": "MO",
+          "zipCount": 43
+        },
+        {
+          "state": "MS",
+          "zipCount": 10
+        },
+        {
+          "state": "NC",
+          "zipCount": 70
+        },
+        {
+          "state": "NJ",
+          "zipCount": 301
+        },
+        {
+          "state": "NM",
+          "zipCount": 2
+        },
+        {
+          "state": "NV",
+          "zipCount": 4
+        },
+        {
+          "state": "NY",
+          "zipCount": 399
+        },
+        {
+          "state": "OH",
+          "zipCount": 26
+        },
+        {
+          "state": "OK",
+          "zipCount": 42
+        },
+        {
+          "state": "PA",
+          "zipCount": 3
+        },
+        {
+          "state": "TX",
+          "zipCount": 304
+        },
+        {
+          "state": "VA",
+          "zipCount": 7
+        },
+        {
+          "state": "WV",
+          "zipCount": 287
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    },
+    {
+      "id": "xfinity",
+      "slug": "xfinity",
+      "name": "Xfinity",
+      "logo": "/xfinity-logo.webp",
+      "types": [
+        "fiber",
+        "cable"
+      ],
+      "isPartner": true,
+      "plans": [
+        {
+          "name": "300 Mbps",
+          "speed": 300,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 45,
+          "priceScope": "published-guide",
+          "priceNote": "Advertised five-year promotional pricing; eligible AutoPay and paperless billing.",
+          "contract": "No annual contract on advertised internet plans",
+          "contractTerms": "Review the address-specific offer and any equipment requirements.",
+          "dataCap": null,
+          "features": [
+            "No annual contract on advertised internet plans"
+          ]
+        },
+        {
+          "name": "500 Mbps",
+          "speed": 500,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 50,
+          "priceScope": "published-guide",
+          "priceNote": "Advertised five-year promotional pricing; eligible AutoPay and paperless billing.",
+          "contract": "No annual contract on advertised internet plans",
+          "contractTerms": "Review the address-specific offer and any equipment requirements.",
+          "dataCap": null,
+          "features": [
+            "No annual contract on advertised internet plans"
+          ]
+        },
+        {
+          "name": "1 Gig",
+          "speed": 1000,
+          "uploadSpeed": null,
+          "price": null,
+          "promoPrice": 60,
+          "priceScope": "published-guide",
+          "priceNote": "Advertised five-year promotional pricing; eligible AutoPay and paperless billing.",
+          "contract": "No annual contract on advertised internet plans",
+          "contractTerms": "Review the address-specific offer and any equipment requirements.",
+          "dataCap": null,
+          "features": [
+            "No annual contract on advertised internet plans"
+          ]
+        }
+      ],
+      "description": "Fiber and Cable internet with advertised download tiers up to 1 Gbps. No annual contract on advertised internet plans",
+      "rating": null,
+      "reviewCount": null,
+      "pros": [
+        "No annual contract on advertised internet plans",
+        "Plans up to 1 Gbps"
+      ],
+      "cons": [
+        "Offer eligibility and speed tiers vary by address."
+      ],
+      "coverage": [
+        "AK",
+        "AL",
+        "AR",
+        "AZ",
+        "CA",
+        "CO",
+        "CT",
+        "DC",
+        "DE",
+        "FL",
+        "GA",
+        "IA",
+        "ID",
+        "IL",
+        "IN",
+        "KS",
+        "KY",
+        "LA",
+        "MA",
+        "MD",
+        "ME",
+        "MI",
+        "MN",
+        "MO",
+        "MS",
+        "NC",
+        "ND",
+        "NE",
+        "NH",
+        "NJ",
+        "NM",
+        "NV",
+        "NY",
+        "OH",
+        "OK",
+        "OR",
+        "PA",
+        "RI",
+        "SC",
+        "TN",
+        "TX",
+        "UT",
+        "VA",
+        "VT",
+        "WA",
+        "WI",
+        "WV"
+      ],
+      "marketEvidence": true,
+      "startingPrice": 45,
+      "startingPriceScope": "published-guide",
+      "startingPriceNote": "Advertised five-year promotional pricing; eligible AutoPay and paperless billing.",
+      "contract": "No annual contract on advertised internet plans",
+      "contractTerms": "Review the address-specific offer and any equipment requirements.",
+      "bundles": [
+        {
+          "headline": "Internet + mobile offers",
+          "conditions": "Xfinity Internet required for Xfinity Mobile; check eligible plans and the mobile price after promotions."
+        }
+      ],
+      "promotions": [],
+      "additionalFiber": [],
+      "callForPricing": false,
+      "zipCount": 9803,
+      "stateCounts": [
+        {
+          "state": "AK",
+          "zipCount": 1
+        },
+        {
+          "state": "AL",
+          "zipCount": 135
+        },
+        {
+          "state": "AR",
+          "zipCount": 56
+        },
+        {
+          "state": "AZ",
+          "zipCount": 40
+        },
+        {
+          "state": "CA",
+          "zipCount": 634
+        },
+        {
+          "state": "CO",
+          "zipCount": 229
+        },
+        {
+          "state": "CT",
+          "zipCount": 248
+        },
+        {
+          "state": "DC",
+          "zipCount": 27
+        },
+        {
+          "state": "DE",
+          "zipCount": 64
+        },
+        {
+          "state": "FL",
+          "zipCount": 647
+        },
+        {
+          "state": "GA",
+          "zipCount": 403
+        },
+        {
+          "state": "IA",
+          "zipCount": 3
+        },
+        {
+          "state": "ID",
+          "zipCount": 5
+        },
+        {
+          "state": "IL",
+          "zipCount": 516
+        },
+        {
+          "state": "IN",
+          "zipCount": 428
+        },
+        {
+          "state": "KS",
+          "zipCount": 21
+        },
+        {
+          "state": "KY",
+          "zipCount": 68
+        },
+        {
+          "state": "LA",
+          "zipCount": 63
+        },
+        {
+          "state": "MA",
+          "zipCount": 474
+        },
+        {
+          "state": "MD",
+          "zipCount": 389
+        },
+        {
+          "state": "ME",
+          "zipCount": 54
+        },
+        {
+          "state": "MI",
+          "zipCount": 488
+        },
+        {
+          "state": "MN",
+          "zipCount": 153
+        },
+        {
+          "state": "MO",
+          "zipCount": 57
+        },
+        {
+          "state": "MS",
+          "zipCount": 124
+        },
+        {
+          "state": "NC",
+          "zipCount": 35
+        },
+        {
+          "state": "ND",
+          "zipCount": 5
+        },
+        {
+          "state": "NE",
+          "zipCount": 1
+        },
+        {
+          "state": "NH",
+          "zipCount": 174
+        },
+        {
+          "state": "NJ",
+          "zipCount": 489
+        },
+        {
+          "state": "NM",
+          "zipCount": 103
+        },
+        {
+          "state": "NV",
+          "zipCount": 6
+        },
+        {
+          "state": "NY",
+          "zipCount": 73
+        },
+        {
+          "state": "OH",
+          "zipCount": 125
+        },
+        {
+          "state": "OK",
+          "zipCount": 4
+        },
+        {
+          "state": "OR",
+          "zipCount": 129
+        },
+        {
+          "state": "PA",
+          "zipCount": 1249
+        },
+        {
+          "state": "RI",
+          "zipCount": 20
+        },
+        {
+          "state": "SC",
+          "zipCount": 104
+        },
+        {
+          "state": "TN",
+          "zipCount": 358
+        },
+        {
+          "state": "TX",
+          "zipCount": 317
+        },
+        {
+          "state": "UT",
+          "zipCount": 124
+        },
+        {
+          "state": "VA",
+          "zipCount": 481
+        },
+        {
+          "state": "VT",
+          "zipCount": 178
+        },
+        {
+          "state": "WA",
+          "zipCount": 297
+        },
+        {
+          "state": "WI",
+          "zipCount": 45
+        },
+        {
+          "state": "WV",
+          "zipCount": 159
+        }
+      ],
+      "priceScope": "advertised guide; confirm service address and eligibility"
+    }
+  ],
+  "stateProviders": {
+    "AZ": [
+      "tmobile",
+      "frontier",
+      "att",
+      "optimum",
+      "xfinity"
+    ],
+    "CO": [
+      "tmobile",
+      "xfinity"
+    ],
+    "CT": [
+      "tmobile",
+      "frontier",
+      "verizon-fios",
+      "optimum",
+      "xfinity"
+    ],
+    "FL": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "xfinity"
+    ],
+    "IA": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "brightspeed",
+      "xfinity"
+    ],
+    "IL": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "IN": [
+      "tmobile",
+      "frontier",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "KY": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "optimum",
+      "xfinity"
+    ],
+    "LA": [
+      "tmobile",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "MI": [
+      "tmobile",
+      "frontier",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "MN": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "MO": [
+      "tmobile",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "MS": [
+      "tmobile",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "NC": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "NE": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "xfinity"
+    ],
+    "NM": [
+      "tmobile",
+      "att",
+      "optimum",
+      "xfinity"
+    ],
+    "OH": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "spectrum",
+      "optimum",
+      "xfinity"
+    ],
+    "OK": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "TX": [
+      "tmobile",
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "VA": [
+      "tmobile",
+      "frontier",
+      "brightspeed",
+      "verizon-fios",
+      "optimum",
+      "xfinity"
+    ],
+    "WI": [
+      "tmobile",
+      "frontier",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "CA": [
+      "frontier",
+      "att",
+      "optimum",
+      "xfinity"
+    ],
+    "GA": [
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "MA": [
+      "frontier",
+      "verizon-fios",
+      "xfinity"
+    ],
+    "MD": [
+      "frontier",
+      "brightspeed",
+      "verizon-fios",
+      "xfinity"
+    ],
+    "NJ": [
+      "frontier",
+      "brightspeed",
+      "verizon-fios",
+      "optimum",
+      "xfinity"
+    ],
+    "NV": [
+      "frontier",
+      "att",
+      "optimum",
+      "xfinity"
+    ],
+    "NY": [
+      "frontier",
+      "kinetic",
+      "verizon-fios",
+      "optimum",
+      "xfinity"
+    ],
+    "PA": [
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "verizon-fios",
+      "optimum",
+      "xfinity"
+    ],
+    "RI": [
+      "frontier",
+      "verizon-fios",
+      "xfinity"
+    ],
+    "SC": [
+      "frontier",
+      "kinetic",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "TN": [
+      "frontier",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "WV": [
+      "frontier",
+      "kinetic",
+      "optimum",
+      "xfinity"
+    ],
+    "AL": [
+      "kinetic",
+      "att",
+      "brightspeed",
+      "xfinity"
+    ],
+    "AR": [
+      "kinetic",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "KS": [
+      "kinetic",
+      "att",
+      "brightspeed",
+      "optimum",
+      "xfinity"
+    ],
+    "DC": [
+      "verizon-fios",
+      "xfinity"
+    ],
+    "DE": [
+      "verizon-fios",
+      "xfinity"
+    ],
+    "ID": [
+      "optimum",
+      "xfinity"
+    ],
+    "AK": [
+      "xfinity"
+    ],
+    "ME": [
+      "xfinity"
+    ],
+    "ND": [
+      "xfinity"
+    ],
+    "NH": [
+      "xfinity"
+    ],
+    "OR": [
+      "xfinity"
+    ],
+    "UT": [
+      "xfinity"
+    ],
+    "VT": [
+      "xfinity"
+    ],
+    "WA": [
+      "xfinity"
+    ]
+  }
+}

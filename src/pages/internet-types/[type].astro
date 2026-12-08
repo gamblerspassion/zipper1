@@ -1,0 +1,9 @@
+---
+import Base from '@layouts/Base.astro';
+import BuyerGuide from '@components/BuyerGuide.astro';
+import guides from '@data/buyer-guides.json';
+export function getStaticPaths() {return ["fiber", "cable", "dsl", "satellite", "5g", "fixed-wireless"].map(slug=>({params:{type:slug},props:{slug}}));}
+const {slug}=Astro.props;
+const guide=guides.technology[slug as keyof typeof guides.technology];
+---
+<Base title={guide.title} description={guide.intro}><BuyerGuide guide={guide} parent={{"name": "Internet types", "url": "/internet-types/"}}/></Base>

@@ -1,0 +1,328 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getAllProviders } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema, generateArticleSchema } from '@lib/utils';
+
+const allProviders = getAllProviders();
+
+// Build the bill shock dataset: every plan with a promo/regular gap
+interface ShockEntry {
+  providerName: string;
+  providerSlug: string;
+  planName: string;
+  promoPrice: number;
+  regularPrice: number;
+  monthlyIncrease: number;
+  pctIncrease: number;
+  annualExtraCost: number;
+  priceLockNote: string;
+}
+
+const shockData: ShockEntry[] = [];
+
+const priceLockNotes=Object.fromEntries(allProviders.map(p=>[p.slug,p.startingPriceNote||p.contractTerms]));
+for (const p of allProviders) {
+  const lockNote = priceLockNotes[p.slug] || priceLockNotes[p.id] || 'No stated price lock';
+  for (const plan of p.plans) {
+    if(plan.price==null||plan.promoPrice==null||plan.promoPrice<=0)continue;
+    const diff = plan.price - plan.promoPrice;
+    if (diff > 0.01) {
+      const pct = (diff / plan.promoPrice) * 100;
+      shockData.push({
+        providerName: p.name,
+        providerSlug: p.slug,
+        planName: plan.name,
+        promoPrice: plan.promoPrice,
+        regularPrice: plan.price,
+        monthlyIncrease: diff,
+        pctIncrease: pct,
+        annualExtraCost: diff * 12,
+        priceLockNote: lockNote,
+      });
+    }
+  }
+}
+
+// Sort worst to best by % increase
+shockData.sort((a, b) => b.pctIncrease - a.pctIncrease);
+
+// Aggregate stats
+const totalIncrease = shockData.reduce((s, e) => s + e.monthlyIncrease, 0);
+const avgIncrease = shockData.length ? totalIncrease / shockData.length : 0;
+const avgPct = shockData.length ? shockData.reduce((s, e) => s + e.pctIncrease, 0) / shockData.length : 0;
+const worstEntry = shockData[0];
+const totalPlansAnalyzed=allProviders.reduce((s,p)=>s+p.plans.filter(o=>o.price!=null&&o.promoPrice!=null).length,0);
+const plansWithIncrease = shockData.length;
+
+// Best price locks (no increase plans)
+const noIncreasePlans: { providerName: string; providerSlug: string; planName: string; price: number; priceLockNote: string }[] = [];
+for (const p of allProviders) {
+  const lockNote = priceLockNotes[p.slug] || priceLockNotes[p.id] || '';
+  for (const plan of p.plans) {
+    if (plan.price!=null&&plan.promoPrice!=null&&Math.abs(plan.price-plan.promoPrice)<0.01&&/price lock|price guarantee/i.test(lockNote)) {
+      noIncreasePlans.push({
+        providerName: p.name,
+        providerSlug: p.slug,
+        planName: plan.name,
+        price: plan.price,
+        priceLockNote: lockNote,
+      });
+    }
+  }
+}
+
+// Per-provider summary: worst plan + total annual exposure
+interface ProviderSummary {
+  name: string;
+  slug: string;
+  worstPlanName: string;
+  worstPromo: number;
+  worstRegular: number;
+  worstPct: number;
+  worstAnnualExtra: number;
+  priceLockNote: string;
+}
+const providerMap: Record<string, ProviderSummary> = {};
+for (const e of shockData) {
+  if (!providerMap[e.providerSlug] || e.pctIncrease > providerMap[e.providerSlug].worstPct) {
+    providerMap[e.providerSlug] = {
+      name: e.providerName,
+      slug: e.providerSlug,
+      worstPlanName: e.planName,
+      worstPromo: e.promoPrice,
+      worstRegular: e.regularPrice,
+      worstPct: e.pctIncrease,
+      worstAnnualExtra: e.annualExtraCost,
+      priceLockNote: e.priceLockNote,
+    };
+  }
+}
+const providerSummaries = Object.values(providerMap).sort((a, b) => b.worstPct - a.worstPct);
+
+const faqs=[{"question":"Why can an internet bill rise?","answer":"Introductory offers can expire, and equipment or other fees can change. Compare the regular rate and the duration of any promotion."},{"question":"How should I compare offers?","answer":"Use the published rate and offer conditions. A price increase is calculated only when both promotional and regular prices are documented."},{"question":"How can I find internet for my home?","answer":"Enter your service ZIP, compare advertised internet plans from our partners, and select the plan that works for your household."},{"question":"How does Internet 4 ALL make money?","answer":"Our shopping assistance is free to consumers. We may earn compensation from partner providers when you order service."},{"question":"How do I get connected?","answer":"Choose a provider and plan, complete the service request and arrange installation with our team."},{"question":"What do the displayed rates mean?","answer":"The published offer rates include the associated eligibility conditions. Review those terms when selecting a plan."}];
+
+const year = new Date().getFullYear();
+const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+---
+<Base
+  title="Why Is My Internet Bill So High? Stop Overpaying (2026)"
+  description="Your internet bill went up? Find out why your ISP raised rates and see lower-cost home internet options available from providers in your area right now."
+  schema={[
+    generateBreadcrumbSchema([
+      { name: 'Home', url: 'https://internet-4-all.com' },
+      { name: 'Bill Shock Report', url: 'https://internet-4-all.com/bill-shock' },
+    ]),
+    generateArticleSchema({
+      title: `The Bill Shock Report (${year}) — What Your Internet Bill Becomes in Year 2`,
+      description: `We analyzed ${totalPlansAnalyzed} internet plans across our partner catalog. Compare documented introductory and regular prices where both are published.`,
+
+      url: 'https://internet-4-all.com/bill-shock',
+      datePublished: '2026-03-01',
+      dateModified: '2026-11-30',
+      authorName: 'Internet 4 ALL Research Team',
+      authorUrl: 'https://internet-4-all.com/methodology',
+    }),
+    generateFAQSchema(faqs),
+  ]}
+>
+  <section class="section finish-report finish-bill-report" style="padding-top:var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'Bill Shock Report' }]} />
+
+      <div class="finish-report-lead"><div class="report-intro"><span class="report-kicker">Internet bill guide</span><h1>Why your internet bill keeps going up</h1><p>Introductory rates can expire. Compare the full monthly cost, the offer duration and your alternatives before renewing or switching.</p><a class="btn btn-primary" href="/bill-analyzer/">Analyze my internet bill</a></div><aside class="report-feature"><span class="report-kicker">Compare before you renew</span><svg class="report-feature-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="13" y="5" width="38" height="54" rx="7" stroke="currentColor" stroke-width="3"/><path d="M22 20h20M22 29h14M22 45l8-8 7 5 6-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><strong class="report-feature-text">Know your next rate.</strong><p>Compare promotional terms and the ongoing price before choosing a plan.</p></aside></div>
+      {shockData.length===0 && <div class="report-evidence-note"><h2>Compare current offers, not estimated increases</h2><p>Our current catalog does not contain paired promotional and regular rates sufficient to calculate a reliable average increase. Use the bill analyzer to compare your actual monthly bill with listed plans.</p><a href="/deals/">Explore current internet deals →</a></div>}
+      {shockData.length>0 && <>
+      <!-- Key Stats Bar -->
+      <div class="stats-bar reveal" style="margin-bottom:var(--space-3xl);background:var(--bg-secondary);border-radius:var(--radius-xl);padding:var(--space-xl);">
+        <div class="stat-item">
+          <div class="stat-value" style="color:#ef4444;">${avgIncrease.toFixed(2)}/mo</div>
+          <div class="stat-label">Avg. monthly increase after promo</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color:#ef4444;">{avgPct.toFixed(0)}%</div>
+          <div class="stat-label">Avg. percentage bill jump</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color:#ef4444;">${(avgIncrease * 12).toFixed(0)}/yr</div>
+          <div class="stat-label">Average extra annual cost</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{plansWithIncrease}/{totalPlansAnalyzed}</div>
+          <div class="stat-label">Plans with a price increase built in</div>
+        </div>
+      </div>
+
+      <!-- Worst Offender Callout -->
+      {worstEntry && (
+        <div class="card reveal" style="border-left:4px solid #ef4444;background:rgba(239,68,68,0.04);margin-bottom:var(--space-2xl);padding:var(--space-xl);">
+          <div style="display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-sm);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span style="font-size:var(--text-xs);letter-spacing:0.08em;text-transform:uppercase;color:#ef4444;font-weight:700;">Biggest Price Jump</span>
+          </div>
+          <h3 style="margin-bottom:var(--space-xs);">{worstEntry.providerName} — {worstEntry.planName}</h3>
+          <p style="font-size:var(--text-lg);color:var(--text-secondary);">
+            Promotional price: <strong>${worstEntry.promoPrice.toFixed(2)}/mo</strong> &rarr; Standard price: <strong style="color:#ef4444;">${worstEntry.regularPrice.toFixed(2)}/mo</strong>
+            <br />That's a <strong style="color:#ef4444;">{worstEntry.pctIncrease.toFixed(0)}% increase</strong> — an extra <strong>${worstEntry.annualExtraCost.toFixed(0)}</strong> per year at the listed regular rate.
+          </p>
+        </div>
+      )}
+
+      <!-- Provider Summary Table -->
+      <div class="reveal" style="margin-bottom:var(--space-3xl);">
+        <h2 style="margin-bottom:var(--space-xs);">Documented Promotional Price Differences</h2>
+        <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">Showing the largest documented rate difference for each provider. Timing follows the individual offer terms.</p>
+
+        <div style="overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border);">
+          <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm);">
+            <thead>
+              <tr style="background:var(--bg-secondary);border-bottom:2px solid var(--border);">
+                <th style="padding:var(--space-md);text-align:left;">Provider</th>
+                <th style="padding:var(--space-md);text-align:left;">Worst Plan</th>
+                <th style="padding:var(--space-md);text-align:right;">Promo Price</th>
+                <th style="padding:var(--space-md);text-align:right;">Regular price</th>
+                <th style="padding:var(--space-md);text-align:right;">% Jump</th>
+                <th style="padding:var(--space-md);text-align:right;">Extra/Year</th>
+                <th style="padding:var(--space-md);text-align:left;">Price Lock?</th>
+              </tr>
+            </thead>
+            <tbody>
+              {providerSummaries.map((p, i) => (
+                <tr style={`border-bottom:1px solid var(--border);${i % 2 === 0 ? '' : 'background:var(--bg-secondary);'}`}>
+                  <td style="padding:var(--space-md);">
+                    <a href={`/provider/${p.slug}`} style="color:var(--brand-blue-light);font-weight:600;">{p.name}</a>
+                  </td>
+                  <td style="padding:var(--space-md);color:var(--text-secondary);">{p.worstPlanName}</td>
+                  <td style="padding:var(--space-md);text-align:right;color:var(--brand-green);font-weight:600;">${p.worstPromo.toFixed(2)}</td>
+                  <td style="padding:var(--space-md);text-align:right;color:#ef4444;font-weight:600;">${p.worstRegular.toFixed(2)}</td>
+                  <td style="padding:var(--space-md);text-align:right;">
+                    <span style={`font-weight:700;color:${p.worstPct > 50 ? '#ef4444' : p.worstPct > 25 ? '#f97316' : '#ca8a04'};`}>
+                      +{p.worstPct.toFixed(0)}%
+                    </span>
+                  </td>
+                  <td style="padding:var(--space-md);text-align:right;color:#ef4444;font-weight:600;">+${p.worstAnnualExtra.toFixed(0)}</td>
+                  <td style="padding:var(--space-md);font-size:var(--text-xs);color:var(--text-tertiary);">{p.priceLockNote}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:var(--text-xs);color:var(--text-tertiary);margin-top:var(--space-sm);">Illustrative plan comparison. Confirm the current introductory and ongoing price with the provider.</p>
+      </div>
+
+      <!-- Full Plan-Level Table -->
+      <div class="reveal" style="margin-bottom:var(--space-3xl);">
+        <h2 style="margin-bottom:var(--space-xs);">Every Plan With a Price Increase — Full Data</h2>
+        <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">{plansWithIncrease} plans analyzed with a promotional vs. standard price gap.</p>
+
+        <div style="overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border);">
+          <table style="width:100%;border-collapse:collapse;font-size:var(--text-sm);">
+            <thead>
+              <tr style="background:var(--bg-secondary);border-bottom:2px solid var(--border);">
+                <th style="padding:var(--space-sm) var(--space-md);text-align:left;">Provider</th>
+                <th style="padding:var(--space-sm) var(--space-md);text-align:left;">Plan</th>
+                <th style="padding:var(--space-sm) var(--space-md);text-align:right;">Promo</th>
+                <th style="padding:var(--space-sm) var(--space-md);text-align:right;">Standard</th>
+                <th style="padding:var(--space-sm) var(--space-md);text-align:right;">+$/mo</th>
+                <th style="padding:var(--space-sm) var(--space-md);text-align:right;">+%</th>
+                <th style="padding:var(--space-sm) var(--space-md);text-align:right;">Extra/yr</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shockData.map((e, i) => (
+                <tr style={`border-bottom:1px solid var(--border);${i % 2 === 0 ? '' : 'background:var(--bg-secondary);'}`}>
+                  <td style="padding:var(--space-sm) var(--space-md);">
+                    <a href={`/provider/${e.providerSlug}`} style="color:var(--brand-blue-light);">{e.providerName}</a>
+                  </td>
+                  <td style="padding:var(--space-sm) var(--space-md);color:var(--text-secondary);">{e.planName}</td>
+                  <td style="padding:var(--space-sm) var(--space-md);text-align:right;color:var(--brand-green);font-weight:600;">${e.promoPrice.toFixed(2)}</td>
+                  <td style="padding:var(--space-sm) var(--space-md);text-align:right;color:#ef4444;font-weight:600;">${e.regularPrice.toFixed(2)}</td>
+                  <td style="padding:var(--space-sm) var(--space-md);text-align:right;color:#ef4444;">+${e.monthlyIncrease.toFixed(2)}</td>
+                  <td style="padding:var(--space-sm) var(--space-md);text-align:right;">
+                    <span style={`font-weight:700;color:${e.pctIncrease > 50 ? '#ef4444' : e.pctIncrease > 25 ? '#f97316' : '#ca8a04'};`}>
+                      +{e.pctIncrease.toFixed(0)}%
+                    </span>
+                  </td>
+                  <td style="padding:var(--space-sm) var(--space-md);text-align:right;color:#ef4444;">+${e.annualExtraCost.toFixed(0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      </>}
+
+      <!-- Price Lock Hall of Fame -->
+      {noIncreasePlans.length > 0 && (
+        <div class="reveal" style="margin-bottom:var(--space-3xl);">
+          <h2 style="margin-bottom:var(--space-xs);">Price Lock Hall of Fame</h2>
+          <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">These listed offers include a price protection period. Review the full offer terms.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-md);">
+            {noIncreasePlans.slice(0, 12).map(p => (
+              <a href={`/provider/${p.providerSlug}`} class="card" style="padding:var(--space-lg);text-decoration:none;border-color:rgba(0,213,132,0.3);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-xs);">
+                  <strong style="color:var(--text-primary);">{p.providerName}</strong>
+                  <span style="color:var(--brand-green);font-weight:700;">${p.price.toFixed(2)}/mo</span>
+                </div>
+                <div style="font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:var(--space-xs);">{p.planName}</div>
+                <div style="font-size:var(--text-xs);color:var(--brand-green);">{p.priceLockNote}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- How to Protect Yourself -->
+      <div class="reveal" style="margin-bottom:var(--space-3xl);">
+        <h2 style="margin-bottom:var(--space-lg);">How to Protect Yourself From Bill Shock</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-lg);">
+          {[
+            { title: 'Always look at the standard price', body: 'Before signing up, ask: "What will I pay in month 13?" If the rep can\'t give a clear answer, find it in the broadband label — now legally required at point of sale.' },
+            { title: 'Compare price protection', body: 'Check the length of any stated price guarantee and which charges it covers.' },
+            { title: 'Set a calendar reminder 60 days out', body: 'Mark your promo expiration date and set a reminder 60 days before. That gives you time to negotiate, switch, or at minimum threaten to switch before the rate hike hits.' },
+            { title: 'Contact retention before the promo expires', body: 'ISPs have unpublished "save" offers for customers threatening to cancel. Message support and say: "My promo ends in 60 days and I\'ve seen better rates elsewhere." Ask which current offers apply to your account.' },
+            { title: 'Compare current offers before switching', body: 'Check your address, the regular rate and installation costs. A new promotional plan may not be cheaper overall.' },
+            { title: 'Read the broadband label before you sign', body: 'FCC-mandated broadband labels (required since 2024) show the promo price, standard price, contract terms, and data caps. If you weren\'t shown one, ask for it in writing.' },
+          ].map(tip => (
+            <div class="card" style="padding:var(--space-lg);">
+              <h4 style="margin-bottom:var(--space-xs);">{tip.title}</h4>
+              <p style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.7;">{tip.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="reveal" style="text-align:center;background:var(--bg-secondary);border-radius:var(--radius-xl);padding:var(--space-2xl);margin-bottom:var(--space-3xl);">
+        <h2 style="margin-bottom:var(--space-md);">Your Promo Ending Soon?</h2>
+        <p style="color:var(--text-secondary);max-width:520px;margin:0 auto var(--space-xl);">
+          Compare published offers, review the terms and request service for the plan that fits your budget.
+        </p>
+        <a href="#get-connected" class="btn btn-cta btn-lg" style="font-size:var(--text-lg);">
+          Find a Better Deal
+        </a>
+        <p style="font-size:var(--text-xs);color:var(--text-tertiary);margin-top:var(--space-md);">Compare advertised plan prices and terms.</p>
+      </div>
+
+      <!-- FAQ -->
+      <div class="reveal" style="max-width:740px;margin:0 auto;">
+        <h2 style="margin-bottom:var(--space-xl);">Frequently Asked Questions</h2>
+        {faqs.map(faq => (
+          <div class="faq-item">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </section>
+
+  <StickyCallBar text="Your promo ending? We'll find you a better deal." />
+</Base>
+
+

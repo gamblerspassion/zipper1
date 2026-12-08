@@ -1,0 +1,204 @@
+---
+import Base from '@layouts/Base.astro';
+import ProviderCard from '@components/ProviderCard.astro';
+import {getNationalAdvertisedMarket} from '@lib/commercial-market.mjs';
+import {supplementalOffers} from '@lib/supplemental-catalog.mjs';
+const nationalOptions = getNationalAdvertisedMarket();
+const additionalOptions = supplementalOffers().sort((a,b)=>Number(a.slug==='starlink')-Number(b.slug==='starlink'));
+const addressOptions = [...nationalOptions,...additionalOptions];
+import Breadcrumb from '@components/Breadcrumb.astro';
+import SearchBar from '@components/SearchBar.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import CoverageMap from '@components/CoverageMap.astro';
+import ProviderSearch from '@components/ProviderSearch.astro';
+import { getAllProviders, getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getTypeLabel } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+import { stateNames } from '@lib/providers';
+import {expansionStateDirectory as stateDirectory} from '@lib/supplemental-local.mjs';
+
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+const allProviders = getAllProviders();
+const partners = getPartnerProviders();
+const fiberProviders = allProviders.filter(p => p.types.includes('fiber'));
+const cableProviders = allProviders.filter(p => p.types.includes('cable'));
+
+const steps = [
+  { icon: '📍', title: 'Enter Your Address', desc: 'Enter your ZIP code or city to find internet options nearby.' },
+  { icon: '📊', title: 'Compare Available Providers', desc: 'Compare providers reporting service in your ZIP.' },
+  { icon: '✅', title: 'Get Connected', desc: 'Select a plan and request service at your address.' },
+];
+
+const coverageTypes = [
+  { type: 'Fiber Optic', icon: '⚡', count: fiberProviders.length, desc: `The fastest technology available. Symmetrical upload/download speeds up to 8 Gbps. Available from ${fiberProviders.slice(0, 3).map(p => p.name).join(', ')} and more.`, link: '/internet-types/fiber' },
+  { type: 'Cable Internet', icon: '📡', count: cableProviders.length, desc: `Widely available with speeds up to 1.2 Gbps download. The most common broadband technology in America.`, link: '/internet-types/cable' },
+  { type: '5G Home Internet', icon: '📱', count: allProviders.filter(p => p.types.includes('5g')).length, desc: 'No wires needed. Uses cellular 5G towers for home internet. Fast expanding in urban and suburban areas.', link: '/internet-types/5g' },
+  { type: 'Fixed Wireless', icon: '📶', count: allProviders.filter(p => p.types.includes('fixed-wireless')).length, desc: 'Uses radio towers to deliver internet without cables. Popular in suburban and semi-rural areas.', link: '/internet-types/fixed-wireless' },
+  { type: 'DSL Internet', icon: '🔌', count: allProviders.filter(p => p.types.includes('dsl')).length, desc: 'Uses existing phone lines. Available almost everywhere, but slower than cable and fiber.', link: '/internet-types/dsl' },
+  { type: 'Satellite Internet', icon: '🛰️', count: allProviders.filter(p => p.types.includes('satellite')).length, desc: 'Available nationwide, even in the most remote areas. Best for rural locations with no other options.', link: '/internet-types/satellite' },
+];
+
+const faqs=[{"question":"How do I check internet availability?","answer":"Enter your ZIP to compare partner providers reporting service near you, then select a plan and complete your service request."},{"question":"Why does service vary by address?","answer":"Network boundaries and installation requirements differ by building and street. ZIP results narrow your choices before ordering."},{"question":"How do I compare internet plans?","answer":"Search your ZIP, compare the advertised prices, speed tiers and promotion conditions, and select your preferred plan to get connected."},{"question":"How do I choose a speed?","answer":"Consider simultaneous streaming, video calls and downloads. Compare a plan that fits your household rather than paying for capacity you will not use."},{"question":"What is included in the price?","answer":"Review the offer conditions, discounts, equipment, installation and ongoing rate for the selected plan."},{"question":"How do I get connected?","answer":"Choose your preferred provider and plan and complete our service request. Our team can help arrange service at your address."}];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'Check Availability', url: 'https://internet-4-all.com/check-availability' },
+  ]),
+  generateFAQSchema(faqs),
+];
+---
+<Base
+  title={`Check Internet Availability by Address (${year})`}
+  description="Compare internet plans and advertised rates from fiber, cable, wireless and satellite providers near your ZIP. Choose a plan and get connected."
+  schema={schemas}
+  marketProviders={nationalOptions} supplementalProviders={additionalOptions}
+>
+  <StickyCallBar text="Compare internet near your ZIP" />
+
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'Check Availability' }]} />
+
+      <!-- Search-first availability workspace -->
+      <div class="address-shopping-hero availability-workspace">
+        <div class="availability-intro">
+          <p class="availability-kicker">Find your next internet plan</p>
+          <h1>Find internet at your home.</h1>
+          <p class="hero-subtitle">Search your location to see providers, compare advertised monthly prices and choose a plan.</p>
+        </div>
+        <div class="availability-search-panel">
+          <div class="availability-form-label">Your service location</div>
+          <p>Enter your ZIP or a street address with ZIP.</p>
+          <SearchBar size="large" mode="address" placeholder="Enter ZIP or address" actionLabel="Find internet" />
+          <p class="availability-note">Results show reported ZIP-area coverage. Confirm service at your exact address before ordering.</p>
+          <a class="address-help-link" href="#get-connected">Need help? Get address assistance →</a>
+        </div>
+      </div>
+
+      <!-- Live provider results when arriving with ?zip=XXXXX -->
+      <div id="ca-ps-wrap" style="display:none; margin-bottom:var(--space-3xl);">
+        <div id="ca-ps-heading" style="margin-bottom:var(--space-lg);">
+          <h2 id="ca-ps-title">Providers reporting service near you</h2>
+          <p style="color:var(--text-secondary);">Explore internet options in your ZIP area. Confirm availability at your address.</p>
+        </div>
+        <ProviderSearch
+          cityName="your area"
+          state=""
+          stateName=""
+          autoSearch
+        />
+      </div>
+
+      <!-- National shopping examples; not an address qualification -->
+      <section class="availability-provider-stage" aria-labelledby="availability-providers-heading">
+        <h2 id="availability-providers-heading">Explore internet providers</h2>
+        <p>Compare advertised plans from our fiber, cable, wireless and satellite options. Search above to narrow your choices by ZIP; exact service availability varies by address.</p>
+        <div class="availability-offer-grid">
+          {addressOptions.map(p => <div class="availability-offer-item"><ProviderCard marketProvider={p}/></div>)}
+        </div>
+        <p class="availability-provider-footnote">Starlink orders go to Starlink. We may earn a commission on qualifying purchases.</p>
+      </section>
+
+      <!-- Internet Types at Your Address -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-sm);">Types of Internet Available at Your Address</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-xl); max-width: 700px;">
+          Availability depends on your exact location. Here are the internet technologies you may find when you check your address.
+        </p>
+        <div class="grid grid-2 availability-type-list" style="gap: var(--space-lg);">
+          {coverageTypes.map(ct => (
+            <a href={ct.link} class="card" style="padding: var(--space-xl); text-decoration: none;">
+              <div class="flex items-center gap-sm" style="margin-bottom: var(--space-md);">
+                <h3 style="font-size: var(--text-lg); margin: 0;">{ct.type}</h3>
+                <span class="badge badge-blue" style="margin-left: auto; font-size: 0.65rem;">{ct.count} providers</span>
+              </div>
+              <p style="font-size: var(--text-sm); color: var(--text-secondary); margin: 0;">{ct.desc}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Mid-page CTA -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <div class="card" style="padding: var(--space-2xl); text-align: center; background: linear-gradient(135deg, rgba(0,82,255,0.08), rgba(0,213,132,0.08)); border: 1px solid var(--brand-blue);">
+          <h2 style="margin-bottom: var(--space-sm);">Can't Find Your Address?</h2>
+          <p style="color: var(--text-secondary); margin-bottom: var(--space-lg); max-width: 550px; margin-inline: auto;">
+            Need help with a new build, rural property or an address that does not appear in the search? Request assistance confirming options.
+          </p>
+          <a href="#get-connected" class="btn btn-cta btn-lg">Request address assistance</a>
+        </div>
+      </div>
+
+      <!-- Check by State -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-sm);">Check Internet Availability by State</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-xl);">
+          Browse internet providers in your state to see coverage areas, average speeds, and pricing.
+        </p>
+        <div style="column-count: 4; column-gap: var(--space-lg);">
+          {stateDirectory().map(st=>[st.state,st.name]).map(([abbr, name]) => (
+              <a href={stateDirectory().find(st=>st.state===abbr)?.path||"/internet-providers"} style="display: block; padding: var(--space-xs) 0; font-size: var(--text-sm); color: var(--text-secondary);">{name}</a>
+            ))}
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <div class="reveal availability-explainer" style="margin-bottom: var(--space-3xl);">
+        <h2 class="text-center" style="margin-bottom: var(--space-xl);">How the Internet Availability Checker Works</h2>
+        <div class="grid grid-3 availability-step-list">
+          {steps.map((step, i) => (
+            <div class="card text-center" style="padding: var(--space-xl);">
+              <div style="font-size: var(--text-xs); color: var(--brand-blue); font-weight: 700; text-transform: uppercase; margin-bottom: var(--space-xs);">Step {i + 1}</div>
+              <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-sm);">{step.title}</h3>
+              <p style="font-size: var(--text-sm); color: var(--text-secondary);">{step.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Coverage Map -->
+      <div class="reveal availability-map" style="margin-bottom: var(--space-3xl);">
+        <h2 class="text-center" style="margin-bottom: var(--space-md);">Explore reported coverage areas</h2>
+        <p class="text-center" style="color: var(--text-secondary); max-width: 640px; margin-inline: auto; margin-bottom: var(--space-xl); font-size: var(--text-sm);">
+          Toggle providers to compare coverage areas nationwide. Enter your ZIP above to compare reported service areas and advertised offers. Confirm availability at your address.
+        </p>
+        <CoverageMap height="480px" />
+        <div class="text-center" style="margin-top: var(--space-lg);">
+          <a href="/coverage-map" style="color: var(--brand-blue); font-size: var(--text-sm); font-weight: 600;">View full coverage map →</a>
+        </div>
+      </div>
+
+      <!-- Related Resources -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">Related Resources</h2>
+        <div class="grid grid-3 availability-resource-list" style="gap: var(--space-sm);">
+          <a href="/best-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Best Internet Providers</a>
+          <a href="/cheap-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Cheapest Internet Plans</a>
+          <a href="/fastest-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Fastest Internet Providers</a>
+          <a href="/internet-types" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Internet Types Explained</a>
+          <a href="/speed-test" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Internet Speed Test</a>
+          <a href="/movers" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Internet for Movers</a>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Internet Availability FAQ</h2>
+        {faqs.map(faq => (
+          <div class="faq-item">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+ const params=new URLSearchParams(location.search);
+ if(params.has('zip')||params.has('place')||params.has('addr')){const wrap=document.getElementById('ca-ps-wrap');if(wrap)wrap.style.display='';}
+</script>

@@ -1,0 +1,233 @@
+---
+import SearchBar from "@components/SearchBar.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getAllProviders, getPartnerProviders, getProvidersByType, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getMaxUpload, getTypeLabel } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+import type { Provider } from '@lib/providers';
+
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+
+
+const allProviders = getAllProviders();
+const partners = getPartnerProviders();
+const rankedProviders=allProviders;
+const topPicks=[
+{label:'Highest listed download tier',provider:[...allProviders].sort((a,b)=>getMaxSpeed(b)-getMaxSpeed(a))[0],reason:'Compare the advertised download tiers and suitable equipment.'},
+{label:'Fiber options for streaming',provider:allProviders.find(p=>p.slug==='att-fiber'),reason:'Choose a tier that fits simultaneous streaming and calls.'},
+{label:'Lowest listed guide rate',provider:[...allProviders].sort((a,b)=>getMinPrice(a)-getMinPrice(b))[0],reason:'Review the published offer terms and ongoing price.'},
+{label:'Cable options',provider:allProviders.find(p=>p.types.includes('cable')),reason:'Compare download capacity for your household.'},
+{label:'Flexible service terms',provider:allProviders.find(p=>p.contract==='No annual contract'),reason:'Review the published contract and promotion terms.'}];
+const speedTiers = [
+  { usage: 'Basic Browsing & Email', people: '1–2', speed: '25–50 Mbps', price: '$20–40/mo' },
+  { usage: 'Streaming & Social Media', people: '2–4', speed: '100–200 Mbps', price: '$40–60/mo' },
+  { usage: 'Remote Work & Video Calls', people: '3–5', speed: '200–500 Mbps', price: '$50–75/mo' },
+  { usage: 'Heavy Gaming & 4K TV', people: '4–8', speed: '500 Mbps–1 Gbps', price: '$60–100/mo' },
+  { usage: 'Smart Home & Multi-User', people: '5+', speed: '1–2 Gbps', price: '$80–120/mo' },
+];
+
+const faqs=[{"question":"How do I compare plans?","answer":"Search your ZIP, compare speed tiers and published offer prices, and select the plan that fits your home."},{"question":"What determines the total monthly cost?","answer":"Review the published offer conditions, payment discounts, equipment charges, taxes and regular rate after the introductory period."},{"question":"What speed should I choose?","answer":"Consider simultaneous streaming, work calls and large downloads. A 100–300 Mbps plan can suit many households; higher tiers can help homes with heavier concurrent use."},{"question":"Do I need a contract?","answer":"Read the service term and any promotional requirements for the provider and plan you select."},{"question":"How do I get connected?","answer":"Choose your provider and plan, then complete our service request form. Our team can help with the order and installation arrangements."}];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'Home Internet', url: 'https://internet-4-all.com/home-internet' },
+  ]),
+  generateFAQSchema(faqs),
+];
+---
+<Base
+  title="Home Internet Service — Compare Plans & Prices (2026)"
+  description="Compare home internet plans, advertised prices, speeds and terms from wired providers near you."
+  schema={schemas}
+>
+  <StickyCallBar text="Compare home internet plans and get connected" />
+
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'Home Internet' }]} />
+
+      <!-- Hero -->
+      <div class="text-center reveal conversion-landing-hero" style="margin-bottom: var(--space-3xl);">
+        
+        <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
+          Best <span class="gradient-text">Home Internet</span> Providers & Plans
+        </h1>
+        <p class="hero-subtitle" style="max-width: 720px; margin-inline: auto;">
+          Find the perfect residential internet plan for your household. We've compared speeds, prices, and coverage
+          from every major provider to help you choose the best home internet in {year}.
+        </p>
+        <div class="conversion-zip"><SearchBar size="large" placeholder="Enter ZIP code"/></div>
+        <div class="rebuild-secondary-action" style="margin-top: var(--space-xl);">
+          <a href="#get-connected" class="btn btn-cta btn-lg">Talk to an Expert</a>
+          <a href="/check-availability" class="btn btn-outline" style="margin-left: var(--space-sm);">Check My Address</a>
+        </div>
+      </div>
+
+      <!-- Category Winners -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 class="text-center" style="margin-bottom: var(--space-xl);">Our Top Home Internet Picks for {year}</h2>
+        <div class="grid grid-3 rebuild-home-picks" style="gap: var(--space-md);">
+          {topPicks.filter(tp => tp.provider).map(tp => (
+            <div class="card" style="padding: var(--space-lg); border-top: 3px solid var(--brand-blue);">
+              <div class="badge badge-blue" style="margin-bottom: var(--space-sm); font-size: 0.6rem;">{tp.label}</div>
+              <div class="rebuild-pick-brand">{tp.provider?.logo && <img src={tp.provider.logo} alt="" width="126" height="46" loading="lazy"/>}<h3 style="margin-bottom: var(--space-xs);">{tp.provider?.name}</h3></div>
+              <div class="flex gap-sm" style="margin-bottom: var(--space-sm);">
+                {tp.provider?.types.map(t => <span class={`tag tag-${t}`} style="font-size:0.55rem;">{getTypeLabel(t)}</span>)}
+              </div>
+              <div class="grid grid-2" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap: var(--space-xs); margin-bottom: var(--space-sm);">
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary);">
+                  Speeds to <strong style="color: var(--text-primary);">{formatSpeed(getMaxSpeed(tp.provider!))}</strong>
+                </div>
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary);">
+                  From <strong style="color: var(--brand-green);">{formatPrice(getMinPrice(tp.provider!))}/mo</strong>
+                </div>
+              </div>
+              <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-bottom: var(--space-md);">{tp.reason}</p>
+              <a href="#get-connected" class="btn btn-cta btn-sm" style="width: 100%; text-align: center;">
+                Get This Plan
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Full Rankings Table -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-sm);">All Home Internet Providers Ranked ({year})</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">Compare participating residential internet providers by advertised speed, price and plan terms. Partners listed first.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Provider</th>
+                <th>Types</th>
+                <th>Max Speed</th>
+                <th>Starting Price</th>
+                <th>Reported ZIP areas</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rankedProviders.map((p, i) => (
+                <tr>
+                  <td><strong>{i + 1}</strong></td>
+                  <td>
+                    <a href={`/provider/${p.slug}`} style="font-weight: 600;">{p.name}</a>
+                    {p.isPartner && <span class="badge badge-green" style="font-size:0.5rem;margin-left:4px;">Partner</span>}
+                  </td>
+                  <td>{p.types.map(t => getTypeLabel(t)).join(', ')}</td>
+                  <td>{formatSpeed(getMaxSpeed(p))}</td>
+                  <td style="color: var(--brand-green); font-weight: 700;">{formatPrice(getMinPrice(p))}/mo</td>
+                  <td>{p.zipCount?.toLocaleString()}</td>
+                  <td><a href="#get-connected" class="btn btn-cta btn-sm">Get Plan</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Speed Guide -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-sm);">Home Internet Speed Guide: How Much Do You Need?</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">
+          Use this chart to find the right speed tier for your household. Larger homes need faster plans.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Usage Type</th>
+                <th>People</th>
+                <th>Recommended Speed</th>
+                <th>Typical Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {speedTiers.map(tier => (
+                <tr>
+                  <td style="font-weight: 600;">{tier.usage}</td>
+                  <td>{tier.people}</td>
+                  <td style="color: var(--brand-blue); font-weight: 600;">{tier.speed}</td>
+                  <td>{tier.price}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="card" style="padding: var(--space-lg); margin-top: var(--space-lg); text-align: center; background: var(--surface-2);">
+          <p style="margin-bottom: var(--space-sm);">Not sure what speed you need? Our experts will analyze your household and recommend the perfect plan.</p>
+          <a href="#get-connected" class="btn btn-cta">Get a Free Speed Recommendation</a>
+        </div>
+      </div>
+
+      <!-- Internet Types for Home -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">Types of Home Internet Connections</h2>
+        <div class="grid grid-2" style="gap: var(--space-md);">
+          <a href="/internet-types/fiber" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">Fiber Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin: 0;">The gold standard. Symmetrical speeds up to 8 Gbps, lowest latency. Available from AT&T Fiber, Frontier, EarthLink, Optimum, Brightspeed, and more.</p>
+          </a>
+          <a href="/internet-types/cable" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">Cable Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin: 0;">The most widely available broadband. Speeds up to 1.2 Gbps download. Available from Spectrum, Xfinity, Cox, Optimum, and more.</p>
+          </a>
+          <a href="/internet-types/5g" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">5G Home Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin: 0;">Fixed wireless uses a cellular connection rather than wired fiber or cable. Actual performance depends on signal and network conditions.</p>
+          </a>
+          <a href="/internet-types/dsl" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">DSL Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin: 0;">Affordable and widely available. Uses phone lines. Speeds up to 100 Mbps. Good for basic usage in areas without cable or fiber.</p>
+          </a>
+          <a href="/wireless-internet" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">Fixed Wireless</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin: 0;">No cables required. Uses radio towers to connect your home. Great for suburban and semi-rural areas. Speeds up to 1 Gbps.</p>
+          </a>
+          <a href="/internet-types/satellite" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">Satellite Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin: 0;">Available everywhere in the US, including remote areas. Starlink, Viasat, and HughesNet serve rural America.</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- Related Pages -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">Explore More</h2>
+        <div class="grid grid-3" style="gap: var(--space-sm);">
+          <a href="/providers" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">All Providers</a>
+          <a href="/compare" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Compare Plans</a>
+          <a href="/deals" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Best Deals</a>
+          <a href="/fastest-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Fastest Internet</a>
+          <a href="/cheap-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Cheap Internet</a>
+          <a href="/speed-test" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Speed Test</a>
+          <a href="/internet-for/gaming" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Best for Gaming</a>
+          <a href="/internet-for/streaming" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Best for Streaming</a>
+          <a href="/internet-for/work-from-home" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Work From Home</a>
+          <a href="/bundles" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Internet + TV Bundles</a>
+          <a href="/no-contract-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">No-Contract Plans</a>
+          <a href="/check-availability" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Check Availability</a>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Home Internet FAQ</h2>
+        {faqs.map(faq => (
+          <div class="faq-item">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </section>
+</Base>

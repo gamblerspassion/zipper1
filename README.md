@@ -1,5 +1,9 @@
-# Internet 4 ALL — verified December 3 release
+# Home Internet Match — isolated development source
 
-The exact deployment-only source is stored as ordered ZIP parts in `.release-transfer/` and independently checksum-verified by the build script. The existing Netlify project builds this archive in-place. Original production history remains preserved on `i4a-production-backup-2026-12-03`. This packaging avoids the GitHub Actions account billing lock.
+Normal Astro source tree reconstructed from the verified Phase One baseline. This is NOT a production-ready domain or release. Original UI and commercial data are retained; branding and new publication policy follow separately.
 
-Run `bash .release-transfer/build.sh` from the repository root to build a noindex local preview. Netlify production enables the approved publication ledger through `netlify.toml`.
+Node 22: npm ci; npm run prebuild; npm run validate:commercial; npm run validate:geographic; npm run build.
+
+Generated public/data/markets and public/maps/markets are gitignored and recreated by the compiler. The detailed research files are retained as source inputs. Preview output is noindex and has no legacy sitemap/redirect file. Legacy analytics and live order dispatch are disabled. Do not attach or publish this branch before new-site launch acceptance. No original website configuration should be reused.
+
+Phase One evidence: docs/home-internet-match-phase-one.md.

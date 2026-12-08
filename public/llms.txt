@@ -1,0 +1,29 @@
+# Internet 4 ALL
+
+> Compare residential home internet plans and request service for your address. Shopping is free; Internet 4 ALL may receive compensation from providers.
+
+## Shopping
+- [Home internet plans](https://internet-4-all.com/)
+- [Check availability by ZIP](https://internet-4-all.com/check-availability/)
+- [Provider directory](https://internet-4-all.com/providers/)
+- [City and state guides](https://internet-4-all.com/internet-providers/)
+- [Compare plans](https://internet-4-all.com/compare/)
+- [Internet deals](https://internet-4-all.com/deals/)
+- [Buying guides](https://internet-4-all.com/blog/)
+- [Methodology](https://internet-4-all.com/methodology/)
+
+## Commercial provider guides
+- [T-Mobile Fiber](https://internet-4-all.com/provider/tmobile-fiber/)
+- [Frontier](https://internet-4-all.com/provider/frontier/)
+- [Kinetic](https://internet-4-all.com/provider/kinetic/)
+- [AT&T Fiber](https://internet-4-all.com/provider/att-fiber/)
+- [Brightspeed](https://internet-4-all.com/provider/brightspeed/)
+- [Verizon Fios](https://internet-4-all.com/provider/verizon-fios/)
+- [Spectrum](https://internet-4-all.com/provider/spectrum/)
+- [Optimum](https://internet-4-all.com/provider/optimum/)
+- [Xfinity](https://internet-4-all.com/provider/xfinity/)
+- [Starlink](https://internet-4-all.com/provider/starlink/)
+- [T-Mobile Home Internet](https://internet-4-all.com/provider/tmobile-5g/)
+- [AT&T Internet Air](https://internet-4-all.com/provider/att-air/)
+
+ZIP reports identify potential local service, not guaranteed address-level eligibility. See current provider pages for advertised prices, plan terms and availability. Starlink orders go directly to Starlink. Other participating products use the existing service-request process.

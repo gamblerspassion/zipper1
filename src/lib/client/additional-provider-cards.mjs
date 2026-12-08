@@ -1,0 +1,15 @@
+import {loadResearch} from './fin-research-panel.mjs';
+import {logoDevFallback,initialsLogo,LOGO_DEV_PUBLISHABLE_KEY} from '../provider-branding.mjs';
+import {additionalProviderRows,cardModel} from '../additional-provider-model.mjs';
+import './additional-provider-cards.css';
+export {additionalProviderRows};
+let referenceRequest;
+function loadReferences(){return referenceRequest??=fetch('/data/markets/provider-references.json').then(r=>{if(!r.ok)throw Error('Provider references unavailable');return r.json();}).catch(e=>{referenceRequest=null;throw e;});}
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
+function logoFor(model){const img=el('img',null,'additional-provider-logo');img.alt='';img.width=76;img.height=40;img.loading='lazy';const b=model.brand,fallback=initialsLogo(b),remote=logoDevFallback(b,LOGO_DEV_PUBLISHABLE_KEY);let stage=b[0]?0:1;img.addEventListener('error',()=>{if(stage===0&&remote){stage=1;img.src=remote;}else if(stage<2){stage=2;img.src=fallback;}});img.src=b[0]?`/${b[0]}-logo.webp`:remote||fallback;return img;}
+export function renderProviderModels(container,models,location){const grid=el('div',null,'additional-provider-grid');for(const m of models){const card=el('article',null,'additional-provider-card');card.dataset.providerKey=m.key;
+ const top=el('div',null,'additional-provider-brand'),info=el('div',null,'additional-provider-info');info.append(el('h4',m.name),el('p',m.types,'additional-provider-tech'));top.append(logoFor(m),info);card.append(top);
+ const rates=el('div',null,'additional-provider-rates');if(m.plans.length){for(const p of m.plans){const rate=el('div',null,'additional-provider-plan');rate.append(el('span',p.name),el('strong',p.price));rates.append(rate);}const notes=[...new Set(m.plans.map(p=>[p.terms,p.scope].filter(Boolean).join(' · ')))];rates.append(el('small',notes.length===1?notes[0]:m.plans.map(p=>p.name+': '+[p.terms,p.scope].filter(Boolean).join(' · ')).join('; '),'additional-provider-scope'));}else{rates.append(el('strong',m.price||'Check plans & pricing'),el('small',m.price?(m.scope||'Published example'):'Visit provider for current plans','additional-provider-scope'));}card.append(rates);
+ const a=el('a','Order Now','additional-provider-link');a.href=m.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Order internet from '+m.name+' (opens in a new tab)');card.append(a);grid.append(card);}
+ container.replaceChildren();container.hidden=!models.length;if(!models.length)return;container.append(el('h3','Network reports for '+location),el('p','Additional providers reporting service in this area. Published plans are examples; check exact address, current rates and terms with the provider.'),grid);}
+export async function renderAdditionalProviders(container,zip,active=[]){if(!/^\d{5}$/.test(zip))return;try{const [research,refs]=await Promise.all([loadResearch(zip),loadReferences()]);renderProviderModels(container,additionalProviderRows(research,refs,active).map(cardModel).filter(Boolean),'ZIP '+zip);}catch{/* Primary offers remain available. */}}

@@ -1,0 +1,108 @@
+---
+import {stateDirectory} from '@lib/market-context.mjs';
+const footerStates=stateDirectory().filter(st=>['CA','TX','FL','NY','IL','PA','OH','GA','NC','MI','NJ','VA','WA','AZ','CO'].includes(st.state));
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-lead">
+      <div class="footer-lead-copy">
+        <span class="footer-eyebrow">INTERNET FOR YOUR HOME</span>
+        <h2>Compare internet plans near you</h2>
+        <p>Explore local providers, speeds and monthly prices.</p>
+      </div>
+      <a href="/zip-results/" data-shop-internet class="btn btn-primary footer-search-cta" data-event="shop-internet" data-event-category="conversion" data-event-label="footer-shop">Search <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="logo" aria-label="Internet 4 ALL Home">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 52" fill="none" role="img" aria-label="Internet 4 ALL" class="logo-svg" width="150" height="52" style="height:64px;width:auto;display:block;filter:brightness(0) invert(1);">
+            <defs>
+              <linearGradient id="fPinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#28577d"/>
+                <stop offset="50%" style="stop-color:#28577d"/>
+                <stop offset="100%" style="stop-color:#28577d"/>
+              </linearGradient>
+              <linearGradient id="fTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" style="stop-color:#28577d"/>
+                <stop offset="50%" style="stop-color:#28577d"/>
+                <stop offset="100%" style="stop-color:#28577d"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(2, 1)">
+              <path d="M24 3C16.3 3 10 9.3 10 17c0 10.5 14 28 14 28s14-17.5 14-28c0-7.7-6.3-14-14-14z" fill="url(#fPinGrad)"/>
+              <circle cx="24" cy="17" r="2.5" fill="white"/>
+              <path d="M19.2 13.5a6.5 6.5 0 0 1 9.6 0" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <path d="M16.6 11a10 10 0 0 1 14.8 0" stroke="white" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7"/>
+            </g>
+            <text x="60" y="20" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="0.5" fill="url(#fTextGrad)">INTERNET</text>
+            <text x="60" y="38" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="900" letter-spacing="-0.5" fill="#0A0E1E">4 ALL</text>
+          </svg>
+        </a>
+        <p>Compare home internet providers, plans and prices across the United States.</p>
+        <p class="footer-hours">Available 7 days a week</p>
+      </div>
+
+      <details open data-mobile-collapse class="footer-col footer-disclosure"><summary><h4>Find Internet</h4></summary>
+        <a href="/check-availability">Check Availability</a>
+        <a href="/providers">Compare Providers</a>
+        <a href="/best-internet">Best Internet</a>
+        <a href="/fastest-internet">Fastest Plans</a>
+        <a href="/cheap-internet">Budget Options</a>
+        <a href="/affordable-internet">Affordable Plans</a>
+        <a href="/no-contract-internet">No-Contract Plans</a>
+        <a href="/low-income-internet">Income Programs</a>
+        <a href="/deals">Current Deals</a>
+        <a href="/compare">Compare Plans</a>
+      </details>
+
+      <details open data-mobile-collapse class="footer-col footer-disclosure"><summary><h4>Internet Types</h4></summary>
+        <a href="/internet-types/fiber">Fiber Internet</a>
+        <a href="/internet-types/cable">Cable Internet</a>
+        <a href="/internet-types/5g">5G Home Internet</a>
+        <a href="/internet-types/dsl">DSL Internet</a>
+        <a href="/internet-types/satellite">Satellite Internet</a>
+        <a href="/wireless-internet">Wireless Internet</a>
+        <a href="/broadband-internet">Broadband Internet</a>
+        <a href="/coverage-map">Coverage Map</a>
+        <a href="/provider/starlink/">Starlink</a>
+        <a href="/provider/tmobile-5g/">T-Mobile Home Internet</a>
+        <a href="/provider/att-air/">AT&amp;T Internet Air</a>
+        <a href="/business-internet">Business Internet</a>
+        <a href="/bundles">Internet Bundles</a>
+      </details>
+
+      <details open data-mobile-collapse class="footer-col footer-disclosure"><summary><h4>Tools &amp; Resources</h4></summary>
+        <a href="/speed-test">Speed Test</a>
+        <a href="/bill-analyzer">Bill Analyzer</a>
+        <a href="/quiz">Provider Quiz</a>
+        <a href="/movers">Moving Guide</a>
+        <a href="/switch">Switch Provider</a>
+        <a href="/resources">All Resources</a>
+        <a href="/blog">Blog</a>
+        <a href="/methodology">Our Methodology</a>
+      </details>
+
+      <details open data-mobile-collapse class="footer-col footer-disclosure"><summary><h4>Company</h4></summary>
+        <a href="/about">About Us</a>
+        <a href="/why-us">Why Choose Us</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/privacy#do-not-sell">Do Not Sell My Info</a>
+      </details>
+    </div>
+
+    <div class="footer-states-inline">
+      <span>Browse by state:</span>
+      {footerStates.map(st=><a href={st.path}>{st.state}</a>)}
+      <span class="footer-states-more"><a href="/internet-providers">All state guides</a></span>
+    </div>
+
+    <div class="footer-bottom">
+      <p><a href="https://logo.dev" target="_blank" rel="noopener noreferrer">Logos provided by Logo.dev</a>.</p>
+      <p>&copy; {year} Internet 4 ALL. All rights reserved. Internet 4 All is a Stance LLC company.</p>
+      <p>Internet 4 ALL is an independent comparison service. We may earn commissions from partner providers when you sign up through our site. <a href="/methodology">Learn more</a>.</p>
+    </div>
+  </div>
+</footer>

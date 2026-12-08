@@ -1,0 +1,31 @@
+---
+import {geographicIntelligence} from '../lib/geographic-intelligence.mjs';
+import FinEditorialResearch from './FinEditorialResearch.astro';
+import FinLocalResearch from './FinLocalResearch.astro';
+import GeographicZipEvidence from './GeographicZipEvidence.astro';
+import ProviderLocalReports from './ProviderLocalReports.astro';
+import FinGeographicMatchup from './FinGeographicMatchup.astro';
+import FinLocalContext from './FinLocalContext.astro';
+interface Props {path:string;excludeKinds?:string[];excludeTopics?:string[];}
+const {path,excludeKinds=[],excludeTopics=[]}=Astro.props;
+const data=geographicIntelligence(path,{excludeKinds,excludeTopics});
+if(!data)throw Error('Missing geographic intelligence: '+path);
+const {scope,aggregate,statewide}=data;
+const n=aggregate.network;
+const f=(v:number)=>v.toLocaleString('en-US');
+---
+<section class="geo-intelligence" aria-label="Geographic network intelligence">
+ <div class="geo-selected-zip" data-zips={scope.zips.join(',')} hidden><p>Selected service ZIP: <strong></strong>. This guide covers associated ZIP areas; compare plans in your exact ZIP or check your street address.</p><a class="geo-exact-plans" href="/zip-results/">Compare plans in selected ZIP</a> · <a class="geo-address-check" href="/check-availability">Check availability at your address</a></div>
+ {n.measured>0&&!scope.provider&&!statewide&&<div class="geo-snapshot"><h3>Compare connection options across this guide</h3><p>Direct December 2025 network reports cover {f(n.measured)} of {f(aggregate.total)} associated ZIP areas. These counts describe ZIP areas, not households or exact neighborhood boundaries.</p><p>{f(n.thresholds.fiber25)} ZIP areas have at least one fiber network reporting a footprint of 25% or more; {f(n.thresholds.cable25)} have a cable network meeting that threshold. {f(n.thresholds.wireless25)} have a fixed wireless network meeting it. The same ZIP may appear in more than one group.</p></div>}
+ <GeographicZipEvidence scope={scope}/>
+ <ProviderLocalReports scope={scope}/>
+ <FinGeographicMatchup scope={scope} projection={data}/>
+ <FinLocalContext scope={scope} projection={data}/>
+ <FinEditorialResearch zips={scope.zips} path={scope.path} provider={scope.provider} statewide={statewide} excludeKinds={excludeKinds} excludeTopics={excludeTopics} projection={data}/>
+ {!scope.provider&&<FinLocalResearch zips={scope.zips} statewide={statewide} projection={data.networkPresentation}/>}
+</section>
+<style>.geo-intelligence{margin-block:1rem;min-width:0}.geo-snapshot{padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);overflow-wrap:anywhere}</style>
+
+<script>
+const zip=new URLSearchParams(location.search).get('zip');if(zip&&/^\d{5}$/.test(zip)){document.querySelectorAll<HTMLElement>('.geo-selected-zip').forEach(box=>{if(!box.dataset.zips?.split(',').includes(zip))return;const exact=box.querySelector<HTMLAnchorElement>('.geo-exact-plans'),address=box.querySelector<HTMLAnchorElement>('.geo-address-check'),label=box.querySelector('strong');if(!exact||!address||!label)return;exact.href=document.querySelector('[data-geographic-offers]')?'#local-offer-entry':'/zip-results/?zip='+zip;address.href='/check-availability?zip='+zip;label.textContent=zip;box.hidden=false;});}
+</script>

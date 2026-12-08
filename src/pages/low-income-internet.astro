@@ -1,0 +1,60 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import {generateBreadcrumbSchema,generateFAQSchema} from '@lib/utils';
+const monthYear=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const programs=[
+ {name:'Xfinity Internet Essentials',url:'https://www.xfinity.com/learn/internet-service/internet-essentials',note:'Check household qualification, available tiers and equipment terms.'},
+ {name:'Access from AT&T',url:'https://www.att.com/internet/access/',note:'Ask about income eligibility, service technology and the qualifying plan at your address.'},
+ {name:'Spectrum Internet Assist',url:'https://www.spectrum.com/internet/spectrum-internet-assist',note:'Review the qualifying assistance programs and available service tiers.'},
+ {name:'Cox Connect2Compete',url:'https://www.cox.com/residential/internet/connect2compete.html',note:'Review school and household eligibility requirements.'},
+ {name:'Mediacom Connect2Compete',url:'https://www.mediacomc2c.com/',note:'Confirm eligibility and service availability directly.'}
+];
+const faqs=[
+ {question:'Is the Affordable Connectivity Program still available?',answer:'No. The FCC ended the ACP on June 1, 2024. Lifeline is a separate program with different eligibility rules.'},
+ {question:'How much is the Lifeline discount?',answer:'Eligible households can receive up to $9.25 per month, or up to $34.25 on qualifying Tribal lands, through participating providers.'},
+ {question:'Can I combine Lifeline with a low-cost internet plan?',answer:'Ask the provider whether the specific plan participates in Lifeline and whether the discounts can be combined. Do not assume all reduced-cost plans qualify.'},
+ {question:'Can I get internet for free?',answer:'Some local organizations, schools or providers may offer qualifying programs. Free home service is not guaranteed; check eligibility and the complete monthly cost.'}
+];
+const schema=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com/'},{name:'Low-income internet',url:'https://internet-4-all.com/low-income-internet'}]),generateFAQSchema(faqs)];
+---
+<Base title="Low-Income Internet Programs | Lifeline and Affordable Plans" description="Learn how to qualify for Lifeline, find provider-specific discounted internet programs, and compare affordable home internet options." schema={schema}>
+<StickyCallBar text="Find affordable internet options"/>
+<section class="section"><div class="container">
+<Breadcrumb items={[{name:'Low-income internet'}]}/>
+<div class="commerce-hero budget-hero finish-hero"><div class="commerce-copy"><h1>Low-Income Internet and Affordable Home Internet Programs</h1>
+<p class="text-secondary">{monthYear} guide</p>
+<p>If internet costs are stretching your budget, start with federal assistance, then check provider-specific low-cost plans and regular internet offers. Eligibility, service availability and discounts vary by household and provider.</p><a href="https://www.lifelinesupport.org/how-to-qualify/" class="btn btn-cta">Check Lifeline eligibility</a> <a href="/affordable-internet/" class="btn btn-secondary">Compare budget plans</a></div><aside class="finish-hero-aside"><strong>Start with eligibility</strong><p>Review assistance requirements and low-cost plans.</p><a href="https://www.lifelinesupport.org/how-to-qualify/">Lifeline eligibility →</a></aside></div>
+<div class="grid grid-3" style="margin:var(--space-lg) 0;">
+<div class="card" style="padding:var(--space-lg);"><h2>Up to $9.25/mo</h2><p>Standard Lifeline discount</p></div>
+<div class="card" style="padding:var(--space-lg);"><h2>Up to $34.25/mo</h2><p>Lifeline on qualifying Tribal lands</p></div>
+<div class="card" style="padding:var(--space-lg);"><h2>ACP ended</h2><p>June 1, 2024</p></div>
+</div>
+<a href="https://www.lifelinesupport.org/how-to-qualify/" class="btn btn-primary">Check Lifeline eligibility</a>
+</div></section>
+<section class="section"><div class="container">
+<h2>Federal internet assistance: Lifeline</h2>
+<p>Eligible households may qualify based on income at or below 135% of the Federal Poverty Guidelines or participation in qualifying programs such as SNAP, Medicaid, SSI, federal public housing assistance or certain veterans benefits. Qualifying Tribal lands have additional eligibility categories. One benefit is available per eligible household, through participating providers.</p>
+<p><a href="https://www.lifelinesupport.org/">Official Lifeline information</a> · <a href="https://www.lifelinesupport.org/tribal-lands-benefit/">Tribal lands benefit</a> · <a href="https://www.lifelinesupport.org/companies-near-me/">Find participating providers</a></p>
+<h3 style="margin-top:var(--space-xl);">How to apply for Lifeline</h3>
+<ol class="assistance-steps"><li><strong>Check eligibility.</strong> Review the official household and income requirements before applying.</li><li><strong>Apply through the official process.</strong> Use the Lifeline support website for the application and instructions for your state. Submit any required documentation directly through the authorized process.</li><li><strong>Find a participating provider.</strong> Ask whether the specific internet plan qualifies and compare the total charge after the benefit.</li><li><strong>Complete enrollment and keep your information current.</strong> Follow your provider's instructions for maintaining eligibility and confirming your benefit.</li></ol>
+<p><a class="btn btn-primary" href="https://www.lifelinesupport.org/">Visit official Lifeline support</a></p>
+<div class="card" style="padding:var(--space-lg);margin-top:var(--space-lg);"><h3>What happened to ACP?</h3><p>The Affordable Connectivity Program ended on June 1, 2024. Do not submit personal information to sites claiming to enroll you in the ended federal benefit. <a href="https://www.fcc.gov/acp">FCC program information</a>.</p></div>
+</div></section>
+<section class="section"><div class="container">
+<h2>Provider-specific affordable internet programs</h2>
+<p>Use these official program pages to check current prices, qualification and service availability. Inclusion is informational; it does not mean we can enroll you or that a discount applies to our ordinary shopping offers.</p>
+<div class="grid grid-2">{programs.map(p=><div class="card" style="padding:var(--space-lg);"><h3>{p.name}</h3><p>{p.note}</p><a href={p.url}>Visit official program page →</a></div>)}</div>
+<h2 style="margin-top:var(--space-xl);">State and local internet assistance</h2>
+<p>State and local programs have different requirements and may change as funding changes. Ask your state broadband office, library, school or local community organization about current household programs, device lending or access to public Wi-Fi. Infrastructure grants are not automatic household discounts.</p>
+<p><a href="/internet-providers/">Explore internet options by state</a> · <a href="/affordable-internet/">Compare affordable internet plans</a></p>
+<h2 style="margin-top:var(--space-xl);">Other ways to lower your internet bill</h2>
+<p>Compare internet-only plans, avoid equipment you do not need, confirm post-promotion prices, and check your public library, school or local broadband office for connectivity resources. State and local assistance varies. Ask about all charges before committing.</p>
+<p><a href="/cheap-internet">Explore low-cost internet plans</a> · <a href="/zip-results/" data-shop-internet>Compare plans in your ZIP</a> · <a href="/movers">Internet when moving</a></p>
+<h2 style="margin-top:var(--space-xl);">Frequently asked questions</h2>
+{faqs.map(f=><details class="card" style="padding:var(--space-md);margin-bottom:var(--space-sm);"><summary>{f.question}</summary><p>{f.answer}</p></details>)}
+</div></section>
+</Base>
+
+<style>.assistance-steps{padding-left:1.5rem;margin-block:1rem;max-width:85ch}.assistance-steps li{padding:.5rem 0}</style>

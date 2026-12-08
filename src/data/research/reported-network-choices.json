@@ -1,0 +1,601 @@
+{
+  "schema": 1,
+  "period": "2025-12-31",
+  "basis": "2020 Census ZCTA",
+  "threshold": "25% of source locations using exact counts",
+  "identity": "FCC reporting entity identifier (not retail parent company)",
+  "sourceRows": 402086,
+  "national": {
+    "inventory": 41209,
+    "direct": 32765,
+    "none": 3517,
+    "one": 13074,
+    "multiple": 16174,
+    "oneWithWireless": 11503,
+    "unknown": 8444
+  },
+  "states": [
+    {
+      "state": "AK",
+      "inventory": 271,
+      "direct": 243,
+      "none": 157,
+      "one": 74,
+      "multiple": 12,
+      "oneWithWireless": 28,
+      "unknown": 28
+    },
+    {
+      "state": "AL",
+      "inventory": 828,
+      "direct": 633,
+      "none": 80,
+      "one": 221,
+      "multiple": 332,
+      "oneWithWireless": 189,
+      "unknown": 195
+    },
+    {
+      "state": "AR",
+      "inventory": 682,
+      "direct": 597,
+      "none": 80,
+      "one": 261,
+      "multiple": 256,
+      "oneWithWireless": 206,
+      "unknown": 85
+    },
+    {
+      "state": "AZ",
+      "inventory": 567,
+      "direct": 412,
+      "none": 116,
+      "one": 188,
+      "multiple": 108,
+      "oneWithWireless": 184,
+      "unknown": 155
+    },
+    {
+      "state": "CA",
+      "inventory": 2649,
+      "direct": 1758,
+      "none": 314,
+      "one": 655,
+      "multiple": 789,
+      "oneWithWireless": 635,
+      "unknown": 891
+    },
+    {
+      "state": "CO",
+      "inventory": 659,
+      "direct": 515,
+      "none": 130,
+      "one": 201,
+      "multiple": 184,
+      "oneWithWireless": 181,
+      "unknown": 144
+    },
+    {
+      "state": "CT",
+      "inventory": 436,
+      "direct": 284,
+      "none": 0,
+      "one": 3,
+      "multiple": 281,
+      "oneWithWireless": 2,
+      "unknown": 152
+    },
+    {
+      "state": "DC",
+      "inventory": 291,
+      "direct": 27,
+      "none": 0,
+      "one": 1,
+      "multiple": 26,
+      "oneWithWireless": 1,
+      "unknown": 264
+    },
+    {
+      "state": "DE",
+      "inventory": 97,
+      "direct": 67,
+      "none": 0,
+      "one": 25,
+      "multiple": 42,
+      "oneWithWireless": 25,
+      "unknown": 30
+    },
+    {
+      "state": "FL",
+      "inventory": 1486,
+      "direct": 990,
+      "none": 36,
+      "one": 228,
+      "multiple": 726,
+      "oneWithWireless": 225,
+      "unknown": 496
+    },
+    {
+      "state": "GA",
+      "inventory": 957,
+      "direct": 723,
+      "none": 28,
+      "one": 209,
+      "multiple": 486,
+      "oneWithWireless": 197,
+      "unknown": 234
+    },
+    {
+      "state": "HI",
+      "inventory": 140,
+      "direct": 91,
+      "none": 2,
+      "one": 13,
+      "multiple": 76,
+      "oneWithWireless": 8,
+      "unknown": 49
+    },
+    {
+      "state": "IA",
+      "inventory": 1039,
+      "direct": 949,
+      "none": 104,
+      "one": 484,
+      "multiple": 361,
+      "oneWithWireless": 462,
+      "unknown": 90
+    },
+    {
+      "state": "ID",
+      "inventory": 323,
+      "direct": 275,
+      "none": 83,
+      "one": 119,
+      "multiple": 73,
+      "oneWithWireless": 111,
+      "unknown": 48
+    },
+    {
+      "state": "IL",
+      "inventory": 1570,
+      "direct": 1375,
+      "none": 196,
+      "one": 516,
+      "multiple": 663,
+      "oneWithWireless": 510,
+      "unknown": 195
+    },
+    {
+      "state": "IN",
+      "inventory": 922,
+      "direct": 748,
+      "none": 34,
+      "one": 242,
+      "multiple": 472,
+      "oneWithWireless": 237,
+      "unknown": 174
+    },
+    {
+      "state": "KS",
+      "inventory": 746,
+      "direct": 695,
+      "none": 71,
+      "one": 376,
+      "multiple": 248,
+      "oneWithWireless": 342,
+      "unknown": 51
+    },
+    {
+      "state": "KY",
+      "inventory": 958,
+      "direct": 760,
+      "none": 41,
+      "one": 425,
+      "multiple": 294,
+      "oneWithWireless": 257,
+      "unknown": 198
+    },
+    {
+      "state": "LA",
+      "inventory": 717,
+      "direct": 522,
+      "none": 82,
+      "one": 206,
+      "multiple": 234,
+      "oneWithWireless": 187,
+      "unknown": 195
+    },
+    {
+      "state": "MA",
+      "inventory": 703,
+      "direct": 525,
+      "none": 5,
+      "one": 256,
+      "multiple": 264,
+      "oneWithWireless": 233,
+      "unknown": 178
+    },
+    {
+      "state": "MD",
+      "inventory": 612,
+      "direct": 462,
+      "none": 10,
+      "one": 126,
+      "multiple": 326,
+      "oneWithWireless": 122,
+      "unknown": 150
+    },
+    {
+      "state": "ME",
+      "inventory": 487,
+      "direct": 417,
+      "none": 24,
+      "one": 174,
+      "multiple": 219,
+      "oneWithWireless": 139,
+      "unknown": 70
+    },
+    {
+      "state": "MI",
+      "inventory": 1164,
+      "direct": 977,
+      "none": 63,
+      "one": 432,
+      "multiple": 482,
+      "oneWithWireless": 408,
+      "unknown": 187
+    },
+    {
+      "state": "MN",
+      "inventory": 1011,
+      "direct": 868,
+      "none": 37,
+      "one": 437,
+      "multiple": 394,
+      "oneWithWireless": 394,
+      "unknown": 143
+    },
+    {
+      "state": "MO",
+      "inventory": 1155,
+      "direct": 1019,
+      "none": 203,
+      "one": 437,
+      "multiple": 379,
+      "oneWithWireless": 373,
+      "unknown": 136
+    },
+    {
+      "state": "MS",
+      "inventory": 514,
+      "direct": 420,
+      "none": 55,
+      "one": 169,
+      "multiple": 196,
+      "oneWithWireless": 162,
+      "unknown": 94
+    },
+    {
+      "state": "MT",
+      "inventory": 404,
+      "direct": 367,
+      "none": 95,
+      "one": 247,
+      "multiple": 25,
+      "oneWithWireless": 165,
+      "unknown": 37
+    },
+    {
+      "state": "NC",
+      "inventory": 1085,
+      "direct": 826,
+      "none": 12,
+      "one": 317,
+      "multiple": 497,
+      "oneWithWireless": 297,
+      "unknown": 259
+    },
+    {
+      "state": "ND",
+      "inventory": 407,
+      "direct": 382,
+      "none": 1,
+      "one": 273,
+      "multiple": 108,
+      "oneWithWireless": 247,
+      "unknown": 25
+    },
+    {
+      "state": "NE",
+      "inventory": 613,
+      "direct": 577,
+      "none": 87,
+      "one": 273,
+      "multiple": 217,
+      "oneWithWireless": 244,
+      "unknown": 36
+    },
+    {
+      "state": "NH",
+      "inventory": 284,
+      "direct": 246,
+      "none": 0,
+      "one": 57,
+      "multiple": 189,
+      "oneWithWireless": 54,
+      "unknown": 38
+    },
+    {
+      "state": "NJ",
+      "inventory": 716,
+      "direct": 587,
+      "none": 1,
+      "one": 121,
+      "multiple": 465,
+      "oneWithWireless": 112,
+      "unknown": 129
+    },
+    {
+      "state": "NM",
+      "inventory": 425,
+      "direct": 365,
+      "none": 144,
+      "one": 187,
+      "multiple": 34,
+      "oneWithWireless": 154,
+      "unknown": 60
+    },
+    {
+      "state": "NV",
+      "inventory": 254,
+      "direct": 178,
+      "none": 45,
+      "one": 70,
+      "multiple": 63,
+      "oneWithWireless": 63,
+      "unknown": 76
+    },
+    {
+      "state": "NY",
+      "inventory": 2211,
+      "direct": 1742,
+      "none": 9,
+      "one": 650,
+      "multiple": 1083,
+      "oneWithWireless": 533,
+      "unknown": 469
+    },
+    {
+      "state": "OH",
+      "inventory": 1435,
+      "direct": 1181,
+      "none": 50,
+      "one": 488,
+      "multiple": 643,
+      "oneWithWireless": 480,
+      "unknown": 254
+    },
+    {
+      "state": "OK",
+      "inventory": 767,
+      "direct": 656,
+      "none": 147,
+      "one": 285,
+      "multiple": 224,
+      "oneWithWireless": 269,
+      "unknown": 111
+    },
+    {
+      "state": "OR",
+      "inventory": 487,
+      "direct": 423,
+      "none": 83,
+      "one": 173,
+      "multiple": 167,
+      "oneWithWireless": 137,
+      "unknown": 64
+    },
+    {
+      "state": "PA",
+      "inventory": 2152,
+      "direct": 1741,
+      "none": 59,
+      "one": 617,
+      "multiple": 1065,
+      "oneWithWireless": 554,
+      "unknown": 411
+    },
+    {
+      "state": "RI",
+      "inventory": 91,
+      "direct": 78,
+      "none": 2,
+      "one": 7,
+      "multiple": 69,
+      "oneWithWireless": 7,
+      "unknown": 13
+    },
+    {
+      "state": "SC",
+      "inventory": 534,
+      "direct": 419,
+      "none": 0,
+      "one": 134,
+      "multiple": 285,
+      "oneWithWireless": 122,
+      "unknown": 115
+    },
+    {
+      "state": "SD",
+      "inventory": 394,
+      "direct": 371,
+      "none": 10,
+      "one": 266,
+      "multiple": 95,
+      "oneWithWireless": 213,
+      "unknown": 23
+    },
+    {
+      "state": "TN",
+      "inventory": 789,
+      "direct": 621,
+      "none": 5,
+      "one": 154,
+      "multiple": 462,
+      "oneWithWireless": 124,
+      "unknown": 168
+    },
+    {
+      "state": "TX",
+      "inventory": 2644,
+      "direct": 1957,
+      "none": 309,
+      "one": 536,
+      "multiple": 1112,
+      "oneWithWireless": 505,
+      "unknown": 687
+    },
+    {
+      "state": "UT",
+      "inventory": 347,
+      "direct": 292,
+      "none": 30,
+      "one": 162,
+      "multiple": 100,
+      "oneWithWireless": 145,
+      "unknown": 55
+    },
+    {
+      "state": "VA",
+      "inventory": 1231,
+      "direct": 889,
+      "none": 62,
+      "one": 359,
+      "multiple": 468,
+      "oneWithWireless": 299,
+      "unknown": 342
+    },
+    {
+      "state": "VT",
+      "inventory": 302,
+      "direct": 256,
+      "none": 12,
+      "one": 80,
+      "multiple": 164,
+      "oneWithWireless": 78,
+      "unknown": 46
+    },
+    {
+      "state": "WA",
+      "inventory": 721,
+      "direct": 586,
+      "none": 149,
+      "one": 238,
+      "multiple": 199,
+      "oneWithWireless": 213,
+      "unknown": 135
+    },
+    {
+      "state": "WI",
+      "inventory": 886,
+      "direct": 770,
+      "none": 71,
+      "one": 416,
+      "multiple": 283,
+      "oneWithWireless": 396,
+      "unknown": 116
+    },
+    {
+      "state": "WV",
+      "inventory": 852,
+      "direct": 725,
+      "none": 105,
+      "one": 414,
+      "multiple": 206,
+      "oneWithWireless": 219,
+      "unknown": 127
+    },
+    {
+      "state": "WY",
+      "inventory": 194,
+      "direct": 178,
+      "none": 78,
+      "one": 72,
+      "multiple": 28,
+      "oneWithWireless": 55,
+      "unknown": 16
+    }
+  ],
+  "examples": [
+    {
+      "zip": "99501",
+      "name": "Anchorage",
+      "state": "AK",
+      "reporter": "GCI Communication Corp.",
+      "wirelessIdentities": 2
+    },
+    {
+      "zip": "35006",
+      "name": "North Johns",
+      "state": "AL",
+      "reporter": "Spectrum",
+      "wirelessIdentities": 2
+    },
+    {
+      "zip": "71603",
+      "name": "Pine Bluff",
+      "state": "AR",
+      "reporter": "Pine Bluff Cable TV",
+      "wirelessIdentities": 2
+    },
+    {
+      "zip": "85020",
+      "name": "Phoenix",
+      "state": "AZ",
+      "reporter": "Cox Communications",
+      "wirelessIdentities": 4
+    },
+    {
+      "zip": "90005",
+      "name": "Los Angeles",
+      "state": "CA",
+      "reporter": "Spectrum",
+      "wirelessIdentities": 4
+    },
+    {
+      "zip": "80005",
+      "name": "Arvada",
+      "state": "CO",
+      "reporter": "Xfinity",
+      "wirelessIdentities": 3
+    },
+    {
+      "zip": "06103",
+      "name": "Hartford",
+      "state": "CT",
+      "reporter": "Xfinity",
+      "wirelessIdentities": 3
+    },
+    {
+      "zip": "20373",
+      "name": "Washington",
+      "state": "DC",
+      "reporter": "Xfinity",
+      "wirelessIdentities": 2
+    },
+    {
+      "zip": "19735",
+      "name": "Winterthur",
+      "state": "DE",
+      "reporter": "Xfinity",
+      "wirelessIdentities": 2
+    },
+    {
+      "zip": "32009",
+      "name": "Jacksonville",
+      "state": "FL",
+      "reporter": "Xfinity",
+      "wirelessIdentities": 2
+    }
+  ]
+}

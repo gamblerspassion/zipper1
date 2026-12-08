@@ -1,0 +1,427 @@
+---
+import Base from '@layouts/Base.astro';
+import SupplementalShopping from '@components/SupplementalShopping.astro';
+import {supplementalOffers} from '@lib/supplemental-catalog.mjs';
+const supplemental=supplementalOffers();
+import SearchBar from '@components/SearchBar.astro';
+import ShoppingGeography from '@components/ShoppingGeography.astro';
+import ProviderCard from '@components/ProviderCard.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getNationalAdvertisedMarket } from '@lib/commercial-market.mjs';
+import { homeStateDirectory,homeNetworkSnapshot } from '@lib/homepage-shopping.mjs';
+import { generateFAQSchema } from '@lib/utils';
+import { stateNames } from '@lib/providers';
+
+const partners = getNationalAdvertisedMarket();
+const topProviders = partners;
+const entryOffers=partners.flatMap(p=>p.offers).filter(o=>Number.isFinite(o.monthlyPrice)&&o.monthlyPrice>0).sort((a,b)=>a.monthlyPrice-b.monthlyPrice);
+const gigOffer=entryOffers.find(o=>o.technology==='fiber'&&o.downloadMbps===1000);
+const displayMonthly=(n:number)=>'$'+n.toFixed(2).replace(/\.00$/,'')+'/mo';
+const heroLogos = [...partners,...supplemental];
+const allStates=homeStateDirectory(stateNames);
+const network=homeNetworkSnapshot();
+
+const faqs = [
+  {
+    "question": "What is the cheapest internet provider available?",
+    "answer": "The lowest suitable price depends on your ZIP, the service address and offer eligibility. Compare the advertised rate, promotion length, equipment fees and ongoing price. A lower-speed plan can be a better value if you don't need gigabit service. Check your ZIP to narrow the options."
+  },
+  {
+    "question": "Which internet providers offer the fastest speeds?",
+    "answer": "Fiber providers offer multi-gigabit plans in some markets, and cable also offers gigabit-class service. Check which speed tiers your address qualifies for; the fastest advertised tier is not available everywhere. For heavy uploads or remote work, compare upload speeds as well as downloads."
+  },
+  {
+    "question": "Which internet providers have no data caps?",
+    "answer": "Data policies depend on the provider, market and plan. Ask whether the plan includes unlimited data, an allowance or an additional charge for unlimited data. Heavy streaming households should check this before ordering."
+  },
+  {
+    "question": "How do I switch internet providers without downtime?",
+    "answer": "Arrange installation at your service address before canceling your current service. Test the new connection, then cancel the old plan and return its equipment. Ask about contract and termination requirements so an introductory offer does not cost more than expected."
+  },
+  {
+    "question": "How much internet speed do I need for streaming and gaming?",
+    "answer": "A household with a few devices and HD streaming may be comfortable with 100–300 Mbps. Multiple simultaneous 4K streams, large downloads and several work-from-home users may benefit from more capacity. Gaming depends heavily on latency and connection stability; check upload speed if you stream or share large files."
+  },
+  {
+    "question": "What is the difference between fiber and cable internet?",
+    "answer": "Fiber carries data through optical fibers and often offers high upload speeds. Cable uses coaxial infrastructure and may offer much faster downloads than uploads. Both can be useful for streaming, gaming and home offices; compare the actual plan and equipment available at your address."
+  },
+  {
+    "question": "Can I get internet service without a contract?",
+    "answer": "Some plans are month-to-month; others may have a minimum term or promotional conditions. Before choosing, ask about termination fees, equipment returns and how the price changes after a promotion."
+  },
+  {
+    "question": "Do internet providers charge installation fees?",
+    "answer": "Installation charges depend on the provider and service address. Some eligible homes can self-install, while others need a technician. Ask whether the quoted price includes equipment and installation before requesting service."
+  },
+  {
+    "question": "How does Internet 4 ALL work — is it really free?",
+    "answer": "Search by ZIP to compare wired providers reporting service nearby. We can help you request service from our partner providers where available. Our comparison assistance is free; the provider determines service charges, eligibility and installation."
+  },
+  {
+    "question": "How do you select internet providers?",
+    "answer": "Our shopping listings focus on the wired provider programs we can help you request. We use reported geographic service evidence and advertised plan information to show relevant options. Other providers may serve your home. A ZIP result does not establish street-address eligibility."
+  }
+];
+---
+<Base
+  title="Internet Providers Near Me — Cheap High Speed Internet"
+  description="Compare fiber and cable internet providers near you. Explore plans, check your ZIP and request help confirming service at your address."
+  marketProviders={partners} supplementalProviders={supplemental}
+  ogImage="/OG-Image.png"
+  schema={[generateFAQSchema(faqs), { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://internet-4-all.com/' }] }]}
+>
+  <!-- Hero -->
+  <section class="hero-clean home-conversion-hero">
+    <div class="hero-background"></div>
+    <div class="container">
+      <div class="home-hero-grid"><div class="home-hero-copy"><div class="hero-center reveal">
+        <h1 class="hero-title">
+          Find internet plans <span class="gradient-text">near you.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Compare local providers and prices. 1 Gig fiber from {displayMonthly(gigOffer.monthlyPrice)} in qualifying markets.
+        </p>
+      </div>
+
+      <!-- Search Bar (centered, prominent) -->
+      <div class="hero-search reveal" style="margin-bottom: var(--space-xl);">
+        <SearchBar size="large" placeholder="Enter ZIP code" actionLabel="Find plans" exactShopping />
+
+      </div>
+
+      <a class="home-browse-link" href="/internet-providers/">Browse by location →</a></div><div class="home-map-link"><ShoppingGeography /></div></div>
+    </div>
+  </section>
+  <!-- Top Providers -->
+  <section class="section home-shopping" id="compare-providers" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="text-center reveal home-offer-heading">
+        <h2>Explore Internet Providers</h2>
+        <p class="section-subtitle" style="max-width: 550px;">Compare our internet provider options. Advertised plans and prices vary by service address and offer eligibility.</p>
+      </div>
+      <div class="flex flex-col gap-md" style="margin-top: var(--space-2xl);">
+        {topProviders.slice(0,4).map((p, i) => (
+          <div class="reveal" style={`transition-delay: ${i * 80}ms;`}>
+            <ProviderCard
+              marketProvider={p}
+            />
+          </div>
+        ))}
+        {topProviders.length>4&&<details open class="mobile-provider-more"><summary>Compare {topProviders.length-4} more providers</summary><div class="flex flex-col gap-md">
+        {topProviders.slice(4).map((p, i) => (
+          <div class="reveal" style={`transition-delay: ${(i+4) * 80}ms;`}>
+            <ProviderCard
+              marketProvider={p}
+            />
+          </div>
+        ))}
+        </div></details>}
+      </div>
+      <SupplementalShopping options={supplemental} title="Wireless & satellite options"/>
+      <div class="text-center" style="margin-top: var(--space-xl);">
+        <a href="/providers" class="btn btn-secondary btn-lg">View All Providers →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section home-network" aria-labelledby="home-network-title"><div class="container">
+    <h2 id="home-network-title">Explore internet coverage across the country</h2>
+    <p>Start with your ZIP to compare local options. Our December 2025 FCC-derived research describes reported networks across {network.measured.toLocaleString('en-US')} ZIP areas.</p>
+    <div class="home-network-grid">{network.rows.map(row=><a class="card" href={row.path}><strong>{row.count.toLocaleString('en-US')}</strong><h3>{row.label}</h3><p>ZIP areas where an individual reported network reaches at least 25% of source locations.</p><span>Explore {row.label.toLowerCase()} →</span></a>)}</div>
+    <p class="text-sm text-secondary">The ZIP counts describe separate technology reports, not a count of homes or confirmation of your address. <a href="/methodology/">Research methodology</a> · <a href="/providers/#provider-references">Browse other provider references</a></p>
+  </div></section>
+
+  <!-- What brings you here? (Trigger Grid) -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>What's Your Situation?</h2>
+        <p class="section-subtitle">Select your scenario below — find guidance for your next step</p>
+      </div>
+      <div class="trigger-grid" style="margin-top: var(--space-2xl);">
+        <a href="/movers" class="trigger-card trigger-card--moving reveal reveal-delay-1">
+          <div class="trigger-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h4>I'm Moving</h4>
+          <p>Get internet set up at your new place before you arrive</p>
+          <div class="card-meta">Check service before moving day</div>
+        </a>
+        <a href="/switch" class="trigger-card trigger-card--switch reveal reveal-delay-2">
+          <div class="trigger-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h4>I Need Faster Internet</h4>
+          <p>Compare faster plans or switch to a different provider</p>
+          <div class="card-meta">Compare speeds and plan terms</div>
+        </a>
+        <a href="/deals" class="trigger-card trigger-card--price reveal reveal-delay-3">
+          <div class="trigger-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <h4>My Bill Is Too High</h4>
+          <p>Compare the ongoing price and speeds of available alternatives</p>
+          <div class="card-meta">Compare promotions and monthly costs</div>
+        </a>
+        <a href="#get-connected" class="trigger-card trigger-card--disconnected reveal reveal-delay-4">
+          <div class="trigger-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M10.54 15.1a6 6 0 012.92 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+          </div>
+          <h4>I Need Internet ASAP</h4>
+          <p>Check options and ask about the earliest available installation</p>
+          <div class="card-meta">Confirm installation at your address</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Consumer buying guidance -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>What to Check Before You Order</h2>
+        <p class="section-subtitle">Three details that make comparing internet plans easier</p>
+      </div>
+      <div style="margin-top: var(--space-2xl); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-lg);">
+        <div class="reveal reveal-delay-1">
+          <div style="background: var(--bg-secondary); padding: var(--space-lg); border-radius: var(--radius-lg); display: flex; flex-direction: column; height: 100%;">
+            <div style="display: flex; gap: 0.25rem; margin-bottom: var(--space-md);">
+              <span style="color: var(--brand-blue); font-size: 1.25rem;" aria-hidden="true">✓</span>
+            </div>
+            <p style="flex: 1; margin-bottom: var(--space-md);">Ask when the introductory rate expires and what the regular bill will be. Include equipment, installation and any discounts when comparing total cost.</p>
+            <div>
+              <p style="font-weight: 600; margin-bottom: 0.25rem;">Understand the full price</p>
+              <p style="font-size: var(--text-sm); color: var(--text-tertiary);">Monthly rate and fees</p>
+            </div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <div style="background: var(--bg-secondary); padding: var(--space-lg); border-radius: var(--radius-lg); display: flex; flex-direction: column; height: 100%;">
+            <div style="display: flex; gap: 0.25rem; margin-bottom: var(--space-md);">
+              <span style="color: var(--brand-blue); font-size: 1.25rem;" aria-hidden="true">✓</span>
+            </div>
+            <p style="flex: 1; margin-bottom: var(--space-md);">Consider the number of people streaming, working or gaming at the same time. Compare upload speed and download speed, not just the largest advertised number.</p>
+            <div>
+              <p style="font-weight: 600; margin-bottom: 0.25rem;">Choose the right speed</p>
+              <p style="font-size: var(--text-sm); color: var(--text-tertiary);">Household usage</p>
+            </div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3">
+          <div style="background: var(--bg-secondary); padding: var(--space-lg); border-radius: var(--radius-lg); display: flex; flex-direction: column; height: 100%;">
+            <div style="display: flex; gap: 0.25rem; margin-bottom: var(--space-md);">
+              <span style="color: var(--brand-blue); font-size: 1.25rem;" aria-hidden="true">✓</span>
+            </div>
+            <p style="flex: 1; margin-bottom: var(--space-md);">Confirm the provider serves your exact address and ask whether a technician is needed. Plan for equipment delivery and keep your current service until your new connection works.</p>
+            <div>
+              <p style="font-weight: 600; margin-bottom: 0.25rem;">Plan your installation</p>
+              <p style="font-size: var(--text-sm); color: var(--text-tertiary);">Address qualification</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>Find Your Internet in 3 Steps</h2>
+        <p class="section-subtitle">Compare options and confirm service at your address before you order</p>
+      </div>
+      <div class="how-it-works-grid" style="margin-top: var(--space-2xl);">
+        <div class="step-card reveal reveal-delay-1">
+          <div class="step-number step-number-1">1</div>
+          <h4>Enter Your ZIP Code</h4>
+          <p>Enter your ZIP to compare fiber, cable, wireless and satellite options for your home.</p>
+          <div class="step-highlight">✓ Nationwide ZIP lookup</div>
+        </div>
+        <div class="step-card reveal reveal-delay-2">
+          <div class="step-number step-number-2">2</div>
+          <h4>Compare Plans and Terms</h4>
+          <p>Compare advertised download speeds, applicable prices and plan conditions. Ask about equipment, uploads, data allowances and contract terms.</p>
+          <div class="step-highlight">✓ Compare partner options</div>
+        </div>
+        <div class="step-card reveal reveal-delay-3">
+          <div class="step-number step-number-3">3</div>
+          <h4>Talk to an Expert & Get Connected</h4>
+          <p>Request help confirming your service address, selecting a plan and arranging an installation that works for you.</p>
+          <div class="step-highlight">✓ Confirm installation timing</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Us -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>Why Compare with Internet 4 ALL?</h2>
+        <p class="section-subtitle">Practical help choosing a service that fits your home</p>
+      </div>
+      <div class="comparison-grid" style="margin-top: var(--space-2xl);">
+        <div class="comparison-item reveal reveal-delay-1">
+          <div class="comparison-icon">🎯</div>
+          <h4>100% Free Service</h4>
+          <p>Our comparison assistance is free. We may earn a referral fee when a customer orders through a partner.</p>
+        </div>
+        <div class="comparison-item reveal reveal-delay-2">
+          <div class="comparison-icon">⚡</div>
+          <h4>Local ZIP Evidence</h4>
+          <p>Our ZIP lookup uses reported service evidence to narrow options; exact service availability must be confirmed at your address.</p>
+        </div>
+        <div class="comparison-item reveal reveal-delay-3">
+          <div class="comparison-icon">💬</div>
+          <h4>Expert Human Support</h4>
+          <p>Request help comparing wired service, plan requirements and installation options.</p>
+        </div>
+        <div class="comparison-item reveal reveal-delay-4">
+          <div class="comparison-icon">🎁</div>
+          <h4>Advertised Offers and Terms</h4>
+          <p>Compare advertised pricing and material eligibility conditions before deciding which plan suits your budget.</p>
+        </div>
+        <div class="comparison-item reveal reveal-delay-5">
+          <div class="comparison-icon">⏱️</div>
+          <h4>Installation Planning</h4>
+          <p>Request a plan and confirm installation timing with the provider. Keep your current service until the new connection is working.</p>
+        </div>
+        <div class="comparison-item reveal reveal-delay-6">
+          <div class="comparison-icon">🏆</div>
+          <h4>Clear Comparison Criteria</h4>
+          <p>Compare technology, advertised speeds, applicable prices and reported local service. We do not present unverified customer ratings.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Explore More -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>Explore Internet Options</h2>
+        <p class="section-subtitle">Everything you need to find, compare, and connect to the best internet</p>
+      </div>
+      <div style="margin-top: var(--space-2xl); display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg);">
+        <div class="card reveal reveal-delay-1" style="padding: var(--space-lg);">
+          <h4 style="margin-bottom: var(--space-md);">🔍 Compare & Save</h4>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <a href="/compare" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Compare Providers Side-by-Side →</a>
+            <a href="/deals" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Today's Best Deals →</a>
+            <a href="/cheap-internet" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Cheapest Internet Plans →</a>
+            <a href="/fastest-internet" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Fastest Internet Providers →</a>
+            <a href="/best-internet" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Best Internet Providers →</a>
+          </div>
+        </div>
+        <div class="card reveal reveal-delay-2" style="padding: var(--space-lg);">
+          <h4 style="margin-bottom: var(--space-md);">🌐 Internet Types</h4>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <a href="/internet-types/fiber" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Fiber Internet →</a>
+            <a href="/internet-types/cable" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Cable Internet →</a>
+            <a href="/internet-types/5g" style="color: var(--brand-blue-light); font-size: var(--text-sm);">5G Home Internet →</a>
+            <a href="/internet-types/dsl" style="color: var(--brand-blue-light); font-size: var(--text-sm);">DSL Internet →</a>
+            <a href="/internet-types/satellite" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Satellite Internet →</a>
+            <a href="/home-internet" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Home Internet Guide →</a>
+            <a href="/wireless-internet" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Wireless Internet →</a>
+          </div>
+        </div>
+        <div class="card reveal reveal-delay-3" style="padding: var(--space-lg);">
+          <h4 style="margin-bottom: var(--space-md);">👥 Internet For You</h4>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <a href="/internet-for/gaming" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Best Internet for Gaming →</a>
+            <a href="/internet-for/streaming" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Best Internet for Streaming →</a>
+            <a href="/internet-for/work-from-home" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Internet for Working from Home →</a>
+            <a href="/internet-for/seniors" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Internet for Seniors →</a>
+            <a href="/internet-for/students" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Internet for Students →</a>
+            <a href="/internet-for/rural" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Internet for Rural Areas →</a>
+            <a href="/internet-for/large-households" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Internet for Large Households →</a>
+          </div>
+        </div>
+        <div class="card reveal reveal-delay-4" style="padding: var(--space-lg);">
+          <h4 style="margin-bottom: var(--space-md);">🛠️ Tools & Resources</h4>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <a href="/speed-test" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Speed Test →</a>
+            <a href="/quiz" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Internet Quiz →</a>
+            <a href="/bill-analyzer" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Bill Analyzer →</a>
+            <a href="/check-availability" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Check Availability →</a>
+            <a href="/coverage-map" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Coverage Map →</a>
+            <a href="/resources" style="color: var(--brand-blue-light); font-size: var(--text-sm);">All Resources & Guides →</a>
+            <a href="/about" style="color: var(--brand-blue-light); font-size: var(--text-sm);">About Internet 4 ALL →</a>
+          </div>
+        </div>
+        <div class="card reveal reveal-delay-5" style="padding: var(--space-lg);">
+          <h4 style="margin-bottom: var(--space-md);">🗺️ Coverage Map</h4>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <a href="/coverage-map" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Internet Coverage Map →</a>
+            <a href="/zip-results/" data-shop-internet style="color: var(--brand-blue-light); font-size: var(--text-sm);">Compare plans by ZIP →</a>
+            <a href="/internet-types/fiber" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Fiber Coverage & Plans →</a>
+            <a href="/internet-types/cable" style="color: var(--brand-blue-light); font-size: var(--text-sm);">Cable Coverage & Plans →</a>
+            <a href="/internet-types/5g" style="color: var(--brand-blue-light); font-size: var(--text-sm);">5G Home Internet Coverage →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Browse by State -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>Find Internet Providers in Your State</h2>
+        <p class="section-subtitle">Browse our local state guides, or search any US ZIP code for nearby options</p>
+      </div>
+      <details open data-mobile-collapse class="home-state-directory"><summary>Browse internet providers by state</summary>
+      <div class="states-grid" style="margin-top: var(--space-2xl);">
+        {allStates.map((s) => (
+          <a href={s.path} class="state-link reveal">
+            <span class="state-abbr">{s.abbr}</span>
+            <span class="state-name">{s.name}</span>
+          </a>
+        ))}
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="text-center reveal">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div style="margin-top: var(--space-2xl);">
+        {faqs.map(faq => (
+          <div class="faq-item reveal">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <StickyCallBar />
+  <section class="home-brand-section" aria-label="Internet providers"><div class="container">
+      <!-- Provider logos row (no text, clean horizontal strip) -->
+      <div class="hero-logos-strip reveal" aria-label="Internet provider partners">
+        {heroLogos.map((p) => (
+          <a href={`/provider/${p.slug}`} class="hero-logo-chip" title={p.name}>
+            {p.logo ? (
+              <img src={p.logo} alt={p.name} loading="eager" decoding="async" width="100" height="50" />
+            ) : (
+              <span class="logo-fallback">{p.name.charAt(0)}</span>
+            )}
+          </a>
+        ))}
+      </div>
+
+      <p class="home-provider-note">Compare our internet partners · <a href="/providers">See all providers</a></p>
+    </div>
+  </section>
+
+</Base>
+
+<style>.home-network-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem;margin-block:1rem}.home-network-grid a{display:block;padding:1rem;text-decoration:none;color:inherit}.home-network-grid strong{font-size:clamp(1.4rem,3vw,2rem);color:var(--brand-blue)}.home-network-grid h3{margin:.4rem 0}.home-network-grid p{margin:.5rem 0;color:var(--text-secondary)}.home-network-grid span{color:var(--brand-blue);font-weight:700}</style>

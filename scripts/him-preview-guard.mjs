@@ -1,0 +1,1 @@
+if(process.env.I4A_RELEASE_AUTHORIZED==='true'||process.env.HIM_RELEASE_AUTHORIZED==='true'||process.env.HIM_ORDER_SUBMISSION_ENABLED==='true')throw Error('Phase Two preview only: live release and order submission are not authorized');

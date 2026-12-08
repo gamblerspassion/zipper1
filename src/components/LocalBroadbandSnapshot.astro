@@ -1,0 +1,9 @@
+---
+import {shoppingSnapshot} from '../lib/template-shopping.mjs';
+interface Props {path:string;providers:any[];}
+const {path,providers}=Astro.props;
+const s=shoppingSnapshot(path,providers);
+const heading=s?.scope.family==='neighborhood'?'Neighborhood broadband snapshot':s?.scope.family==='state'?'State broadband snapshot':s?.scope.family==='zip'?'ZIP broadband snapshot':'City broadband snapshot';
+---
+{s&&<aside class="broadband-snapshot" aria-label={heading}><h2>{heading}</h2><dl>{s.stats.map(row=><div><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>{s.stats.some(r=>r.label.includes('listed')||r.label.includes('Listed'))&&<p>Listed wired offers vary by address. Compare all plans below.</p>}<a href="/check-availability/">Check availability at your address →</a></aside>}
+<style>.broadband-snapshot{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;min-width:0}.broadband-snapshot h2{font-size:1.05rem;margin:0 0 8px}.broadband-snapshot dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}.broadband-snapshot dt{font-size:.78rem;color:var(--text-secondary);line-height:1.3}.broadband-snapshot dd{font-size:clamp(1rem,2vw,1.35rem);font-weight:800;color:var(--brand-blue);margin:4px 0;overflow-wrap:anywhere}.broadband-snapshot p{font-size:.78rem;color:var(--text-secondary);margin:8px 0}.broadband-snapshot a{display:inline-flex;align-items:center;min-height:44px;font-size:.85rem;font-weight:700}</style>

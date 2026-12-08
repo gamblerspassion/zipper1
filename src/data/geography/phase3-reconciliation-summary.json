@@ -1,0 +1,60 @@
+{
+  "routes": 30439,
+  "candidates": 25024,
+  "withheld": 5415,
+  "newlyCorroborated": 7767,
+  "newCandidates": 6671,
+  "legacy": 69803,
+  "postal": 41209,
+  "remaining": {
+    "COVERAGE_DISAGREEMENT": 2033,
+    "NEIGHBORHOOD_EVIDENCE_HOLD": 980,
+    "PARENT_IDENTITY_REVIEW": 1313,
+    "NO_POSITIVE_ZIP_EVIDENCE": 67,
+    "POLYGON_SCOPE_NOT_VALIDATED": 651,
+    "GIG_THRESHOLD_NOT_CORROBORATED": 1327,
+    "CROSS_STATE_ZIP_REVIEW": 8
+  },
+  "families": {
+    "comparison": {
+      "candidates": 22,
+      "withheld": 0
+    },
+    "city": {
+      "candidates": 5334,
+      "withheld": 791
+    },
+    "neighborhood": {
+      "candidates": 10851,
+      "withheld": 2891
+    },
+    "state": {
+      "candidates": 44,
+      "withheld": 0
+    },
+    "zip": {
+      "candidates": 1686,
+      "withheld": 706
+    },
+    "provider": {
+      "candidates": 9,
+      "withheld": 0
+    },
+    "provider-city": {
+      "candidates": 6920,
+      "withheld": 1027
+    },
+    "provider-state": {
+      "candidates": 158,
+      "withheld": 0
+    }
+  },
+  "legacyDecisions": {
+    "PRESERVE_LEGACY_IDENTITY_OR_SUPPORT_REVIEW": 28536,
+    "PRESERVE_EXACT_TEMPLATE_CANDIDATE": 9776,
+    "PRESERVE_EXACT_WITHHELD_REVIEW": 2761,
+    "PRESERVE_LEGACY_ZIP_LOOKUP_REVIEW": 28730
+  },
+  "publicationAuthorized": false,
+  "redirectsAuthorized": 0
+}

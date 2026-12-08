@@ -1,0 +1,19 @@
+/** Exact evidence-only compatibility adapter. No population thresholds, invented ratings or statewide fallback. */
+import type {Provider} from './providers';
+import {getCityMarket,getZipMarket,listCityRoutes} from './commercial-market.mjs';
+import {toOriginalProvider,offerSummary,formatMarketPrice,formatMarketSpeed} from './market-view.mjs';
+export interface LocationStats {providerCount:number;partnerCount:number;topSpeed:number|null;avgSpeed:number|null;minPrice:number|null;avgPrice:number|null;topUpload:number|null;fiberAvailable:boolean;fiberCount:number;cableCount:number;fiveGCount:number;competitionLevel:null;grade:null;statePercentile:null;}
+export interface LocationContent {resultIntro:string;recommendation:string;priceInsight:string;speedInsight:string;}
+export interface LocationProfile {providers:Provider[];partners:Provider[];nonPartners:Provider[];fiberProviders:Provider[];cableProviders:Provider[];fiveGProviders:Provider[];dslProviders:Provider[];satelliteProviders:Provider[];stats:LocationStats;content:LocationContent;fastest:Provider|null;cheapest:Provider|null;topRated:null;bestFiber:null;bestForStreaming:null;bestForGaming:null;bestForWFH:null;bestBudget:Provider|null;}
+const normalize=(s:string)=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+const cities=new Map<string,string[]>();
+for(const path of listCityRoutes()){const row=getCityMarket(path);if(!row)continue;const key=normalize(row.name)+'|'+row.state;const a=cities.get(key)||[];a.push(path);cities.set(key,a);}
+function profile(rows:any[],place:string):LocationProfile{
+ const s=offerSummary(rows),providers=s.providers as Provider[],fiber=providers.filter(p=>p.types.includes('fiber')),cable=providers.filter(p=>p.types.includes('cable'));
+ const price=providers.map(p=>p.plans.map(o=>o.promoPrice).filter((v):v is number=>typeof v==='number'&&v>0)).filter(a=>a.length).map(a=>Math.min(...a));
+ const speed=providers.map(p=>Math.max(0,...p.plans.map(o=>o.speed))).filter(v=>v>0);
+ const mean=(v:number[])=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+ return {providers,partners:providers,nonPartners:[],fiberProviders:fiber,cableProviders:cable,fiveGProviders:[],dslProviders:[],satelliteProviders:[],stats:{providerCount:providers.length,partnerCount:providers.length,topSpeed:s.highest,avgSpeed:mean(speed),minPrice:s.lowest,avgPrice:mean(price),topUpload:null,fiberAvailable:fiber.length>0,fiberCount:fiber.length,cableCount:cable.length,fiveGCount:0,competitionLevel:null,grade:null,statePercentile:null},content:{resultIntro:providers.length?providers.map(p=>p.name).join(', ')+' report service in ZIP areas associated with '+place+'. Check the exact address.':'No matching partner service in the records for '+place+'. Other providers may serve your home.',recommendation:'Compare applicable plan terms, equipment, ongoing price and address eligibility.',priceInsight:s.lowest===null?'Check address-specific pricing.':'Lowest listed guide rate: '+formatMarketPrice(s.lowest)+' where eligible.',speedInsight:s.highest===null?'Check available plan speeds.':'Highest advertised download tier in the displayed catalog: '+formatMarketSpeed(s.highest)+'. Check actual eligibility and upload rate.'},fastest:s.fastest,cheapest:s.cheapest,topRated:null,bestFiber:null,bestForStreaming:null,bestForGaming:null,bestForWFH:null,bestBudget:s.cheapest};
+}
+export function getCityProfile(cityName:string,state:string,_population?:number,_isMetro?:boolean):LocationProfile{const paths=cities.get(normalize(cityName)+'|'+state.toUpperCase())||[];const m=paths.length===1?getCityMarket(paths[0]):null;return profile(m?.providers||[],cityName+', '+state);}
+export function getZipProfile(zip:string,_cityName?:string,_state?:string,_population?:number,_isMetro?:boolean):LocationProfile{const m=getZipMarket(zip);return profile(m?.providers||[],'ZIP '+zip);}

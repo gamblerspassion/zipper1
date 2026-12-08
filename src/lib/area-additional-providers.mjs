@@ -1,0 +1,7 @@
+import {readFileSync,readdirSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {additionalProviderRows,cardModel,excludedProviderKeys} from './additional-provider-model.mjs';
+const refs=JSON.parse(readFileSync(resolve('src/data/commercial/provider-directory-references.json'),'utf8'));
+const dir=resolve('public/data/fin-research');let index;
+export function loadAdditionalIndex(){if(index)return index;index=new Map();for(const file of readdirSync(dir).filter(x=>/^zip-\d{3}\.json$/.test(x))){const data=JSON.parse(readFileSync(join(dir,file),'utf8'));for(const [zip,r] of Object.entries(data))index.set(zip,additionalProviderRows(r,refs));}return index;}
+export function areaAdditionalModels(zips,active=[]){const idx=loadAdditionalIndex(),excluded=excludedProviderKeys(active),groups=new Map();for(const z of new Set(zips)){for(const row of idx.get(z)||[]){if(excluded.has(row.key))continue;const g=groups.get(row.key)||{...row,types:new Set(),zipCount:0,footprint:0};row.types.forEach(t=>g.types.add(t));g.zipCount++;g.footprint=Math.max(g.footprint,row.footprint);groups.set(row.key,g);}}return [...groups.values()].sort((a,b)=>Number(b.types.has('fiber')||b.types.has('cable'))-Number(a.types.has('fiber')||a.types.has('cable'))||b.zipCount-a.zipCount||b.footprint-a.footprint||a.ref.name.localeCompare(b.ref.name)).map(r=>cardModel({...r,types:[...r.types]})).filter(Boolean);}

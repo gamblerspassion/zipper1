@@ -1,0 +1,26 @@
+---
+import {geographicZipEvidence,relatedZipUrl} from '../lib/geographic-zip-evidence.mjs';
+import {technologyName} from '../lib/fin-research.mjs';
+const {scope}=Astro.props;
+const model=geographicZipEvidence(scope);
+const f=(n:any)=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:2}):'Not reported';
+const pct=(n:any)=>Number.isFinite(n)?f(n)+'%':'Not reported';
+const mbps=(n:any)=>Number.isFinite(n)?f(n)+' Mbps':'Not reported';
+const example=model?.primary;
+---
+{model&&<section class="local-zip-evidence" id="local-zip-evidence" aria-label={`ZIP research for ${scope.name}`}>
+ <h2>Internet coverage and speeds in {scope.name}</h2>
+ <p>December 2025 FCC network and speed reports are available for {model.direct.toLocaleString()} of {model.rows.length.toLocaleString()} associated ZIP areas. The figures describe individual networks within each ZIP, not coverage percentages for the entire city or neighborhood.</p>
+ {model.rows.length>1&&<><h3>Compare internet coverage across associated ZIP areas</h3><div class="local-evidence-scroll" role="region" tabindex="0" aria-label="Reported network footprints by ZIP"><table class="compare-table"><thead><tr><th scope="col">ZIP</th><th scope="col">Leading fiber report</th><th scope="col">Leading cable report</th><th scope="col">Leading fixed wireless report</th><th scope="col">Highest reported download</th></tr></thead><tbody>{model.rows.map(r=><tr><th scope="row"><a href={r.url}>{r.zip}</a></th>{[r.fiber,r.cable,r.wireless].map(n=><td>{n?<><strong>{pct(n[4])}</strong><small>{n[0]}</small></>:'Not reported'}</td>)}<td>{r.fastest?<><strong>{mbps(r.fastest[3])}</strong><small>{r.fastest[0]}</small></>:'Not reported'}</td></tr>)}</tbody></table></div><p>Select your service ZIP to compare plans and see its complete network report without leaving this geographic guide.</p></>}
+ {example&&<div class="local-evidence-example" data-evidence-default={example.zip}>
+ <h3>Network coverage in associated ZIP {example.zip}</h3>
+ <p>{model.rows.length>1?'This is an example from one associated ZIP, not the entire area. ':''}Networks can overlap; verify service at your street address.</p>
+ {example.network.length>0&&<div class="local-evidence-scroll" role="region" tabindex="0" aria-label={`Network coverage in ZIP ${example.zip}`}><table class="compare-table"><thead><tr><th scope="col">Network</th><th scope="col">Connection</th><th scope="col">Reported footprint</th><th scope="col">Source locations</th></tr></thead><tbody>{example.network.map(n=><tr><th scope="row">{n[0]}</th><td>{technologyName(n[3])}</td><td>{pct(n[4])}</td><td>{f(n[5])} of {f(n[6])}</td></tr>)}</tbody></table></div>}
+ {example.speed.length>0&&<><h3>Reported download and upload speeds in ZIP {example.zip}</h3><div class="local-evidence-scroll" role="region" tabindex="0" aria-label="Reported speed ceilings"><table class="compare-table"><thead><tr><th scope="col">Network</th><th scope="col">Connection</th><th scope="col">Max download</th><th scope="col">Max upload</th></tr></thead><tbody>{example.speed.map(s=><tr><th scope="row">{s[0]}</th><td>{technologyName(s[2])}</td><td>{mbps(s[3])}</td><td>{mbps(s[4])}</td></tr>)}</tbody></table></div><p>Reported ceilings are not speed tests or purchasable plan tiers. Compare available plans and their terms above.</p></>}
+ {example.border.length>0&&<><h3>Internet coverage in nearby ZIP areas</h3><div class="local-evidence-scroll" role="region" tabindex="0" aria-label="Nearby ZIP coverage"><table class="compare-table"><thead><tr><th scope="col">Nearby ZIP</th><th scope="col">Leading fiber report</th><th scope="col">Leading cable report</th></tr></thead><tbody>{example.border.map(b=><tr><th scope="row"><a href={relatedZipUrl(b[0])}>{b[0]}{b[1]?', '+b[1]:''}{b[2]?', '+b[2]:''}</a></th><td>{pct(b[4])}</td><td>{pct(b[5])}</td></tr>)}</tbody></table></div></>}
+ <a class="btn btn-secondary btn-sm" href={model.rows.find(r=>r.zip===example.zip)?.url}>Compare plans for ZIP {example.zip}</a>
+ </div>}
+ {!example&&<p>Direct network evidence is not available for these associated ZIPs in this archive. This does not mean service is unavailable.</p>}
+ <p class="text-sm text-secondary">Source: <a href="https://broadbandmap.fcc.gov/">FCC National Broadband Map</a>, December 2025. Coverage and speed reports are separate observations. <a href="/methodology/">How we compare internet options</a>.</p>
+</section>}
+<style>.local-zip-evidence{margin-block:1.5rem;min-width:0}.local-zip-evidence h3{margin:1.25rem 0 .5rem}.local-zip-evidence p{margin:.75rem 0}.local-evidence-scroll{overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:var(--radius-md);margin-block:.75rem}.local-evidence-scroll table{min-width:520px;width:100%}.local-evidence-scroll th,.local-evidence-scroll td{padding:.65rem;text-align:left;vertical-align:top}.local-evidence-scroll small{display:block;color:var(--text-secondary);font-weight:400;overflow-wrap:anywhere}.local-evidence-example{margin-block:1.25rem}</style>

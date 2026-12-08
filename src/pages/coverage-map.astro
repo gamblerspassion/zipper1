@@ -1,0 +1,391 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import SearchBar from '@components/SearchBar.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import CoverageMap from '@components/CoverageMap.astro';
+import {getCommercialProviders} from '@lib/commercial-market.mjs';
+import {homeStateDirectory} from '@lib/homepage-shopping.mjs';
+import {getSeoDisposition} from '@lib/seo-publication.mjs';
+import { getAllProviders, getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+
+const allProviders = getAllProviders();
+const partners = getPartnerProviders();
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('default', { month: 'long' });
+
+const breadcrumbs = [{ name: 'Coverage Map' }];
+
+const faqs=[{"question":"What does the coverage map show?","answer":"The map shows ZIP areas with wired partner service reports. Search your service ZIP to compare providers and plans."},{"question":"How can I find internet for my home?","answer":"Enter your service ZIP, compare advertised internet plans from our partners, and select the plan that works for your household."},{"question":"How does Internet 4 ALL make money?","answer":"Our shopping assistance is free to consumers. We may earn compensation from partner providers when you order service."},{"question":"How do I get connected?","answer":"Choose a provider and plan, complete the service request and arrange installation with our team."},{"question":"What do the displayed rates mean?","answer":"The published offer rates include the associated eligibility conditions. Review those terms when selecting a plan."}];
+
+const states = homeStateDirectory();
+const cableGuideLink=(slug:string)=>{
+  const path=`/provider/${slug}`;
+  const decision=getSeoDisposition(path)?.decision;
+  if(decision==='INDEX'||decision==='NOINDEX_FOLLOW')return {href:path+'/',label:'View provider guide'};
+  if(slug==='astound'||slug==='wow')return {href:'/providers/#provider-references',label:'Browse provider references'};
+  return {href:'/internet-types/cable/',label:'Explore cable internet'};
+};
+---
+
+<Base
+  title={`Internet Coverage Map — Check Providers at Your Address (${year})`}
+  description="Explore wired internet partner coverage maps and compare published plans by ZIP. Select a plan and request service."
+  schema={[
+    generateBreadcrumbSchema([{ name: 'Home', url: '/' }, { name: 'Coverage Map', url: '/coverage-map' }]),
+    generateFAQSchema(faqs),
+  ]}
+>
+  <StickyCallBar />
+
+  <!-- ===== HERO ===== -->
+  <section class="section" style="padding-top: var(--space-xl); padding-bottom: var(--space-lg);">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+
+      <div class="coverage-intro reveal" style="margin-bottom: var(--space-xl);">
+        
+        <h1 class="reveal">
+          Internet Coverage Map
+          <span class="light-gradient-text"> — Explore Reported Service Areas</span>
+        </h1>
+        <p class="hero-subtitle reveal" style="max-width: 660px; margin-inline: auto; margin-top: var(--space-md);">
+          Explore reported wired service by provider and state. Search your ZIP for advertised plans, including wireless and satellite alternatives where listed. Confirm service at your address.
+        </p>
+        <div class="reveal" style="display: flex; justify-content: center; margin-top: var(--space-lg);">
+          <SearchBar size="large" placeholder="Enter ZIP code" actionLabel="Search Plans" exactShopping/>
+        </div>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- ===== INTERACTIVE MAP ===== -->
+  <section class="section" style="padding-top: 0; padding-bottom: var(--space-3xl);">
+    <div class="container">
+      <CoverageMap height="560px" initialVisible={true} />
+      <!-- Quick stats -->
+      <div class="reveal coverage-facts">
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">{getCommercialProviders().length}</div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">Providers Mapped</div>
+        </div>
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">51</div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">States + DC selectable</div>
+        </div>
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">ZIP</div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">Local service reports</div>
+        </div>
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">FCC</div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">Reported network data</div>
+        </div>
+      </div>
+      <p style="margin-top: var(--space-md); font-size: var(--text-xs); color: var(--text-tertiary); text-align: center;">
+        Select a provider and region. Coverage reports describe areas, not individual homes — <a href="/check-availability" style="color: var(--brand-blue);">enter your address</a> to request address-level confirmation.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== FIBER INTERNET COVERAGE (Comp 0-2 keywords) ===== -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="reveal" style="max-width: 800px; margin-inline: auto; text-align: center; margin-bottom: var(--space-2xl);">
+        <h2>Explore Fiber Internet Coverage</h2>
+        <p class="text-secondary" style="margin-top: var(--space-md); font-size: var(--text-base); line-height: 1.7;">
+          Fiber delivers data over optical cables and can offer high upload and download speeds. Compare the provider reports on the map, then check plans at your service address.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl);">
+        <div class="card reveal" style="padding: var(--space-xl);">
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-md);">Fiber Internet Plans & Speeds</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7; margin-bottom: var(--space-md);">
+            Compare entry-level fiber and multi-gig plans. Check the monthly price, equipment, installation and service terms for your selected plan.
+          </p>
+          <ul style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.9; padding-left: 1.2em;">
+            <li>Compare entry-level and multi-gig tiers</li>
+            <li>See current plan prices</li>
+            <li>Check data policies</li>
+            <li>Compare download and upload speeds</li>
+          </ul>
+        </div>
+
+        <div class="card reveal" style="padding: var(--space-xl);">
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-md);">Fiber Optic Internet Providers</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7; margin-bottom: var(--space-md);">
+            Explore the displayed partner network reports by provider. Coverage varies by address.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md);">
+            {[
+              { slug: 'att-fiber', name: 'AT&T Fiber' },
+              { slug: 'frontier', name: 'Frontier Fiber' },
+              { slug: 'spectrum', name: 'Spectrum Fiber' },
+              { slug: 'optimum', name: 'Optimum Fiber' },
+              { slug: 'kinetic', name: 'Kinetic Fiber' },
+            ].map(p => (
+              <a href={`/provider/${p.slug}`} class="badge badge-blue" style="text-decoration: none; font-size: var(--text-xs);">{p.name}</a>
+            ))}
+          </div>
+        </div>
+
+        <div class="card reveal" style="padding: var(--space-xl);">
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-md);">Fiber Internet Availability by Address</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7; margin-bottom: var(--space-md);">
+            Coverage maps show approximate service areas, but fiber availability is confirmed at the address level. A street on one side of a block may have fiber while the other side is still on DSL. Always verify by entering your exact address.
+          </p>
+          <a href="/check-availability" class="btn btn-cta" style="font-size: var(--text-sm); display: inline-block;">Check Fiber at My Address →</a>
+        </div>
+      </div>
+
+      <div class="reveal text-center">
+        <a href="/internet-types/fiber" style="color: var(--brand-blue); font-weight: 600;">Full fiber internet guide &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CABLE INTERNET COVERAGE (Comp 8, 11 keywords) ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="reveal" style="max-width: 800px; margin-inline: auto; text-align: center; margin-bottom: var(--space-2xl);">
+        <h2>Cable Internet Coverage — Widely Available, Fast Speeds</h2>
+        <p class="text-secondary" style="margin-top: var(--space-md); font-size: var(--text-base); line-height: 1.7;">
+          Cable internet uses the same coaxial infrastructure as cable TV to deliver download speeds of 100 Mbps to 2 Gbps. Cable internet providers cover roughly 88% of US homes — making it the most widely available high-speed option outside rural areas.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg);">
+        {[
+          { slug: 'xfinity', name: 'Xfinity (Comcast)', desc: 'Largest US cable internet provider. Covers 40 states. Speeds up to 2 Gbps via Xfinity Gigabit Pro.' },
+          { slug: 'spectrum', name: 'Spectrum (Charter)', desc: 'No contracts, no data caps. Up to 1 Gbps in 41 states. Now expanding fiber footprint.' },
+          { slug: 'cox', name: 'Cox Communications', desc: '18 states, speeds up to 2 Gbps. Known for strong residential cable & internet bundles.' },
+          { slug: 'mediacom', name: 'Mediacom', desc: 'Primary cable internet provider for rural and mid-size markets in the Midwest and South.' },
+          { slug: 'wow', name: 'WOW! Internet', desc: 'Competitive cable internet covering select markets in the Southeast and Midwest.' },
+          { slug: 'astound', name: 'Astound (RCN)', desc: 'Covers select metro markets including NYC, Chicago, Boston, and Washington D.C.' },
+        ].map(p => (
+          <a href={cableGuideLink(p.slug).href} class="card reveal" style="padding: var(--space-lg); text-decoration: none; display: flex; flex-direction: column; gap: var(--space-sm);">
+            <span class="tag tag-cable" style="align-self: flex-start; font-size: var(--text-xs);">Cable</span>
+            <h4 style="font-size: var(--text-base); color: var(--text-primary);">{p.name}</h4>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5;">{p.desc}</p>
+            <span style="color: var(--brand-blue); font-size: var(--text-sm); font-weight: 600; margin-top: auto;">{cableGuideLink(p.slug).label} →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="reveal text-center" style="margin-top: var(--space-xl);">
+        <a href="/internet-types/cable" style="color: var(--brand-blue); font-weight: 600;">Full cable internet guide &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INTERNET AVAILABILITY BY ADDRESS (50K keyword) ===== -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="reveal" style="max-width: 800px; margin-inline: auto;">
+        <h2 class="text-center" style="margin-bottom: var(--space-xl);">Check Internet Availability by Address</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl);">
+          <div class="reveal">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-md);">Why Address Matters</h3>
+            <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7;">
+              Internet availability is confirmed at the address level — not the ZIP code level. Two neighbors on the same block can have entirely different options. A provider's coverage area may end halfway down your street, or you may be one of the first homes in a newly expanded fiber zone.
+            </p>
+            <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7; margin-top: var(--space-md);">
+              Our maps use FCC Broadband Data Collection service reports aggregated to ZIP areas.
+            </p>
+          </div>
+
+          <div class="reveal">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-md);">What You'll See</h3>
+            <ul style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 2; padding-left: 1.2em;">
+              <li>Reported wired partner options in your ZIP</li>
+              <li>Available internet types (fiber, cable, 5G, DSL)</li>
+              <li>Max advertised download and upload speeds</li>
+              <li>Starting monthly prices for each plan</li>
+              <li>Published plan and offer terms</li>
+              <li>Current promotions and sign-up offers</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="reveal text-center" style="margin-top: var(--space-2xl);">
+          <SearchBar size="large" placeholder="Enter ZIP code to check broadband providers at your address" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5G & RURAL INTERNET ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>5G Home Internet & Rural Broadband Coverage</h2>
+        <p class="text-secondary" style="max-width: 660px; margin-inline: auto; margin-top: var(--space-md);">
+          For areas without cable or fiber, 5G home internet and fixed wireless services provide high-speed rural internet access without requiring physical cable infrastructure.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-lg);">
+        <div class="card reveal" style="padding: var(--space-xl);">
+          <span class="tag tag-5g" style="font-size: var(--text-xs);">5G Home Internet</span>
+          <h3 style="font-size: var(--text-lg); margin: var(--space-md) 0 var(--space-sm);">T-Mobile Home Internet</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7;">
+            Cellular home internet uses a wireless gateway. Service and plan conditions vary by location.
+          </p>
+          <a href="/wireless-internet" style="color: var(--brand-blue); font-size: var(--text-sm); font-weight: 600; display: block; margin-top: var(--space-md);">Explore wireless internet options →</a>
+        </div>
+
+        <div class="card reveal" style="padding: var(--space-xl);">
+          <span class="tag tag-5g" style="font-size: var(--text-xs);">5G Home Internet</span>
+          <h3 style="font-size: var(--text-lg); margin: var(--space-md) 0 var(--space-sm);">Verizon 5G Home Internet</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7;">
+            Wireless home internet performance depends on signal quality and network capacity.
+          </p>
+        </div>
+
+        <div class="card reveal" style="padding: var(--space-xl);">
+          <span class="tag tag-satellite" style="font-size: var(--text-xs);">Rural Internet</span>
+          <h3 style="font-size: var(--text-lg); margin: var(--space-md) 0 var(--space-sm);">High Speed Rural Internet</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.7;">
+            Starlink delivers true high speed internet for rural areas at 100–500 Mbps — far exceeding traditional satellite. EarthLink's fixed wireless network also covers millions of rural and suburban addresses nationally.
+          </p>
+          <a href="/internet-types/satellite" style="color: var(--brand-blue); font-size: var(--text-sm); font-weight: 600; display: block; margin-top: var(--space-md);">Rural internet options →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PARTNER PROVIDERS (sign-up CTAs) ===== -->
+  <section class="section" id="recommended-providers" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>Our Recommended Providers</h2>
+        <p class="text-secondary" style="max-width: 600px; margin-inline: auto; margin-top: var(--space-sm);">
+          Compare our wired partner providers, advertised speed tiers and offer conditions.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-lg);">
+        {partners.map(p => (
+          <a href={`/provider/${p.slug}`} class="card reveal" style="padding: var(--space-lg); text-decoration: none; display: flex; flex-direction: column; gap: var(--space-md); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 32px rgba(0,0,0,0.12)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+              {p.logo && <img src={p.logo} alt={p.name} width="80" height="40" loading="lazy" style="object-fit: contain;" />}
+              <div>
+                <div style="font-weight: 700; font-size: var(--text-lg);">{p.name}</div>
+                <div style="display: flex; gap: var(--space-xs); margin-top: 4px; flex-wrap: wrap;">
+                  {p.types.map(t => (
+                    <span class={`tag tag-${t}`} style="font-size: 11px;">{t === '5g' ? '5G' : t.charAt(0).toUpperCase() + t.slice(1)}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-top: var(--space-sm); border-top: 1px solid var(--border);">
+              <div>
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase;">From</div>
+                <div style="font-weight: 700; font-size: var(--text-lg);">{formatPrice(getMinPrice(p))}<span style="font-size: var(--text-sm); font-weight: 400;">/mo</span></div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase;">Up to</div>
+                <div style="font-weight: 700; font-size: var(--text-lg);">{formatSpeed(getMaxSpeed(p))}</div>
+              </div>
+            </div>
+            {p.promo && (
+              <div style="font-size: var(--text-xs); color: var(--brand-blue); background: rgba(0,82,255,0.08); padding: 6px 10px; border-radius: var(--radius-md); line-height: 1.4;">{p.promo}</div>
+            )}
+            <span class="btn btn-cta" style="text-align: center; font-size: var(--text-sm); margin-top: auto;">Check Availability →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BROWSE BY STATE ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>Check Internet Availability by State</h2>
+        <p class="text-secondary" style="max-width: 600px; margin-inline: auto; margin-top: var(--space-sm);">
+          Explore our state and city guides and compare local wired internet options.
+        </p>
+      </div>
+      <div class="reveal" style="display: flex; flex-wrap: wrap; gap: var(--space-sm); justify-content: center;">
+        {states.map(s => (
+          <a
+            href={s.path+'/'}
+            style="padding: 6px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 99px; font-size: var(--text-sm); color: var(--text-secondary); text-decoration: none; transition: all 0.15s;"
+            onmouseover="this.style.borderColor='var(--brand-blue)';this.style.color='var(--brand-blue)'"
+            onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'"
+          >
+            {s.abbr}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container" style="max-width: 800px;">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>Internet Coverage Map — FAQ</h2>
+      </div>
+      {faqs.map(faq => (
+        <details class="faq-item reveal" style="border-bottom: 1px solid var(--border); padding: var(--space-lg) 0;">
+          <summary style="cursor: pointer; font-weight: 700; font-size: var(--text-base); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);">
+            {faq.question}
+            <span class="faq-toggle" style="flex-shrink: 0; font-size: var(--text-xl); color: var(--brand-blue); transition: transform 0.3s; opacity: 0.6;">+</span>
+          </summary>
+          <p style="margin-top: var(--space-md); color: var(--text-secondary); line-height: 1.7; font-size: var(--text-sm);">{faq.answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===== RELATED RESOURCES ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>More Internet Tools &amp; Guides</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md);">
+        <a href="/check-availability" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Check by ZIP Code</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Exact providers at your address</p>
+        </a>
+        <a href="/internet-types/fiber" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Fiber Internet Guide</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Best fiber plans &amp; providers</p>
+        </a>
+        <a href="/internet-types/cable" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Cable Internet Guide</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Best cable internet providers</p>
+        </a>
+        <a href="/internet-types/5g" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">5G Home Internet</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">T-Mobile, Verizon, AT&T Air</p>
+        </a>
+        <a href="/internet-types/satellite" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Rural Internet Options</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Starlink &amp; satellite providers</p>
+        </a>
+        <a href="/speed-test" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Speed Test</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Test your current connection</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  details[open] .faq-toggle {
+    transform: rotate(45deg) scale(1.2);
+    opacity: 1 !important;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::marker { display: none; content: ''; }
+</style>

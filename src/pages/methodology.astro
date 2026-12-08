@@ -1,0 +1,163 @@
+---
+import Base from '@layouts/Base.astro';
+import FinNationalResearch from '@components/FinNationalResearch.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { generateBreadcrumbSchema, generateArticleSchema } from '@lib/utils';
+const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+---
+<Base
+  title="Our Methodology — How We Compare Internet Plans"
+  description="Learn how Internet 4 ALL uses FCC service reports, provider-published internet plans and offer conditions to help you compare options."
+  schema={[
+    generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Methodology', url: 'https://internet-4-all.com/methodology' }]),
+    generateArticleSchema({
+      title: 'Our Methodology — How We Rank and Compare Internet Providers',
+      description: 'Transparency matters. Learn exactly how Internet 4 ALL compares reported service, advertised prices and plan terms.',
+      url: 'https://internet-4-all.com/methodology',
+      datePublished: '2023-06-01',
+      dateModified: '2026-11-30',
+      authorName: 'Internet 4 ALL Editorial Team',
+      authorUrl: 'https://internet-4-all.com/about',
+    }),
+  ]}
+>
+  <section class="section finish-trust-page finish-methodology" style="padding-top:var(--space-xl);">
+    <div class="container" style="max-width:740px;">
+      <Breadcrumb items={[{ name: 'Our Methodology' }]} />
+
+      <!-- Last updated + editorial badge -->
+      <div class="flex items-center gap-md flex-wrap reveal" style="margin-bottom:var(--space-md);">
+        <span style="font-size:var(--text-sm);color:var(--text-tertiary);">
+          <strong>Source review:</strong> November 2026
+        </span>
+        <span style="font-size:var(--text-sm);background:rgba(0,213,132,0.12);color:var(--brand-green);padding:2px 10px;border-radius:99px;border:1px solid rgba(0,213,132,0.3);">
+          ✓ Published offer information
+        </span>
+        <span style="font-size:var(--text-sm);background:rgba(59,130,246,0.1);color:var(--brand-blue-light);padding:2px 10px;border-radius:99px;border:1px solid rgba(59,130,246,0.25);">
+          November 2026 research
+        </span>
+      </div>
+
+      <div class="research-title trust-intro"><h1 class="reveal">Our <span class="gradient-text">Methodology</span></h1>
+      <p class="reveal" style="font-size:var(--text-lg);margin-top:var(--space-md);">Our shopping guides combine provider-reported service areas with published internet prices and plan terms. Here's how to interpret the information and choose service.</p></div>
+
+      <!-- How Plans Are Compared -->
+      <div class="reveal" style="margin-top:var(--space-2xl);">
+        <h2 style="margin-bottom:var(--space-md);">What we compare</h2>
+        <p>Compare the following plan attributes. Shopping order reflects our partner program; it is not a customer satisfaction score.</p>
+        <div class="trust-research-list" style="gap:var(--space-md);margin-top:var(--space-lg);">
+          {[
+            {factor:'Speed',weight:'Mbps',desc:'Published download tiers and documented upload rates where available.'},
+            {factor:'Monthly cost',weight:'Price',desc:'Advertised plan rates, payment discounts and introductory offer conditions.'},
+            {factor:'Connection',weight:'Type',desc:'Fiber, cable, fixed wireless and satellite options supported by local network reports.'},
+            {factor:'Service terms',weight:'Terms',desc:'Documented contracts, promotions and bundle eligibility.'},
+            {factor:'Availability',weight:'ZIP',desc:'Positive partner service reports in the ZIP area. These reports do not establish service at every building.'},
+          ].map(f => (
+            <div class="card">
+              <div class="flex items-center" style="justify-content:space-between;margin-bottom:var(--space-xs);">
+                <h4>{f.factor}</h4>
+                <span class="badge">{f.weight}</span>
+              </div>
+              <p style="font-size:var(--text-sm);">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- How We Research Plans -->
+      <div class="reveal" style="margin-top:var(--space-2xl);">
+        <h2 style="margin-bottom:var(--space-md);">How we research plans</h2>
+        <p style="margin-bottom:var(--space-lg);">The plan comparison tools use published rates and service reports. The speed test helps customers assess their existing connection.</p>
+        <div class="trust-research-list" style="gap:var(--space-md);">
+          {[
+            {icon:'⚡',title:'Speed tiers',detail:'Compare published download speeds and choose the capacity needed for simultaneous household activities.'},
+            {icon:'📶',title:'Network technology',detail:'ZIP service reports distinguish wired networks from cellular and satellite options. Actual performance depends on your connection, equipment and network conditions.'},
+            {icon:'🔒',title:'Pricing research',detail:'Use provider-published rates, promotion conditions, regional examples and documented contract terms.'},
+            {icon:'🗂️',title:'Local service',detail:'Compare reported partner service in the ZIP and request service for the exact address.'},
+          ].map(t => (
+            <div class="card" style="padding:var(--space-lg);">
+              <h4 style="margin-bottom:var(--space-xs);">{t.title}</h4>
+              <p style="font-size:var(--text-sm);line-height:1.8;">{t.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Data Sources -->
+      <div class="reveal" style="margin-top:var(--space-2xl);">
+        <h2 style="margin-bottom:var(--space-md);">Data Sources</h2>
+        <ul style="list-style:disc;padding-left:var(--space-lg);font-size:var(--text-sm);line-height:2.2;">
+          <li>Provider-published plan pages and offer terms</li>
+          <li>FCC Broadband Data Collection service reports</li>
+          <li>Geographic ZIP, city and neighborhood reference data</li>
+        </ul>
+      </div>
+
+      <FinNationalResearch/>
+
+      <!-- Editorial Team -->
+      <div class="reveal" style="margin-top:var(--space-2xl);">
+        <h2 style="margin-bottom:var(--space-md);">Our Editorial Team</h2>
+        <p style="margin-bottom:var(--space-lg);font-size:var(--text-sm);">Our guides combine broadband research with consumer buying guidance and service ordering assistance.</p>
+        <div class="trust-research-list" style="gap:var(--space-md);">
+          {[
+            {
+              name: 'Internet 4 ALL Research Team',
+              role: 'Broadband Analysts',
+              bio: 'Research focuses on residential internet pricing, network types and service areas.',
+            },
+            {
+              name: 'Editorial Review Process',
+              role: 'Fact-Checking & Accuracy',
+              bio: 'Compare published offers and their conditions against local provider service reports.',
+            },
+          ].map(person => (
+            <div class="card" style="padding:var(--space-lg);">
+              <h4 style="margin-bottom:var(--space-xs);">{person.name}</h4>
+              <p style="font-size:var(--text-xs);color:var(--brand-blue-light);margin-bottom:var(--space-sm);text-transform:uppercase;letter-spacing:0.05em;">{person.role}</p>
+              <p style="font-size:var(--text-sm);line-height:1.8;">{person.bio}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- How We Handle Partnerships -->
+      <div class="reveal" style="margin-top:var(--space-2xl);">
+        <h2 style="margin-bottom:var(--space-md);">Affiliate Disclosure & Editorial Independence</h2>
+        <div class="card" style="border-left:3px solid var(--brand-green);">
+          <p style="font-size:var(--text-sm);line-height:1.8;">
+            <strong>We feature partner providers in our shopping results.</strong> Internet 4 ALL may receive compensation when a customer orders service. We compare published plan details and geographic service reports. For questions, <a href="/contact" style="color:var(--brand-blue-light);">contact our team</a>.
+          </p>
+        </div>
+        <div class="card" style="margin-top:var(--space-md);border-left:3px solid var(--brand-blue-light);">
+          <p style="font-size:var(--text-sm);line-height:1.8;">
+            <strong>FTC Disclosure:</strong> This site contains affiliate links. When you click a link and sign up for service, we may receive compensation. Review the actual offer terms before ordering. Our content follows our <a href="/methodology" style="color:var(--brand-blue-light);">methodology policy</a>,  See our <a href="/terms" style="color:var(--brand-blue-light);">Terms of Service</a> and <a href="/privacy" style="color:var(--brand-blue-light);">Privacy Policy</a> for full details.
+          </p>
+        </div>
+      </div>
+
+      <!-- Update Frequency -->
+      <div class="reveal" style="margin-top:var(--space-2xl);">
+        <h2 style="margin-bottom:var(--space-md);">Update Schedule</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-md);margin-bottom:var(--space-md);">
+          {[
+            { label: 'Pricing & Plans', freq: 'Monthly' },
+            { label: 'Speed test', freq: 'On demand' },
+            { label: 'Offer research', freq: 'As offers change' },
+            { label: 'Coverage Data', freq: 'Per FCC filing' },
+            { label: 'Local guides', freq: 'As evidence is updated' },
+          ].map(u => (
+            <div class="card" style="padding:var(--space-md);text-align:center;">
+              <div style="font-size:var(--text-sm);color:var(--text-tertiary);margin-bottom:2px;">{u.label}</div>
+              <div style="font-weight:700;color:var(--brand-green);">{u.freq}</div>
+            </div>
+          ))}
+        </div>
+        <p style="font-size:var(--text-sm);line-height:1.8;color:var(--text-secondary);">If you spot outdated information, please <a href="/contact" style="color:var(--brand-blue-light);">contact our team</a> and we'll review it.</p>
+      </div>
+
+    </div>
+  </section>
+  <StickyCallBar />
+</Base>

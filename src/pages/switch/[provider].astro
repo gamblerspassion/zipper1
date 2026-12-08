@@ -1,0 +1,9 @@
+---
+import Base from '@layouts/Base.astro';
+import BuyerGuide from '@components/BuyerGuide.astro';
+import guides from '@data/buyer-guides.json';
+export function getStaticPaths() {return ["spectrum-alternatives", "xfinity-alternatives", "comcast-alternatives", "att-alternatives", "cox-alternatives", "frontier-alternatives"].map(slug=>({params:{provider:slug},props:{slug}}));}
+const {slug}=Astro.props;
+const guide=guides.switching[slug as keyof typeof guides.switching];
+---
+<Base title={guide.title} description={guide.intro}><BuyerGuide guide={guide} parent={{"name": "Switch internet providers", "url": "/switch/"}}/></Base>

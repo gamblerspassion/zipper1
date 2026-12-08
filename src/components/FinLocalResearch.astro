@@ -1,0 +1,24 @@
+---
+import {postalShoppingUrl} from '../lib/geographic-scope.mjs';
+import {localResearch,technologyName} from '../lib/fin-research.mjs';
+interface Props {zips:string[]; statewide?:boolean;projection?:ReturnType<typeof localResearch>;}
+const {zips,statewide=false,projection}=Astro.props;
+const research=projection??localResearch(zips,{statewide});
+---
+{research.measured>0&&<section class="fin-research" aria-label="Local network research">
+ <h3>What local network reports tell us</h3>
+ <p><a href="https://broadbandmap.fcc.gov/">FCC reporting period</a>: {research.period}. Direct ZIP-area network research is available for {research.measured.toLocaleString()} of {research.total.toLocaleString()} ZIP areas represented in this guide. These reports include networks outside our shopping partners and are not current address-level availability.</p>
+ <div class="fin-research-counts">{Object.entries(research.counts).filter(([,n])=>n>0).map(([t,n])=><div><strong>{n.toLocaleString()}</strong><span>{technologyName(t)} ZIP areas</span></div>)}</div>
+ {research.examples.map(e=><details open><summary>Compare reported networks in ZIP {e.zip}</summary>
+  <p>Examples from this associated ZIP only; they do not represent every home or the entire city or neighborhood.</p>
+  <h4>Largest reported network footprint by technology</h4>
+  <dl>{Object.entries(e.network).map(([t,n])=><div><dt>{technologyName(t)} · {n[0]}</dt><dd>{n[1]}% ({n[2].toLocaleString()} of {n[3].toLocaleString()} source locations)</dd></div>)}</dl>
+  <h4>Highest reported download ceilings by technology</h4>
+  <dl>{Object.entries(e.speed).map(([t,n])=><div><dt>{technologyName(t)} · {n[0]}</dt><dd>{n[1].toLocaleString()} Mbps download{typeof n[2]==='number'&&n[2]>0?`, ${n[2].toLocaleString()} Mbps upload`:''}</dd></div>)}</dl>
+  <p>Footprint and speed records come from separate reporting tables. Networks may overlap; figures are neither subscriber counts nor retail plan guarantees.</p>
+  <a href={postalShoppingUrl(e.zip)}>Compare shopping options for ZIP {e.zip}</a>
+ </details>)}
+</section>}
+<style>
+.fin-research{margin-block:1.5rem;padding-block:1rem;border-top:1px solid var(--border)}.fin-research-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:.65rem}.fin-research-counts div{border:1px solid var(--border);padding:.75rem;border-radius:8px}.fin-research-counts strong,.fin-research-counts span{display:block}.fin-research details{margin-block:.8rem;border:1px solid var(--border);padding:.75rem;border-radius:8px}.fin-research summary{cursor:pointer;font-weight:700;min-height:44px}.fin-research dl>div{display:flex;flex-wrap:wrap;gap:.25rem 1rem;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.fin-research dd{margin:0}
+</style>

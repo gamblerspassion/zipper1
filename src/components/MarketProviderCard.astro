@@ -1,0 +1,6 @@
+---
+import ProviderCard from '@components/ProviderCard.astro';
+interface Props {provider:any;}
+const {provider}=Astro.props;
+---
+<ProviderCard marketProvider={provider}/>

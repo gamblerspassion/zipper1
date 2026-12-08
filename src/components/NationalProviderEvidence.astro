@@ -1,0 +1,13 @@
+---
+import {nationalProviderIntelligence,nationalComparisonIntelligence} from '../lib/geographic-intelligence.mjs';
+import {tech,format} from '../lib/fin-extended.mjs';
+interface Props {providers:{slug:string;name:string}[];}
+const {providers}=Astro.props;
+const data=providers.length===2?nationalComparisonIntelligence(providers.map(p=>p.slug)):{providers:providers.map(p=>nationalProviderIntelligence(p.slug)),sharedZipCount:null,sharedStates:[]};
+const labels=new Map(providers.map(p=>[p.slug,p.name]));
+---
+{data.providers.some(p=>p.reporting)&&<section class="national-provider-evidence" aria-label="Reported network research"><h3>Reported network footprint — separate from shopping eligibility</h3><p>December 2025 FCC-derived reports across the website's postal inventory. These numbers describe reporting identities and connection types, not current retail availability or eligible sales territories.</p>
+ <div class="grid grid-2">{data.providers.filter(p=>p.reporting).map(p=><article class="card"><h4>{labels.get(p.slug)}</h4><p><strong>{format(p.reporting.matched)}</strong> ZIP areas with matched network reporting, across {format(p.stateCounts.length)} states or DC.</p>{p.reporting.groups.map(g=><p>{tech(g.technology)}: {format(g.count)} ZIP areas</p>)}{p.speed.matched>0&&<p>Matched speed reports in {format(p.speed.matched)} ZIP areas.</p>}{p.reporting.note&&<p>{p.reporting.note}</p>}<details><summary>Reported ZIP counts by state</summary><dl>{p.stateCounts.map(s=><div><dt>{s.state}</dt><dd>{format(s.count)}</dd></div>)}</dl></details></article>)}</div>
+ {data.sharedZipCount!==null&&<p>Both reporting identities are present in {format(data.sharedZipCount)} of the same ZIP areas across {format(data.sharedStates.length)} states or DC. This is research overlap, not evidence that both networks serve the same addresses.</p>}
+ <p><a href="/zip-results/" data-shop-internet>Compare plans in your ZIP</a> · <a href="/methodology/">Research methodology</a></p></section>}
+<style>.national-provider-evidence{margin-block:1.5rem;padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md)}.national-provider-evidence .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.national-provider-evidence p{margin:.65rem 0}.national-provider-evidence dl>div{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid var(--border)}.national-provider-evidence dd{margin:0}.national-provider-evidence summary{cursor:pointer;min-height:44px}</style>

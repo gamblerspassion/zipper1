@@ -1,0 +1,36 @@
+---
+import {providerTypicalDownload} from '@lib/offer-speed.mjs';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import SearchBar from '@components/SearchBar.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import {guideDepth} from '@lib/buyer-guide-depth.mjs';
+import {guideCommercialOptions} from '@lib/guide-commercial-options.mjs';
+import {formatMarketPrice,formatMarketSpeed,priceHeading} from '@lib/market-view.mjs';
+import {getTypeLabel} from '@lib/providers';
+import CoverageMap from '@components/CoverageMap.astro';
+interface Props { guide:{title:string;intro:string;tips:string[];links:{path:string;label:string}[]}; parent?:{name:string;url:string}; }
+const {guide,parent}=Astro.props;
+const depth=guideDepth(guide.title);
+const commercial=guideCommercialOptions(depth.slug);
+---
+<section class="section buyer-landing"><div class="container">
+<Breadcrumb items={[...(parent?[parent]:[]),{name:guide.title}]}/>
+<div class="commerce-hero buyer-hero finish-hero"><div class="commerce-copy"><span class="finish-eyebrow">Internet shopping guide</span><h1 class="reveal">{guide.title}</h1><p class="hero-subtitle reveal" style="max-width:700px;margin-inline:auto">{guide.intro}</p>
+<div class="commerce-search"><SearchBar exactShopping={true} placeholder="Enter ZIP or city"/></div></div><aside class="finish-hero-aside guide-next"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 17a30 30 0 0 1 38 0M11 24a20 20 0 0 1 26 0M17 31a10 10 0 0 1 14 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="39" r="2.5" fill="currentColor"/></svg><strong>Shop your neighborhood</strong><p>Compare local prices and speed tiers.</p><a href="/check-availability/">Check your address →</a></aside></div>
+</div></section>
+<section class="section finish-guide-content"><div class="container">{commercial.options.length>0&&<section class="buyer-comparison"><h2>{commercial.kind==='technology'?'Providers reporting this connection type':commercial.kind==='alternatives'?'Compare alternative internet providers':'Compare published home internet plans'}</h2><p>Compare listed rates and download tiers, then search your ZIP for local plans. Rates and maximum speeds may refer to different tiers.</p><div class="buyer-table"><table class="compare-table"><thead><tr><th>Provider</th><th>Connection</th><th>Listed rate</th><th>Download tiers</th><th>View plans</th></tr></thead><tbody>{commercial.options.map(p=><tr><td data-label="Provider"><a class="buyer-brand" href={'/provider/'+p.slug+'/'}>{p.logo&&<img src={p.logo} width="84" height="42" alt="" loading="lazy"/>}{p.name}</a></td><td data-label="Connection">{p.technologies.map(getTypeLabel).join(' / ')}</td><td data-label="Listed rate"><strong>{formatMarketPrice(p.startingPrice)}</strong><small>{p.startingPrice!==null?priceHeading(p.startingPriceScope)+'. ':''}{p.startingPriceNote}</small></td><td data-label="Download tiers">{p.addressQualification?providerTypicalDownload(p):formatMarketSpeed(Math.max(0,...p.offers.map(o=>o.downloadMbps||0)))}</td><td data-label="View plans"><a href={'/provider/'+p.slug+'/'}>View plans →</a></td></tr>)}</tbody></table></div><p><a href="/providers/#provider-references">Browse additional provider references</a> · <a href="/check-availability/">Check availability at your street address</a></p>{commercial.map&&<details class="card buyer-map"><summary>Explore reported wired service areas</summary><CoverageMap preselect={commercial.options[0]?.slug} height="400px"/></details>}</section>}
+{commercial.kind==='technology'&&commercial.options.length===0&&<p class="card buyer-map">Our current shopping catalog does not include a published plan for this connection type. <a href="/providers/#provider-references">Research other networks</a> or search your ZIP for other connection options.</p>}
+{commercial.kind==='specialist'&&<p class="card buyer-map">We do not quote verified business, television or phone-bundle offers on this page. Confirm product-specific pricing, service eligibility and terms directly with the provider. You can still <a href="/providers/">compare published residential internet offers</a> separately.</p>}
+<h2>What to look for</h2><div class="grid grid-3 finish-guide-tips" style="margin:var(--space-lg) 0">{guide.tips.map((tip,i)=><div class="card" style="padding:var(--space-lg)"><span class="badge">{i+1}</span><p style="margin-top:var(--space-md)">{tip}</p></div>)}</div>
+<div class="buyer-depth"><h2>Make the right choice for your situation</h2>{depth.sections.map(section=><article><h3>{section.heading}</h3><p>{section.body}</p></article>)}</div>
+{depth.research&&<section class="buyer-research card"><h2>What the network reports show</h2>{depth.research.rows.map(row=><p>{row.text}</p>)}<p class="text-sm text-secondary">Source: December 2025 FCC-derived ZIP-area research. Separate network reports do not establish address-level service, retail 5G availability, or measured household speeds. <a href="/methodology/">How we measure network coverage</a>.</p></section>}
+<h2>Frequently asked questions</h2><div class="buyer-faq">{depth.faqs.map(f=><details class="card"><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div>
+<h2>Explore your options</h2><div class="grid grid-3 finish-guide-links" style="margin:var(--space-lg) 0">{guide.links.map(l=><a class="card" style="padding:var(--space-lg)" href={l.path}>{l.label} →</a>)}</div>
+<a class="btn btn-primary" href="/zip-results/" data-shop-internet>Compare internet plans</a> <a class="btn btn-secondary" href="/check-availability/">Check your address</a></div></section>
+<StickyCallBar text="Shop internet for your home"/>
+
+<style>.buyer-depth{display:grid;gap:1rem;margin-block:var(--space-xl)}.buyer-depth article{border-left:3px solid var(--border);padding-left:1rem;max-width:90ch}.buyer-depth h3{margin:0 0 .4rem}.buyer-depth p{margin:0}.buyer-research{padding:var(--space-lg);margin-bottom:var(--space-xl)}.buyer-research p{margin:.75rem 0}</style>
+
+<style>.buyer-comparison{margin-block:var(--space-xl)}.buyer-table{overflow-x:auto;margin-block:1rem}.buyer-table table{min-width:640px}.buyer-table small{display:block;max-width:42ch;margin-top:.3rem;color:var(--text-secondary)}.buyer-brand{display:flex;align-items:center;gap:.5rem;font-weight:700;flex-wrap:wrap}.buyer-brand img{object-fit:contain;background:white;border-radius:.3rem}.buyer-map{padding:1rem;margin-block:1rem}.buyer-map summary{cursor:pointer;font-weight:700;min-height:44px}@media(max-width:600px){.buyer-table table{min-width:0;display:block}.buyer-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.buyer-table tbody{display:grid;gap:.75rem}.buyer-table tr{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.75rem;border:1px solid var(--border);border-radius:.5rem}.buyer-table td{display:block;padding:0;min-width:0;overflow-wrap:anywhere}.buyer-table td::before{display:block;content:attr(data-label);font-size:.75rem;color:var(--text-secondary)}.buyer-table td[data-label="Provider"],.buyer-table td[data-label="Listed rate"]{grid-column:1/-1}}</style>
+
+<style>.buyer-faq{display:grid;gap:.75rem;margin-block:1rem 2rem}.buyer-faq details{padding:1rem}.buyer-faq summary{font-weight:700;cursor:pointer}.buyer-faq p{margin-top:.75rem}</style>

@@ -1,0 +1,830 @@
+---
+import Base from '@layouts/Base.astro';
+import GeographicZipOffers from '@components/GeographicZipOffers.astro';
+import LocalShoppingHero from '@components/LocalShoppingHero.astro';
+import LocalBroadbandSnapshot from '@components/LocalBroadbandSnapshot.astro';
+import SupplementalShopping from '@components/SupplementalShopping.astro';
+import GeographicIntelligence from '@components/GeographicIntelligence.astro';
+import {getSupplementalMarket} from '@lib/supplemental-market.mjs';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import ProviderCard from '@components/ProviderCard.astro';
+import AdditionalProviderCards from '@components/AdditionalProviderCards.astro';
+import NearbyShoppingAreas from '@components/NearbyShoppingAreas.astro';
+import CoverageMap from '@components/CoverageMap.astro';
+import {stateNames,getTypeLabel,getTypeColor,formatSpeed as rawSpeed} from '@lib/providers';
+import {generateFAQSchema,generateBreadcrumbSchema} from '@lib/utils';
+import {getTemplateMarket,listTemplatePaths,listStateShoppingCityPaths} from '@lib/template-market.mjs';
+import {listRecoveredCityPaths} from '@lib/recovered-city-shopping.mjs';
+import {getRouteRecord} from '@lib/geographic-routes.mjs';
+import {getZipMarket,listZipCodes,getCityEditorialEvidence} from '@lib/commercial-market.mjs';
+import {toOriginalProvider,advertisedPrice} from '@lib/market-view.mjs';
+import {selectCityResearch} from '@lib/local-editorial.mjs';
+import {localShoppingAdvice} from '@lib/local-shopping-advice.mjs';
+
+export function getStaticPaths(){
+ return [...listTemplatePaths('city'),...listRecoveredCityPaths()].map(path=>({params:{city:path.split('/').at(-1)},props:{path}}));
+}
+const {path}=Astro.props;
+const market=getTemplateMarket(path);
+if(!market)throw Error('Missing city market '+path);
+const supplemental=getSupplementalMarket(market.zipCodes);
+const cityData={name:market.name,state:market.state,slug:path.split('/').at(-1),zipCodes:market.zipLinks.map(z=>z.zip)};
+const stateName=stateNames[market.state]||market.state;
+const statePath=listTemplatePaths('state').find(p=>getRouteRecord(p).state===market.state);
+const stateSlug=statePath?.split('/').at(-1)||'';
+const providers=market.providers.map(toOriginalProvider);
+const partners=providers;
+const fiberProviders=providers.filter(p=>p.types.includes('fiber'));
+const cableProviders=providers.filter(p=>p.types.includes('cable'));
+const getMaxSpeed=(p:any)=>Math.max(0,...p.plans.map((o:any)=>o.speed));
+const getMinPrice=(p:any)=>advertisedPrice(p);
+const formatSpeed=(s:number|null)=>s&&s>0?rawSpeed(s):'Check speed';
+const formatPrice=(p:number|null)=>p===null?'Explore plans':'$'+p.toFixed(2);
+const priceLabel=(p:number|null)=>p===null?'Explore plans':formatPrice(p)+'/mo';
+const rankedBySpeed=[...providers].filter(p=>getMaxSpeed(p)>0).sort((a,b)=>getMaxSpeed(b)-getMaxSpeed(a));
+const rankedByPrice=[...providers].filter(p=>getMinPrice(p)!==null).sort((a,b)=>getMinPrice(a)!-getMinPrice(b)!);
+const fastest=rankedBySpeed[0]||null,cheapest=rankedByPrice[0]||null;
+const maxSpd=fastest?getMaxSpeed(fastest):null,minPrc=cheapest?getMinPrice(cheapest):null;
+const year=new Date().getFullYear();
+
+const advice=localShoppingAdvice(market.zipCodes);
+const localResearch=selectCityResearch(getCityEditorialEvidence(path),cityData.zipCodes,{includeTopic:true});
+const awards=[{label:'Highest advertised download tier',provider:fastest,reason:fastest?formatSpeed(maxSpd):''},{label:'Lowest listed promotional rate',provider:cheapest,reason:priceLabel(minPrc)}].filter(a=>a.provider);
+const connectionTypes=[{type:'fiber',label:'Fiber',icon:'',providers:fiberProviders,link:'/internet-types/fiber'},{type:'cable',label:'Cable',icon:'',providers:cableProviders,link:'/internet-types/cable'}].filter(x=>x.providers.length);
+const zipCoverageSummary=market.zipLinks.map(z=>({zip:z.zip,providers:(getZipMarket(z.zip)?.providers||[]).map(p=>({id:p.slug,name:p.name,fiber:p.technologies.includes('fiber')}))}));
+const hasZipCoverage=zipCoverageSummary.some(z=>z.providers.length);
+const zipLink=(z:string)=>market.zipLinks.find(x=>x.zip===z)?.path||'/zip-results/?zip='+z;
+const cityNhs=market.children.filter(c=>c.family==='neighborhood');
+const cityProviders=market.children.filter(c=>c.family==='provider-city');
+const otherCities=listStateShoppingCityPaths(market.state).filter(p=>p!==path).map(p=>({path:p,name:getRouteRecord(p).name})).slice(0,28);
+const techHighlight=fiberProviders.length?fiberProviders.map(p=>p.name).join(', ')+' report fiber service in ZIP areas associated with this city.':cableProviders.length?cableProviders.map(p=>p.name).join(', ')+' report cable service in associated ZIP areas.':'Check your ZIP for available options.';
+const faqs=[
+ {question:'Which internet providers serve '+market.name+', '+stateName+'?',answer:providers.length?providers.map(p=>p.name).join(', ')+' report service in ZIP areas associated with '+market.name+'. These are our partner options, not a complete list of all providers or a guarantee for every address.':'We have no matching partner service in this city record. Check your ZIP or contact a provider.'},
+ {question:'What is the fastest internet plan in '+market.name+'?',answer:fastest?fastest.name+' has an advertised tier of '+formatSpeed(maxSpd)+' among the plans shown. Confirm the available tier and upload speed for your address.':'Check the available speed tiers at your address.'},
+ {question:'What is the lowest advertised internet price in '+market.name+'?',answer:cheapest?cheapest.name+' lists a plan from '+priceLabel(minPrc)+' in qualifying markets. '+(cheapest.plans.find(p=>p.promoPrice===minPrc)?.priceNote||'')+' Check your address for eligibility and the ongoing rate.':'Explore available plans and get help selecting internet for your home.'},
+ {question:'Can I get fiber internet in '+market.name+'?',answer:fiberProviders.length?'Reported fiber options in associated ZIP areas include '+fiberProviders.map(p=>p.name).join(', ')+'. Availability differs by street address.':'No fiber partner is shown in the associated ZIP evidence. This does not rule out other fiber providers.'},
+ {question:'Which ZIP codes should I check in '+market.name+'?',answer:'Start with your actual service ZIP. Associated ZIP areas include '+cityData.zipCodes.slice(0,12).join(', ')+'. The ZIP table lists reported partner options, not address qualification.'},
+ {question:'How much internet speed do I need in '+market.name+'?',answer:'Choose based on simultaneous devices. 100–300 Mbps can suit typical browsing, calls and streaming; more demanding households may benefit from 500 Mbps or gigabit tiers. Compare upload speeds and Wi-Fi equipment too.'},
+ {question:'How do I switch internet providers in '+market.name+'?',answer:'Check the new provider at your exact service address, confirm the monthly cost and installation timing, test the new connection, then cancel the old service and return its equipment.'},
+ {question:'Can I find a lower-cost plan in '+market.name+'?',answer:'Compare the rate after the promotion, any equipment charges and installation fees. Ask about qualifying discounts or assistance programs before ordering.'}
+];
+const meta={h1Prefix:'Internet Providers in',title:'Internet Providers in '+market.name+', '+stateName+' | Compare Plans',description:'Compare '+providers.map(p=>p.name).join(', ')+' internet options in '+market.name+', '+stateName+'. Check local ZIP coverage, advertised plans and address availability.'};
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com/'},...(statePath?[{name:stateName,url:'https://internet-4-all.com'+statePath}]:[]),{name:market.name,url:'https://internet-4-all.com'+path}]),generateFAQSchema(faqs)];
+---
+
+<Base
+  noSuffix
+  title={meta.title}
+  description={meta.description}
+  schema={schemas}
+  marketProviders={market.providers}
+  supplementalProviders={supplemental}
+>
+<StickyCallBar text={`Shop internet plans in ${cityData.name}`} />
+
+<section class="section city-guide local-landing" style="padding-top:var(--space-xl);">
+<div class="container">
+
+  
+
+  <Breadcrumb items={[
+    { name: stateName, url: `/internet-providers/${stateSlug}` },
+    { name: cityData.name },
+  ]} />
+
+  <LocalShoppingHero path={path} providers={market.providers} location={cityData.name+", "+stateName} count={market.providers.length+supplemental.length} scope={"Compare fiber, cable and additional home internet options. Service, speed and price vary by address."}/>
+
+  <GeographicZipOffers zips={market.zipCodes} name={cityData.name} state={market.state} stateName={stateName}>
+  <div id="static-providers" class="reveal" style="margin-bottom:var(--space-2xl);">
+    <div class="local-offers-heading"><h2>Compare internet plans</h2><span>{providers.length} wired partner options</span></div>
+    <p class="local-offers-note">Reported local service areas. Offers vary by address.</p>
+    {!providers.length&&<p class="text-secondary">No wired partner plan is listed for the associated ZIP areas. Compare the wireless and satellite choices below and check your address.</p>}
+    <div class="flex flex-col gap-md">
+      {market.providers.map((p, i) => (
+        <div class="reveal" style={`transition-delay: ${i * 50}ms;`}>
+          <ProviderCard anchorId={`local-provider-${p.slug}`} marketProvider={p} showPlans={false} />
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <SupplementalShopping options={supplemental}/>
+  <AdditionalProviderCards zips={market.zipCodes} location={cityData.name+", "+stateName} active={[...market.providers,...supplemental].map(p=>p.slug)}/>
+  </GeographicZipOffers>
+  <LocalBroadbandSnapshot path={path} providers={market.providers}/>
+  <nav class="local-guide-nav" aria-label="On this page"><a href="#best-for">Best For</a><a href="#compare">Compare</a><a href="#plans">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
+
+  <!-- STATS BAR -->
+  <div class="card reveal city-market-stats" style="margin-bottom:var(--space-2xl);padding:var(--space-xl);">
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-value">{partners.length}</div>
+        <div class="stat-label">Wired options</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{formatSpeed(maxSpd)}</div>
+        <div class="stat-label">Max Speed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{priceLabel(minPrc)}</div>
+        <div class="stat-label">Starting Price</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{fiberProviders.length}</div>
+        <div class="stat-label">Fiber Options</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{cableProviders.length}</div>
+        <div class="stat-label">Cable options</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{cityData.zipCodes.length}</div>
+        <div class="stat-label">Associated ZIP areas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 5: "BEST FOR" AWARD GRID
+       ═══════════════════════════════════════════ -->
+  {awards.length > 0 && (
+    <div id="best-for" class="reveal" style="margin-bottom:var(--space-2xl);">
+      <h2 style="margin-bottom:var(--space-sm);">Best Internet Providers in {cityData.name}, {stateName} by Category</h2>
+      <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">Compare the highest advertised speed and lowest known advertised rate. Neither establishes availability at every address.</p>
+      <div class="award-grid">
+        {awards.map(a => a.provider && (
+          <div class="award-card">
+            <div class="award-label">{a.label}</div>
+            <div class="award-provider">
+              {a.provider.logo && <img src={a.provider.logo} alt={a.provider.name} width="48" height="48" loading="lazy" class="award-logo" />}
+              <span class="award-name">{a.provider.name}</span>
+            </div>
+            <div class="award-reason">{a.reason}</div>
+            <a href="#get-connected" class="btn btn-cta btn-sm" style="margin-top:var(--space-sm);width:100%;" data-signup-provider={a.provider?.slug}>Order Now</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <!-- ═══════════════════════════════════════════
+       STEP 11: CONNECTION TYPE BADGE LINKS
+       ═══════════════════════════════════════════ -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <h2 style="margin-bottom:var(--space-sm);">Internet Connection Types in {cityData.name}, {stateName}</h2>
+    <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-md);">
+      {connectionTypes.length ? `${connectionTypes.length} wired connection ${connectionTypes.length===1?'type':'types'} appear in the partner data.` : 'No wired partner connection is listed in the associated ZIP evidence.'} {supplemental.length>0&&<>Wireless and satellite options are listed in the shopping section above.</>}
+    </p>
+    <div class="connection-badges">
+      {connectionTypes.map(ct => (
+        <a href={ct.link} class={`connection-badge badge-${ct.type}`}>
+          <span class="cb-icon">{ct.icon}</span>
+          <span class="cb-label">{ct.label}</span>
+          <span class="cb-count">{ct.providers.length} provider{ct.providers.length !== 1 ? 's' : ''}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 6: SPEED COMPARISON TABLE (with logos)
+       ═══════════════════════════════════════════ -->
+  <div id="compare" class="reveal" style="margin-bottom:var(--space-2xl);">
+    <h2 style="margin-bottom:var(--space-xs);">Compare Internet Plans in {cityData.name}, {stateName}</h2>
+    <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">Listed wired providers with known plan download tiers, sorted by advertised speed. Availability varies by street address. Wireless and satellite plan details are shown in the shopping section above.</p>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+      <table class="compare-table conversion-comparison-table i4a-mobile-data" style="min-width:800px;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th style="min-width:180px;">Provider</th>
+            <th>Type</th>
+            <th>Download</th>
+            <th>Upload</th>
+            <th>Starting Price</th>
+            <th>Offer conditions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rankedBySpeed.map((p, i) => (
+            <tr class={i === 0 ? 'row-highlight-speed' : getMinPrice(p) === minPrc ? 'row-highlight-value' : ''}>
+              <td style="font-weight:700;color:var(--text-tertiary);" data-label="Rank">{i + 1}</td>
+              <td data-label="Provider">
+                <div style="display:flex;align-items:center;gap:var(--space-sm);">
+                  {p.logo && <img src={p.logo} alt={p.name} width="36" height="36" style="border-radius:6px;object-fit:contain;background:var(--gray-50);border:1px solid var(--border);padding:2px;" loading="lazy" />}
+                  <a href={`/provider/${p.slug}`} style="font-weight:600;color:var(--text-primary);">{p.name}</a>
+                </div>
+              </td>
+              <td data-label="Technology">
+                <div class="flex gap-xs flex-wrap">{p.types.map(t => <span class={`tag tag-${t}`} style="font-size:0.65rem;">{getTypeLabel(t)}</span>)}</div>
+              </td>
+              <td style="font-weight:600;" data-label="Download">{formatSpeed(getMaxSpeed(p))}</td>
+              <td style="color:var(--text-secondary);" data-label="Upload">{Math.max(0,...p.plans.map(o=>o.uploadSpeed||0))?formatSpeed(Math.max(...p.plans.map(o=>o.uploadSpeed||0))):"—"}</td>
+              <td style="font-weight:600;" data-label="Starting price">{priceLabel(getMinPrice(p))}</td>
+              <td data-label="Conditions">
+                {p.plans.find(o=>o.promoPrice===getMinPrice(p))?.priceNote||"Check offer at your address"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 7: COVERAGE & VALUE COMPARISON TABLE
+       ═══════════════════════════════════════════ -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <h2 style="margin-bottom:var(--space-xs);">Internet Coverage &amp; Value in {cityData.name}, {stateName}</h2>
+    <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">Technology type, pricing, and contract details for each provider.</p>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+      <table class="compare-table i4a-mobile-data" style="min-width:750px;">
+        <thead>
+          <tr>
+            <th style="min-width:150px;">Provider</th>
+            <th>Technology</th>
+            <th>Starting Price</th>
+            <th>Contract</th>
+            <th>Plan features</th>
+            <th>Offer conditions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {providers.map(p => {
+            const cheapestPlan = p.plans.find(o=>o.promoPrice===getMinPrice(p));
+            return (
+              <tr>
+                <td data-label="Provider">
+                  <div style="display:flex;align-items:center;gap:var(--space-sm);">
+                    {p.logo && <img src={p.logo} alt={p.name} width="32" height="32" style="border-radius:6px;object-fit:contain;background:var(--gray-50);border:1px solid var(--border);padding:2px;" loading="lazy" />}
+                    <a href={`/provider/${p.slug}`} style="font-weight:600;color:var(--text-primary);">{p.name}</a>
+                  </div>
+                </td>
+                <td data-label="Technology">
+                  <div class="flex gap-xs flex-wrap">{p.types.map(t => <span class={`tag tag-${t}`} style="font-size:0.65rem;">{getTypeLabel(t)}</span>)}</div>
+                </td>
+                <td data-label="Starting price" style="font-weight:600;">{priceLabel(getMinPrice(p))}</td>
+                <td data-label="Contract">{cheapestPlan?.contract||"—"}</td>
+                <td data-label="Plan features">{cheapestPlan?.features.join(' · ')||p.contract}</td>
+                <td data-label="Offer conditions">
+                  {cheapestPlan?.priceNote||"Check offer at your address"}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 9: FASTEST / CHEAPEST / BY-USAGE LISTS
+       ═══════════════════════════════════════════ -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <div class="grid grid-3 city-ranked-grid" style="gap:var(--space-lg);">
+      <!-- Fastest -->
+      <div class="card" style="padding:var(--space-lg);">
+        <h3 style="font-size:var(--text-lg);margin-bottom:var(--space-md);">Fastest Internet in {cityData.name}, {stateName}</h3>
+        {!rankedBySpeed.length&&<p class="text-secondary">Compare the available speeds in the offer cards above.</p>}
+        <ol class="ranked-list">
+          {rankedBySpeed.slice(0, 5).map((p, i) => (
+            <li class="ranked-item">
+              <span class="ranked-num">#{i + 1}</span>
+              {p.logo && <img src={p.logo} alt={p.name} width="28" height="28" class="ranked-logo" loading="lazy" />}
+              <div>
+                <a href={`/provider/${p.slug}`} class="ranked-name">{p.name}</a>
+                <span class="ranked-detail">{formatSpeed(getMaxSpeed(p))}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <!-- Cheapest -->
+      <div class="card" style="padding:var(--space-lg);">
+        <h3 style="font-size:var(--text-lg);margin-bottom:var(--space-md);">Cheapest Internet in {cityData.name}, {stateName}</h3>
+        {!rankedByPrice.length&&<p class="text-secondary">Check the displayed offer cards for prices and terms.</p>}
+        <ol class="ranked-list">
+          {rankedByPrice.slice(0, 5).map((p, i) => (
+            <li class="ranked-item">
+              <span class="ranked-num">#{i + 1}</span>
+              {p.logo && <img src={p.logo} alt={p.name} width="28" height="28" class="ranked-logo" loading="lazy" />}
+              <div>
+                <a href={`/provider/${p.slug}`} class="ranked-name">{p.name}</a>
+                <span class="ranked-detail">{priceLabel(getMinPrice(p))}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <!-- Best by Activity -->
+      <div class="card" style="padding:var(--space-lg);">
+        <h3 style="font-size:var(--text-lg);margin-bottom:var(--space-md);">Best Internet by Activity in {cityData.name}</h3>
+        <div class="activity-list">
+          <div class="activity-item"><div><div class="activity-label">Gaming</div><span class="ranked-detail">Compare latency, wired Ethernet and stable upload speeds. A faster advertised download is not proof of better latency.</span></div></div>
+          <div class="activity-item"><div><div class="activity-label">Streaming</div><span class="ranked-detail">Allow for simultaneous streams, and ask about data allowances.</span></div></div>
+          <div class="activity-item"><div><div class="activity-label">Work from home</div><span class="ranked-detail">Check upload speed for video calls and file transfers. {fiberProviders.length>0?'Consider the reported fiber options.':''}</span></div></div>
+          <div class="activity-item"><div><div class="activity-label">Large households</div><span class="ranked-detail">Compare higher-speed tiers and router coverage for multiple active devices.</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 13: PLAN DETAIL TABLES (expandable)
+       ═══════════════════════════════════════════ -->
+  <div id="plans" class="reveal" style="margin-bottom:var(--space-2xl);">
+    <h2 style="margin-bottom:var(--space-xs);">All Internet Plans Available in {cityData.name}, {stateName}</h2>
+    <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">Detailed wired plan breakdowns. Click a provider to expand. For wireless and satellite plans, use the offer cards above.</p>
+    <div class="plan-accordion">
+      {rankedBySpeed.map(p => (
+        <div class="plan-acc-item">
+          <button class="plan-acc-header" type="button">
+            <div style="display:flex;align-items:center;gap:var(--space-sm);flex:1;">
+              {p.logo && <img src={p.logo} alt={p.name} width="32" height="32" style="border-radius:6px;object-fit:contain;background:var(--gray-50);border:1px solid var(--border);padding:2px;" loading="lazy" />}
+              <span style="font-weight:700;">{p.name}</span>
+              <span style="color:var(--text-tertiary);font-size:var(--text-sm);">— {p.plans.length} plans</span>
+            </div>
+            <span class="plan-acc-arrow">&#9660;</span>
+          </button>
+          <div class="plan-acc-content">
+            <div style="overflow-x:auto;">
+              <table class="compare-table conversion-comparison-table i4a-mobile-data" style="min-width:650px;margin:0;">
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Download</th>
+                    <th>Upload</th>
+                    <th>Price</th>
+                    <th>Contract</th>
+                    <th>Plan features</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {p.plans.map(plan => (
+                    <tr>
+                      <td style="font-weight:600;" data-label="Plan">{plan.name}</td>
+                      <td data-label="Download">{formatSpeed(plan.speed)}</td>
+                      <td data-label="Upload">{plan.uploadSpeed?formatSpeed(plan.uploadSpeed):'—'}</td>
+                      <td data-label="Starting price">
+                        <span style="font-weight:700;">{priceLabel(plan.promoPrice)}</span>
+                        <p class="text-sm">{plan.priceNote}</p>
+                      </td>
+                      <td data-label="Contract">{plan.contract||"—"}</td>
+                      <td data-label="Conditions">{plan.features.join(' · ')||plan.contract}</td>
+                      <td data-label="Action"><a href="#get-connected" class="btn btn-cta btn-sm" data-signup-provider={p.slug} data-signup-plan={plan.name}>Order Now</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 12: EXPANDED EDITORIAL (1,500+ words)
+       ═══════════════════════════════════════════ -->
+  <div id="about" class="reveal" style="margin-bottom:var(--space-2xl);">
+    <div class="card editorial-content city-editorial" style="padding:var(--space-xl);">
+
+      <h2 style="margin-bottom:var(--space-md);">Internet in {cityData.name}, {stateName}: What You Need to Know</h2>
+      <p>{techHighlight} The provider table above reflects reports of service across {cityData.zipCodes.length} ZIP areas associated with {cityData.name}; it does not establish the share of homes served in the city or at your address.</p>
+      <p>{zipCoverageSummary.filter(z=>z.providers.length>0).length} of the associated ZIP areas have positive partner service evidence. {zipCoverageSummary.filter(z=>z.providers.some(p=>p.fiber)).length} have reported fiber service and {zipCoverageSummary.filter(z=>z.providers.length>1).length} have reports from more than one partner. Overlapping reports do not establish that those providers serve the same homes.</p>
+      {advice.tips.length>0&&<div class="card" style="margin-top:var(--space-lg)"><h3>Choose internet for your home in {cityData.name}</h3>{advice.tips.map(tip=><p>{tip}</p>)}</div>}
+      {localResearch.length>0&&<div class="card" style="margin-top:var(--space-lg);padding:var(--space-lg);">
+        <h3>Local network differences worth checking</h3>
+        {localResearch.map(f=><p><strong>ZIP {f.zip}:</strong> {f.detail}</p>)}
+        <p class="text-sm text-secondary">Source: <a href="https://broadbandmap.fcc.gov/">FCC Broadband Data Collection</a>, December 31, 2025. These ZIP-area reports are historical network observations, not current address availability, current shopping prices or a complete list of providers. Confirm the exact technology and tier at your address.</p>
+      </div>}
+      <GeographicIntelligence path={path} excludeKinds={localResearch.map(f=>f.kind).filter(Boolean)} excludeTopics={localResearch.map(f=>f.topic).filter(Boolean)}/>
+      <h3 style="margin-top:var(--space-lg);">How to Choose the Best Internet Provider in {cityData.name}, {stateName}</h3>
+      <p><strong>Speed requirements:</strong> A household with a few devices, email, browsing and HD streaming may find 100–300 Mbps suitable. Households running several 4K streams, large downloads and video calls at once may benefit from a faster tier. {fastest&&<>The highest advertised tier in our displayed catalog is {formatSpeed(maxSpd)} from {fastest.name}; check which tier your address qualifies for.</>}</p>
+      <p><strong>Budget:</strong> {cheapest?cheapest.name+' has a listed promotional rate of '+priceLabel(minPrc)+' where eligible.':'Request a quote to compare costs.'} Compare equipment, installation, taxes and the post-promotion rate. A plan with a lower starting price may cost more over time.</p>
+      <p><strong>Connection type:</strong> {fiberProviders.length?fiberProviders.map(p=>p.name).join(', ')+' report fiber in associated ZIP areas.':'No partner fiber report appears in the associated ZIP evidence.'} {cableProviders.length?cableProviders.map(p=>p.name).join(', ')+' report cable service in those areas.':''} Fiber often has stronger upload capacity, but compare actual plan specifications rather than assuming symmetric speeds.</p>
+      <p><strong>Contract terms:</strong> Ask about minimum terms, early termination, equipment return and promotional rate requirements before committing. No-contract service does not necessarily mean a fixed monthly price.</p>
+      <h3 style="margin-top:var(--space-lg);">Internet Availability Across {cityData.name}, {stateName}</h3>
+      <p>Start with the ZIP associated with your service address. {cityData.zipCodes.length>1?'The ZIP table below helps identify where the provider reports differ across the area.':'The associated ZIP lookup provides the more specific local shopping result.'} Availability may change within a ZIP, especially at apartment buildings and near network boundaries.</p>
+      <p>When moving, check building access requirements and ask whether an existing cable or fiber connection can be reused. Do not cancel your current connection until the new service is installed and working.</p>
+      <h3 style="margin-top:var(--space-lg);">Money-Saving Tips for Internet in {cityData.name}, {stateName}</h3>
+      <p><strong>1. Compare before you commit.</strong> Start with the reported providers in your ZIP and request actual prices for the same speed tier.</p>
+      <p><strong>2. Ask about promotional pricing.</strong> Read the eligibility conditions and check when any introductory rate changes.</p>
+      <p><strong>3. Check bundles carefully.</strong> Compare the total cost of internet-only service against a bundle, including services you would otherwise buy separately.</p>
+      <p><strong>4. Confirm equipment.</strong> Ask whether the provider requires its gateway, includes it, or supports customer-owned equipment.</p>
+      <p><strong>5. Check assistance.</strong> Eligible households may qualify for reduced-cost options. <a href="/low-income-internet">Review assistance programs</a> and confirm current eligibility directly.</p>
+      <h3 style="margin-top:var(--space-lg);">Comparing Fiber, Cable and Other Internet Types in {cityData.name}</h3>
+      <p><strong>Fiber:</strong> Uses optical connections and can support high download and upload rates. Compare actual equipment, availability and upload tiers. {fiberProviders.length?'Reported fiber partners: '+fiberProviders.map(p=>p.name).join(', ')+'.':''}</p>
+      <p><strong>Cable:</strong> Uses coaxial infrastructure and can provide fast downloads for streaming and home offices. Ask about upload speeds and network congestion. {cableProviders.length?'Reported cable partners: '+cableProviders.map(p=>p.name).join(', ')+'.':''}</p>
+      <p><strong>Other technologies:</strong> Explore the wireless and satellite plans listed above, or <a href="/wireless-internet/">compare equipment and service types</a> if you want an alternative to fiber or cable.</p>
+      <h3 style="margin-top:var(--space-lg);">Explore reported coverage</h3>
+      <CoverageMap height="420px" preselect={market.providers[0]?.slug} region={market.state}/>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 14: FREE WIFI / LOW-INCOME SECTION
+       ═══════════════════════════════════════════ -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <div class="card" style="padding:var(--space-xl);border:1px solid #b9c7db;background:#e2e9f5;">
+      <h2 style="margin-bottom:var(--space-md);">Free &amp; Low-Cost Internet in {cityData.name}, {stateName}</h2>
+      <p style="color:var(--text-secondary);margin-bottom:var(--space-lg);">Several programs help {cityData.name} residents get connected at reduced rates or for free.</p>
+      <div class="grid grid-2" style="gap:var(--space-lg);">
+        <div>
+          <h4 style="margin-bottom:var(--space-xs);">📋 FCC Lifeline Program</h4>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.7;">Lifeline may help eligible households reduce phone or internet costs. Confirm provider participation and eligibility. <a href="/low-income-internet">Check eligibility</a>.</p>
+        </div>
+        <div>
+          <h4 style="margin-bottom:var(--space-xs);">Lifeline Program</h4>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.7;">Check current Lifeline benefits and application requirements before ordering service.</p>
+        </div>
+        <div>
+          <h4 style="margin-bottom:var(--space-xs);">Provider Low-Income Plans</h4>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.7;">
+            Some providers offer reduced-cost plans to eligible households. Verify current program prices and service availability.
+            <a href="/low-income-internet" class="btn btn-primary" style="margin-top:var(--space-xs);font-size:var(--text-sm);">Check Eligibility →</a>
+            to see which programs you qualify for in {cityData.name}.
+          </p>
+        </div>
+        <div>
+          <h4 style="margin-bottom:var(--space-xs);">Community Resources in {cityData.name}</h4>
+          <p style="font-size:var(--text-sm);color:var(--text-secondary);line-height:1.7;">
+            Ask local libraries and community centers whether they offer public Wi-Fi access. Check with your local library for hotspot lending programs.
+          </p>
+        </div>
+      </div>
+      <div style="margin-top:var(--space-lg);text-align:center;">
+        <a href="/cheap-internet" class="btn btn-primary">View All Cheap Internet Options →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA BLOCK -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <div class="card" style="padding:var(--space-2xl);background:#dae5fa;border:1px solid rgba(0,82,255,0.2);">
+      <h2 style="text-align:center;margin-bottom:var(--space-xs);">Not Sure Which Provider Is Best in {cityData.name}, {stateName}?</h2>
+      <p style="color:var(--text-secondary);margin-bottom:var(--space-xl);max-width:500px;margin-inline:auto;text-align:center;">Request help comparing partner options and confirming service at your address.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-lg);align-items:start;">
+        <div style="text-align:center;">
+          <p style="font-weight:700;font-size:var(--text-md);margin-bottom:var(--space-sm);">Sign Up Online</p>
+          <a href="#get-connected" class="btn btn-cta btn-lg" style="width:100%;">Get Connected Now</a>
+          
+        </div>
+        <div style="text-align:center;">
+          <p style="font-weight:700;font-size:var(--text-md);margin-bottom:var(--space-sm);">Compare Plans</p>
+          <a href="/compare" class="btn btn-secondary btn-lg" style="width:100%;">Compare All Providers</a>
+          <p style="font-size:var(--text-xs);color:var(--text-tertiary);margin-top:var(--space-xs);">Side-by-side plan comparison</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       ZIP COVERAGE TABLE — confirmed providers per ZIP
+       ═══════════════════════════════════════════ -->
+  {hasZipCoverage && (
+    <div class="reveal" style="margin-bottom:var(--space-2xl);">
+      <h2 style="margin-bottom:var(--space-xs);">Reported Partner Coverage by ZIP Code in {cityData.name}</h2>
+      <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">
+        {zipCoverageSummary.length} of {cityData.zipCodes.length} ZIP codes in {cityData.name} have associated ZIP records. Click any ZIP for detailed plans and pricing.
+      </p>
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table class="compare-table i4a-mobile-data" style="min-width:500px;">
+          <thead>
+            <tr>
+              <th>ZIP Code</th>
+              <th>Reported providers</th>
+              <th>Partner count</th>
+              <th>Fiber</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {zipCoverageSummary.slice(0, 20).map(z => {
+              const fiberCount = z.providers.filter(p => p.fiber).length;
+              const nhLabel = z.providers.map(p=>p.name).join(', ');
+              return (
+                <tr>
+                  <td data-label="ZIP code"><a href={zipLink(z.zip)} style="font-weight:700;color:var(--brand-blue);">{z.zip}</a></td>
+                  <td data-label="Reported providers" style="font-size:var(--text-sm);color:var(--text-secondary);">{nhLabel || '—'}</td>
+                  <td data-label="Partner count">{z.providers.length} provider{z.providers.length !== 1 ? 's' : ''}</td>
+                  <td data-label="Fiber">{fiberCount > 0 ? <span style="color:var(--brand-green);font-weight:600;">&#10003; {fiberCount} fiber</span> : <span style="color:var(--text-tertiary);">—</span>}</td>
+                  <td data-label="Options"><a href={zipLink(z.zip)} style="font-size:var(--text-sm);color:var(--brand-blue);">View plans &rarr;</a></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  <!-- ═══════════════════════════════════════════
+       STEP 10: ZIP CODES + NEARBY CITIES AS PILLS
+       ═══════════════════════════════════════════ -->
+  {cityData.zipCodes.length > 0 && (
+    <div class="reveal" style="margin-bottom:var(--space-2xl);">
+      <div class="card" style="padding:var(--space-xl);border:2px solid rgba(0,82,255,0.12);background:#e5ebf5;">
+        <div style="display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-sm);">
+          <span style="font-size:var(--text-2xl);">📍</span>
+          <h2 style="margin:0;">Find Internet for Your Exact ZIP Code</h2>
+        </div>
+        <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);line-height:1.7;">
+          This guide includes <strong>{cityData.zipCodes.length} associated ZIP {cityData.zipCodes.length===1?'area':'areas'}</strong> — internet availability and pricing can vary between them. Select your ZIP for a personalized provider guide with reported ZIP-area service evidence.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
+          {cityData.zipCodes.slice(0, 60).map(zip => {
+            const nhLabel = '';
+            return (
+              <a href={zipLink(zip)} style="padding:8px 16px;border-radius:var(--radius-full);background:var(--white);color:var(--text-primary);font-weight:600;font-size:var(--text-sm);text-decoration:none;border:2px solid var(--border);transition:all 0.2s;min-width:70px;text-align:center;" class="hover-lift">
+                {zip}{nhLabel ? <span style="font-weight:400;color:var(--text-tertiary);"> — {nhLabel}</span> : ''}
+              </a>
+            );
+          })}
+          {cityData.zipCodes.length > 60 && <span style="padding:8px 16px;font-size:var(--text-sm);color:var(--text-tertiary);font-weight:500;">+{cityData.zipCodes.length - 60} more</span>}
+        </div>
+        <div style="margin-top:var(--space-lg);">
+          <form id="zip-search-form-bottom" style="display:flex;gap:var(--space-sm);max-width:360px;">
+            <input id="zip-input-bottom" type="text" maxlength="5" pattern="[0-9]{5}" placeholder="Enter ZIP code" style="flex:1;padding:var(--space-sm) var(--space-md);border:2px solid var(--border);border-radius:var(--radius-md);font-size:var(--text-base);" />
+            <button type="submit" class="btn btn-primary">Go</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {(() => {
+    const localNeighborhoods=cityNhs.slice(0,24);
+    return localNeighborhoods.length > 0 ? (
+      <div class="reveal" style="margin-bottom:var(--space-2xl);">
+        <h2 style="margin-bottom:var(--space-sm);">Neighborhoods in {cityData.name}, {stateName}</h2>
+        <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-md);">
+          Explore internet availability by neighborhood. Each area may have different provider options.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
+          {localNeighborhoods.map(n => (
+            <a href={n.path} style="padding:8px 16px;border-radius:var(--radius-full);font-size:var(--text-sm);font-weight:600;border:2px solid var(--border);background:var(--surface-secondary);color:var(--text-primary);text-decoration:none;transition:all 0.2s;" class="hover-lift">
+              {n.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    ) : null;
+  })()}
+
+  {market.parent&&<div class="reveal" style="margin-bottom:var(--space-2xl);"><h2>Explore the wider region</h2><p>Browse the regional guide for additional city-level options.</p><a class="btn btn-secondary" href={market.parent.path}>{market.parent.label}</a></div>}
+
+  <NearbyShoppingAreas path={path}/>
+  {otherCities.length > 0 && (
+    <div class="reveal" style="margin-bottom:var(--space-2xl);">
+      <h2 style="margin-bottom:var(--space-sm);">Other Cities in {stateName}</h2>
+      <div class="grid grid-4 gap-sm" style="margin-bottom:var(--space-md);">
+        {otherCities.map(city => (
+          <a href={city.path} style="display:block;padding:var(--space-xs) 0;font-size:var(--text-sm);color:var(--text-secondary);">{city.name}</a>
+        ))}
+      </div>
+      <a href={statePath||"/internet-providers"} class="btn btn-secondary">View All {stateName} Providers &#8594;</a>
+    </div>
+  )}
+
+  <!-- Broadband Glossary -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <details style="border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-secondary);padding:var(--space-lg);">
+      <summary style="font-weight:700;font-size:var(--text-md);cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--space-sm);">
+        <span>&#128218;</span> Broadband Glossary — Key Terms Explained
+      </summary>
+      <dl style="margin-top:var(--space-md);display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-sm) var(--space-xl);">
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Mbps</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Megabits per second — the standard unit for measuring internet speed. 100 Mbps handles HD streaming on 3–4 devices.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Gbps</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Gigabits per second — 1 Gbps = 1,000 Mbps. Gig-speed plans are ideal for large households or home offices with heavy upload needs.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Fiber Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Uses light pulses through glass cables. The fastest, most reliable technology available — symmetric upload and download speeds.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Cable Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Delivered over coaxial TV lines. Fast downloads, widely available — upload speeds are slower than fiber.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">DSL</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Digital Subscriber Line — uses existing phone lines. Reliable and widely available but slower than fiber/cable.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">5G Home Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Fixed wireless access using 5G towers. No line required — quick self-install. Speeds vary by distance from tower.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Satellite Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Delivered from satellites in orbit. Available almost everywhere — higher latency than ground-based options.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Latency</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">The delay in ms before data transfer begins. Low latency (&lt;20ms) is critical for gaming and video calls; high latency (&gt;100ms) causes lag.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Bandwidth</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">The maximum data capacity of your connection. Higher bandwidth = more devices streaming simultaneously without slowdowns.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Data Cap</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">A monthly limit on how much data you can use. Exceeding it may slow your speeds or result in overage charges.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Symmetric Speeds</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">When upload and download speeds are equal. Only fiber typically offers symmetric speeds — important for video calls and cloud backup.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">ISP</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Internet Service Provider — the company that sells your internet connection (e.g., Xfinity, AT&amp;T, Spectrum).</dd></div>
+      </dl>
+    </details>
+  </div>
+
+  <!-- FAQ -->
+  <div id="faq" class="reveal" style="margin-bottom:var(--space-2xl);">
+    <h2 style="margin-bottom:var(--space-xl);">Frequently Asked Questions — {cityData.name}, {stateName} Internet</h2>
+    {faqs.map(faq => (
+      <details class="faq-item">
+        <summary class="faq-question">{faq.question}</summary>
+        <div class="faq-answer"><div class="faq-answer-inner">{faq.answer}</div></div>
+      </details>
+    ))}
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       RELATED AREAS
+       ═══════════════════════════════════════════ -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <h2 style="margin-bottom:var(--space-sm);">ZIP Codes in {cityData.name}, {stateName}</h2>
+    <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-lg);">
+      Check your service ZIP for a narrower comparison, then confirm your address.
+    </p>
+    <div class="grid grid-6 gap-sm">
+      {cityData.zipCodes.slice(0, 18).map(zip => (
+        <a href={zipLink(zip)} style="text-decoration:none;">
+          <div class="card hover-lift" style="padding:var(--space-md);text-align:center;">
+            <div style="font-size:var(--text-base);font-weight:700;">{zip}</div>
+          </div>
+        </a>
+      ))}
+    </div>
+    {cityData.zipCodes.length > 18 && (
+      <div style="text-align:center;margin-top:var(--space-lg);">
+        <a href={statePath||"/internet-providers"} class="btn btn-secondary">Browse All ZIP Codes in {stateName} →</a>
+      </div>
+    )}
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       STEP 15: EDITORIAL DISCLAIMER + METHODOLOGY
+       ═══════════════════════════════════════════ -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <div style="padding:var(--space-lg);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-secondary);">
+      <p style="font-size:var(--text-xs);color:var(--text-tertiary);line-height:1.8;margin-bottom:var(--space-sm);">
+        <strong>Editorial Disclosure:</strong> Our listings use reported ZIP-area service evidence and advertised plan information. We may earn a commission when you sign up through our partner links — this helps keep our comparison service free. Partners are indicated with a phone icon. Our recommendations are based on objective criteria and are not influenced by partner status. <a href="/methodology" style="color:var(--brand-blue);">Read our full methodology →</a>
+      </p>
+      <p style="font-size:var(--text-xs);color:var(--text-tertiary);margin:0;">
+        Data for {cityData.name}, {stateName} ({cityData.zipCodes.length} ZIP codes) · Coverage may vary by address
+      </p>
+      <p style="font-size:var(--text-xs);color:var(--text-tertiary);margin-top:var(--space-sm);margin-bottom:0;">
+        <strong>Data dates:</strong> Local network research uses December 31, 2025 observations where cited; advertised offer information was compiled separately in November 2026; check current terms and availability at your address.
+      </p>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<style>
+  .city-hero-wrap {
+    border-radius: calc(var(--radius-lg) + 8px);
+    border: 1px solid rgba(0, 82, 255, 0.16);
+    background:
+      radial-gradient(120% 120% at 0% 0%, rgba(0, 82, 255, 0.11) 0%, rgba(0, 82, 255, 0.04) 34%, rgba(0, 82, 255, 0) 72%),
+      radial-gradient(100% 90% at 100% 0%, rgba(0, 213, 132, 0.1) 0%, rgba(0, 213, 132, 0.03) 35%, rgba(0, 213, 132, 0) 74%),
+      var(--surface-primary);
+    box-shadow: 0 12px 40px rgba(7, 18, 38, 0.08);
+    overflow: hidden;
+  }
+
+  .city-hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.9fr;
+    gap: var(--space-xl);
+    padding: var(--space-xl);
+  }
+
+  .city-hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .city-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.86);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .city-pill-confirmed {
+    border-color: rgba(0, 213, 132, 0.32);
+    color: var(--text-primary);
+    background: rgba(0, 213, 132, 0.1);
+  }
+
+  .city-hero-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.08;
+    margin-bottom: var(--space-md);
+    letter-spacing: -0.01em;
+  }
+
+  .city-hero-brief {
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    color: var(--text-secondary);
+    max-width: 760px;
+    line-height: 1.75;
+    margin: 0;
+  }
+
+  .city-hero-side {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(0, 82, 255, 0.2);
+    background: rgba(255, 255, 255, 0.86);
+    padding: var(--space-lg);
+  }
+
+  .city-side-title {
+    margin: 0 0 var(--space-md) 0;
+    font-size: var(--text-lg);
+  }
+
+  .city-snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  .city-kpi {
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-primary);
+  }
+
+  .city-kpi-label {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .city-kpi-value {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  @media (max-width: 1024px) {
+    .city-hero-grid { grid-template-columns: 1fr; gap: var(--space-lg); }
+  }
+
+  @media (max-width: 640px) {
+    .city-hero-grid { padding: var(--space-lg); }
+    .city-snapshot-grid { grid-template-columns: 1fr; }
+    .city-hero-title { line-height: 1.12; }
+  }
+</style>
+
+<script>
+  import {navigateShoppingZip} from '../../lib/client/static-market.mjs';
+  // ZIP search form handler
+  document.addEventListener('DOMContentLoaded', () => {
+    // ZIP search form handler (top availability section)
+    const form = document.getElementById('zip-search-form') as HTMLFormElement;
+    const input = document.getElementById('zip-input') as HTMLInputElement;
+    if (form && input) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const zip = input.value.trim();
+        if (/^\d{5}$/.test(zip)) {
+          if (typeof window.showPageLoader === 'function') window.showPageLoader('Finding providers in ' + zip + '…');
+          void navigateShoppingZip(zip);
+        }
+      });
+    }
+
+    // ZIP search form handler (bottom ZIP codes section)
+    const formBottom = document.getElementById('zip-search-form-bottom') as HTMLFormElement;
+    const inputBottom = document.getElementById('zip-input-bottom') as HTMLInputElement;
+    if (formBottom && inputBottom) {
+      formBottom.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const zip = inputBottom.value.trim();
+        if (/^\d{5}$/.test(zip)) {
+          if (typeof window.showPageLoader === 'function') window.showPageLoader('Finding providers in ' + zip + '…');
+          void navigateShoppingZip(zip);
+        }
+      });
+    }
+
+    // Plan accordion
+    document.querySelectorAll('.plan-acc-header').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.plan-acc-item');
+        if (item) item.classList.toggle('open');
+      });
+    });
+
+  });
+</script>
+{cityProviders.length>0&&<section class="section"><div class="container"><h2>Provider guides for {market.name}</h2><div class="grid grid-3">{cityProviders.map(c=><a class="card" href={c.path}>{market.providers.find(p=>p.slug===getRouteRecord(c.path).provider)?.name||c.name} in {market.name}</a>)}</div></div></section>}
+</Base>
+
+<style>
+.city-guide #static-providers>div:first-child{flex-wrap:wrap}.city-guide #static-providers h2{letter-spacing:-.035em;font-size:clamp(1.4rem,2.6vw,2rem)!important}.city-guide .city-market-stats{background:#172235!important;color:#fff;border:0!important;border-radius:10px!important;box-shadow:none!important}.city-guide .city-market-stats .stat-value{color:#a8e7ff!important}.city-guide .city-market-stats .stat-label{color:#dce7fa!important}.city-guide .award-card{background:#dce7fa!important;border:0!important;border-radius:8px!important;box-shadow:none!important}.city-guide .award-card:first-child{background:#d4e2ff!important}.city-guide .award-label{color:#153a88!important}.city-guide .award-reason{color:#153a88!important}.city-guide .city-ranked-grid>.card{border:0!important;border-top:4px solid #1246cf!important;background:#e4eaf5!important;border-radius:4px 4px 9px 9px!important;box-shadow:none!important}.city-guide .city-editorial{border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;padding-inline:0!important}.city-guide .city-editorial>.card{border:0!important;border-left:3px solid #1246cf!important;border-radius:0!important;background:#e5ebf5!important;box-shadow:none!important}.city-guide .plan-acc-header{background:#172235!important;color:#fff!important}.city-guide .plan-acc-header span{color:white!important}.city-guide .plan-acc-item{border:1px solid #b9c7db!important;box-shadow:none!important}.city-guide .compare-table thead{background:#172235!important}.city-guide .compare-table thead th{color:white!important;background:#172235!important}.city-guide .compare-table tbody tr:nth-child(even){background:#e5ebf5!important}.city-guide .compare-table td{word-break:normal!important}.city-guide #plans,.city-guide #compare,.city-guide #best-for{scroll-margin-top:100px}.city-guide .card.hover-lift{border-radius:6px!important;background:#e5ebf5!important;box-shadow:none!important}
+@media(max-width:700px){.city-guide .city-market-stats{padding:16px!important}.city-guide .city-ranked-grid{gap:10px!important}.city-guide .city-editorial .card{padding:14px!important}}
+</style>

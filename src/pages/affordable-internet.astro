@@ -1,0 +1,175 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import SearchBar from '@components/SearchBar.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getPartnerProviders, formatSpeed, formatPrice } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+
+const partners = getPartnerProviders();
+const year = new Date().getFullYear();
+
+const faqs=[{"q":"How do I compare plans?","a":"Search your ZIP, compare speed tiers and published offer prices, and select the plan that fits your home."},{"q":"What determines the total monthly cost?","a":"Review the published offer conditions, payment discounts, equipment charges, taxes and regular rate after the introductory period."},{"q":"What speed should I choose?","a":"Consider simultaneous streaming, work calls and large downloads. A 100–300 Mbps plan can suit many households; higher tiers can help homes with heavier concurrent use."},{"q":"Do I need a contract?","a":"Read the service term and any promotional requirements for the provider and plan you select."},{"q":"How do I get connected?","a":"Choose your provider and plan, then complete our service request form. Our team can help with the order and installation arrangements."}];
+
+const plans=partners.flatMap(p=>p.plans.filter(o=>o.promoPrice!=null&&o.promoPrice<=50).map(o=>({name:p.name+' '+o.name,price:formatPrice(o.promoPrice),speed:formatSpeed(o.speed),contract:o.contract,color:'var(--brand-blue)',note:o.pricePrefix||'Advertised rate',terms:o.priceNote,slug:p.slug,plan:o.name}))).sort((a,b)=>Number(a.price.slice(1))-Number(b.price.slice(1)));
+---
+<Base
+  title="Affordable Internet Plans — Low Cost Home Internet"
+  description="Search affordable internet plans and low-cost providers near you. Find affordable ISPs, budget-friendly home internet, and cheap internet options by ZIP."
+  schema={[
+    generateBreadcrumbSchema([
+      { name: 'Home', url: 'https://internet-4-all.com' },
+      { name: 'Affordable Internet', url: 'https://internet-4-all.com/affordable-internet' }
+    ]),
+    generateFAQSchema(faqs.map(f => ({ question: f.q, answer: f.a })))
+  ]}
+>
+  <!-- Hero -->
+  <section class="hero" style="padding-bottom:var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'Affordable Internet' }]} />
+      <div class="commerce-hero budget-hero finish-hero"><div class="commerce-copy">
+      <div class="badge reveal" style="margin-bottom:var(--space-md);">Save on Internet</div>
+      <h1 class="reveal">Affordable Internet Plans <span class="gradient-text">— Compare by Address</span></h1>
+      <p class="hero-subtitle reveal" style="max-width:640px;margin-inline:auto;">
+        With internet prices rising every year, finding a genuinely <strong>affordable internet plan</strong> takes more than just picking the cheapest option. 
+        Compare affordable plans from our provider network, then check assistance programs separately.
+      </p>
+      <div class="commerce-search reveal" style="margin-top:var(--space-xl);">
+        <SearchBar placeholder="Enter ZIP — find affordable plans near you" size="large" actionLabel="Search Plans" exactShopping/>
+      </div>
+      <div class="reveal" style="margin-top:var(--space-md);">
+        <a href="#get-connected" class="btn btn-cta">Request Help Choosing a Plan</a>
+      </div>
+    </div><aside class="finish-hero-aside"><strong>Compare your monthly bill</strong><p>See published prices and speed tiers.</p><a href="/bill-analyzer/">Analyze your bill →</a></aside></div>
+    </div>
+  </section>
+
+  <!-- Price shock stat -->
+  <section class="section" style="background:rgba(0,82,255,0.04);border-top:1px solid var(--border-color);border-bottom:1px solid var(--border-color);padding:var(--space-xl) 0;">
+    <div class="container">
+      <div class="grid grid-3 text-center reveal">
+        <div>
+          <div style="font-size:var(--text-3xl);font-weight:800;color:var(--brand-red);">{plans.length}</div>
+          <div style="font-size:var(--text-sm);color:var(--text-secondary);">Listed plans at $50/mo or less</div>
+        </div>
+        <div>
+          <div style="font-size:var(--text-3xl);font-weight:800;color:var(--brand-green);">{plans[0]?.price??"Compare plans"}{plans.length?"/mo":""}</div>
+          <div style="font-size:var(--text-sm);color:var(--text-secondary);">Lowest listed offer</div>
+        </div>
+        <div>
+          <div style="font-size:var(--text-3xl);font-weight:800;color:var(--brand-blue);">{new Set(plans.map(p=>p.slug)).size}</div>
+          <div style="font-size:var(--text-sm);color:var(--text-secondary);">Providers with listed budget plans</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Affordable Plan Comparison -->
+  <section class="section">
+    <div class="container">
+      <h2 class="text-center reveal">Most Affordable Internet Plans <span class="gradient-text">in {year}</span></h2>
+      <p class="text-center reveal" style="max-width:560px;margin:var(--space-sm) auto var(--space-2xl);">
+        Ranked by value — not just lowest price. Affordable home internet means the best speed-per-dollar at your address.
+      </p>
+      <div class="grid grid-2" style="gap:var(--space-lg);">
+        {plans.map((plan, i) => (
+          <div class="card reveal" style={`transition-delay:${i * 50}ms;border-left:3px solid ${plan.color};`}>
+            <div class="flex items-start" style="justify-content:space-between;gap:var(--space-sm);">
+              <div>
+                <h4 style="margin-bottom:4px;">{plan.name}</h4>
+                <span class="badge" style={`font-size:var(--text-xs);background:${plan.color}20;color:${plan.color};`}>{plan.note}</span>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:var(--text-2xl);font-weight:800;color:var(--brand-green);">{plan.price}</div>
+                <div style="font-size:var(--text-xs);color:var(--text-muted);">per month</div>
+              </div>
+            </div>
+            <div class="flex" style="gap:var(--space-sm);flex-wrap:wrap;margin-top:var(--space-md);">
+              <span class="badge">{plan.speed}</span>
+              <span class="badge">{plan.contract}</span>
+            </div><p class="text-sm" style="margin-top:12px">{plan.terms}</p><a href="#get-connected" class="btn btn-cta btn-sm" data-signup-provider={plan.slug} data-signup-plan={plan.plan}>Order Now</a>
+          </div>
+        ))}
+      </div>
+      <div class="text-center reveal" style="margin-top:var(--space-2xl);">
+        <a href="#get-connected" class="btn btn-primary btn-lg">Get Connected</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to Get Affordable Internet -->
+  <section class="section" style="background:var(--bg-secondary);">
+    <div class="container">
+      <h2 class="text-center reveal">5 Ways to Get <span class="gradient-text">More Affordable Internet</span></h2>
+      <div class="grid grid-1" style="gap:var(--space-md);max-width:700px;margin:var(--space-xl) auto 0;">
+        {[
+          { n: '1', title: 'Check Lifeline eligibility', body: 'Eligible households may receive a discount through participating providers. Review the official program and confirm plan eligibility.' },
+          { n: '2', title: 'Compare wired internet options', body: 'Compare the advertised fiber and cable rates for the speed tier you need. Include equipment and the ongoing rate.', link: '/check-availability', cta: 'Compare wired plans' },
+          { n: '3', title: 'Review your current bill', body: 'Ask your provider about current options and compare the full monthly cost with competing plans.' },
+          { n: '4', title: 'Look for New Customer Promotions', body: 'New customers always get the best deal. If you haven\'t switched providers in 2+ years, you\'re almost certainly paying above-promotional-period rates. A fresh signup with a new provider resets your promotional pricing.', link: '/deals', cta: 'See Current Deals' },
+          { n: '5', title: 'Check Provider-Specific Income Programs', body: 'Review current eligibility and enrollment requirements for assistance programs.', link: '/provider-programs', cta: 'See All Programs' },
+        ].map((tip, i) => (
+          <div class="card reveal" style={`transition-delay:${i * 60}ms;display:flex;gap:var(--space-lg);`}>
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--gradient-primary);display:grid;place-items:center;font-weight:800;font-size:var(--text-lg);flex-shrink:0;">{tip.n}</div>
+            <div style="flex:1;">
+              <h4 style="margin-bottom:var(--space-xs);">{tip.title}</h4>
+              <p style={`font-size:var(--text-sm);color:var(--text-secondary);margin-bottom:${tip.link ? 'var(--space-sm)' : '0'};`}>{tip.body}</p>
+              {tip.link && <a href={tip.link} class="btn btn-secondary" style="font-size:var(--text-xs);margin-top:var(--space-sm);">{tip.cta} →</a>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Partner Provider Cards -->
+  <section class="section">
+    <div class="container">
+      <h2 class="text-center reveal">Compare Affordable Plans <span class="gradient-text">at Your Address</span></h2>
+      <p class="text-center reveal" style="max-width:500px;margin:var(--space-sm) auto var(--space-xl);">Partner providers with affordable internet plans and fast setup. Sign up for current pricing and availability.</p>
+      <div class="grid grid-2">
+        {partners.slice(0, 6).map((p, i) => {
+          const cheapest = p.plans.reduce((a, b) => (a.promoPrice || a.price) < (b.promoPrice || b.price) ? a : b);
+          return (
+            <div class={`card reveal`} style={`transition-delay:${i * 60}ms;`}>
+              <div class="flex items-center" style="justify-content:space-between;margin-bottom:var(--space-md);">
+                <div>
+                  <h4>{p.name}</h4>
+                  <span style="font-size:var(--text-xs);color:var(--text-muted);">{p.types.join(' · ')}</span>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);">Starting at</div>
+                  <div style="font-size:var(--text-xl);font-weight:800;color:var(--brand-green);">{formatPrice(cheapest.promoPrice || cheapest.price)}<span style="font-size:var(--text-xs);font-weight:400;">/mo</span></div>
+                </div>
+              </div>
+              <div class="flex" style="gap:var(--space-xs);flex-wrap:wrap;margin-bottom:var(--space-md);">
+                <span class="badge">{formatSpeed(p.plans[p.plans.length - 1].speed)} max</span>
+                <span class="badge">{cheapest.contract}</span>
+                <span class="badge">{cheapest.dataCap}</span>
+              </div>
+              <a href="#get-connected" class="btn btn-cta" style="width:100%;text-align:center;">Get Affordable {p.name} Rates</a>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" style="background:var(--bg-secondary);">
+    <div class="container" style="max-width:740px;">
+      <h2 class="text-center reveal" style="margin-bottom:var(--space-xl);">Affordable Internet <span class="gradient-text">FAQ</span></h2>
+      <div class="faq-list">
+        {faqs.map(f => (
+          <div class="faq-item reveal">
+            <button class="faq-question">{f.q}</button>
+            <div class="faq-answer"><div class="faq-answer-inner">{f.a}</div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <StickyCallBar text="Looking for affordable internet? We'll find the best rate at your address — free." />
+</Base>

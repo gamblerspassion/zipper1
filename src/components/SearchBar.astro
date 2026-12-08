@@ -1,0 +1,116 @@
+---
+interface Props {
+  placeholder?: string;
+  size?: 'default' | 'large';
+  mode?: 'zip' | 'address';
+  actionLabel?: string;
+  exactShopping?: boolean;
+}
+const { placeholder = 'Enter your ZIP code', size = 'default', mode = 'zip', actionLabel = 'Search Plans', exactShopping = true } = Astro.props;
+---
+<form class="search-bar" data-mode={mode} data-exact-shopping={exactShopping ? "true" : undefined}  style={size === 'large' ? 'max-width: 580px;' : ''}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color: var(--text-tertiary);"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+  <div class="sb-input-wrap">
+    <input
+      type="text"
+      inputmode="text"
+      
+      
+      placeholder={placeholder}
+      aria-label={mode === 'address' ? 'ZIP code or street address with ZIP' : 'ZIP code, city or neighborhood'}
+      required
+      autocomplete="postal-code"
+    />
+  </div>
+  <button type="submit" class="btn btn-primary btn-lg" data-event="search-providers" data-event-category="cta" data-event-label="search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    {actionLabel}
+  </button>
+  <ul class="sb-suggest" hidden></ul>
+</form>
+
+<script>
+ import {routeSearch,searchInto} from '../lib/client/static-market.mjs';
+ import {rememberServiceQuery} from '../lib/client/service-location.mjs';
+ document.querySelectorAll<HTMLFormElement>('.search-bar').forEach(form=>{let results:HTMLElement|null=null;let seq=0;form.addEventListener('submit',async e=>{e.preventDefault();if(form.hasAttribute('data-handled'))return;const value=form.querySelector('input')?.value.trim();if(!value)return;const current=++seq;const mode=form.dataset.mode==='address'?'address':form.dataset.exactShopping==='true'?'exact-shopping':'shopping';const intent=await routeSearch(value,mode);if(current!==seq)return;if(intent.url){window.location.assign(intent.url);return;}if(intent.kind==='missing-zip'){const input=form.querySelector('input');input?.setCustomValidity('Include your five-digit ZIP code.');input?.reportValidity();return;}rememberServiceQuery(value);if(!results){results=document.createElement('div');results.className='card';results.style.marginTop='12px';form.insertAdjacentElement('afterend',results);}const scratch=document.createElement('div');results.textContent='Finding internet options…';await searchInto(scratch,value,{navigationMode:mode==='shopping'&&form.dataset.exactShopping==='true'?'exact-shopping':mode});if(current===seq)results.replaceChildren(...scratch.childNodes);});form.querySelector('input')?.addEventListener('input',e=>{seq++;(e.target as HTMLInputElement).setCustomValidity('');});});
+</script>
+
+<style>
+  /* Static template elements — scoped is fine */
+  .search-bar[data-mode='address'] {
+    overflow: visible;
+    z-index: 5000;
+  }
+
+  .sb-input-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sb-input-wrap > input { width:100%;min-width:0; }
+  .search-bar{max-width:100%;min-width:0}.search-bar .btn{flex-shrink:0;min-height:44px}
+  @media(max-width:400px){.search-bar{gap:6px;padding:6px}.search-bar>.btn{padding:8px 10px;min-width:0}.search-bar>.btn svg{display:none}.search-bar>svg{width:16px}}
+</style>
+
+<!-- Dropdown styles must be global: li/.sg-main/.sg-meta are injected via innerHTML
+     and don't receive Astro's scoped data-cid attribute. Same pattern as ProviderSearch. -->
+<style is:global>
+  /* Positioned relative to .search-bar form (which has position:relative in global.css) */
+  .sb-suggest {
+    text-align: left;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: var(--white, #fff);
+    border: 1px solid color-mix(in srgb, var(--brand-blue, #0052ff) 35%, #ffffff);
+    border-radius: var(--radius-md, 8px);
+    box-shadow: 0 16px 40px rgba(10,23,55,0.18);
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .sb-suggest li {
+    padding: 0;
+    cursor: pointer;
+    border-bottom: 1px solid color-mix(in srgb, var(--border, #e5e7eb) 85%, #ffffff);
+    transition: background 0.12s ease, transform 0.12s ease;
+  }
+
+  .sb-suggest li:last-child {
+    border-bottom: none;
+  }
+
+  .sb-suggest li:hover,
+  .sb-suggest li.active {
+    background: color-mix(in srgb, var(--brand-blue, #0052ff) 8%, #ffffff);
+    transform: translateX(1px);
+  }
+
+  .sb-suggest .sg-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+  }
+
+  .sb-suggest .sg-addr {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary, #111827);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sb-suggest .sg-loc {
+    font-size: 0.78rem;
+    color: var(--text-tertiary, #9ca3af);
+    line-height: 1.3;
+  }
+</style>

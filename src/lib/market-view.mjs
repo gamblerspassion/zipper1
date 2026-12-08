@@ -1,0 +1,17 @@
+/** Original card and signup views share FIN's published plan prices and actual offer terms. */
+import {isDirectHandoff} from './provider-handoff.mjs';
+const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+export const priceHeading=scope=>scope==='select-market'?'Published offer':scope==='regional-example'?'Regional plan example':'Plans from';
+const pricePrefix=scope=>scope==='select-market'?'Select-market offer':scope==='regional-example'?'Published regional rate':undefined;
+export function toOriginalProvider(p){
+ const plans=p.offers.map(o=>({name:o.name,speed:o.downloadMbps,uploadSpeed:o.uploadMbps??null,price:o.regularPrice??null,promoPrice:o.monthlyPrice,priceScope:o.priceScope,pricePrefix:pricePrefix(o.priceScope),priceNote:o.priceNote,type:o.technology??undefined,contract:o.contract??p.contract,contractTerms:o.contractTerms??p.contractTerms,dataCap:o.dataCap??null,features:o.features??[],...(o.speedEvidence?{speedEvidence:o.speedEvidence}:{})}));
+ const max=Math.max(0,...plans.map(o=>o.speed||0));
+ const tech=p.technologies.map(t=>t==='fiber'?'Fiber':t==='cable'?'Cable':t).join(' and ');
+ const description=`${tech} internet${max?' with advertised download tiers up to '+formatMarketSpeed(max):''}. ${p.contract||''}`.trim();
+ return {id:p.slug==='att-fiber'?'att':p.slug==='tmobile-fiber'?'tmobile':p.slug,slug:p.slug,name:p.name,logo:p.logo,types:p.technologies,isPartner:true,plans,description,rating:null,reviewCount:null,pros:[p.contract,max?'Plans up to '+formatMarketSpeed(max):null].filter(Boolean),cons:['Offer eligibility and speed tiers vary by address.'],coverage:p.stateCounts?.map(x=>x.state)||[],marketEvidence:true,startingPrice:p.startingPrice,startingPriceScope:p.startingPriceScope,startingPriceNote:p.startingPriceNote,contract:p.contract,contractTerms:p.contractTerms,bundles:p.bundles||[],promotions:p.promotions||[],additionalFiber:p.additionalFiber||[],callForPricing:!positive(p.startingPrice)};
+}
+export function advertisedPrice(p){if(positive(p.startingPrice))return p.startingPrice;const standard=p.plans.filter(o=>!o.priceScope||o.priceScope==='published-guide').map(o=>o.promoPrice).filter(positive);const all=p.plans.map(o=>o.promoPrice).filter(positive);const prices=standard.length?standard:all;return prices.length?Math.min(...prices):null;}
+export function toSignupCatalog(rows){return rows.filter(p=>!isDirectHandoff(p.slug)).map(p=>({slug:p.slug,name:p.name,logo:p.logo,plans:p.offers.map(o=>({name:o.name,speed:o.downloadMbps,uploadSpeed:o.uploadMbps??null,price:o.monthlyPrice,regularPrice:o.regularPrice??null,contract:o.contract??p.contract??'',dataCap:o.dataCap??'',features:o.features??[],priceNote:o.priceNote,priceScope:o.priceScope,...(o.speedEvidence?{speedEvidence:o.speedEvidence}:{})}))}));}
+export function formatMarketPrice(v){return positive(v)?'$'+v.toFixed(2)+'/mo':'Explore available plans';}
+export function formatMarketSpeed(v){return positive(v)?(v>=1000?`${v/1000} Gbps`:`${v} Mbps`):'Explore speed tiers';}
+export function offerSummary(rows){const providers=rows.map(toOriginalProvider);const max=p=>Math.max(0,...p.plans.map(o=>o.speed||0));const bySpeed=[...providers].filter(p=>max(p)>0).sort((a,b)=>max(b)-max(a));const byPrice=[...providers].filter(p=>advertisedPrice(p)!==null).sort((a,b)=>advertisedPrice(a)-advertisedPrice(b));return {providers,bySpeed,byPrice,fastest:bySpeed[0]??null,cheapest:byPrice[0]??null,highest:bySpeed.length?max(bySpeed[0]):null,lowest:byPrice.length?advertisedPrice(byPrice[0]):null};}

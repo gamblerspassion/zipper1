@@ -1,0 +1,6 @@
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/data/markets/*
+  Cache-Control: public, max-age=0, must-revalidate
+/maps/markets/*
+  Cache-Control: public, max-age=0, must-revalidate

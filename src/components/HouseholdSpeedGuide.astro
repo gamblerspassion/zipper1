@@ -1,0 +1,7 @@
+---
+import {speedNeeds} from '../lib/template-shopping.mjs';
+interface Props {name:string;}
+const {name}=Astro.props;
+---
+<section class="speed-guide" aria-label="Recommended internet speeds"><h2>What speed do you actually need in {name}?</h2><p>Start with the people and devices using the internet at the same time, rather than the highest advertised speed.</p><div class="speed-options">{speedNeeds.map(row=><article class="card"><h3>{row.title}</h3><strong>{row.speed}</strong><p>{row.description}</p></article>)}</div><p>These are general starting points, not minimum requirements. For calls and backups, also compare upload speeds. For gaming, check latency and reliability.</p><a href="#plans">Compare the listed internet plans →</a></section>
+<style>.speed-guide{margin-block:var(--space-xl)}.speed-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:12px 0}.speed-options article{padding:14px;min-width:0}.speed-options h3{font-size:1rem;margin:0 0 5px}.speed-options strong{display:block;color:var(--brand-blue);font-size:1.2rem}.speed-options p{margin:6px 0 0;font-size:.9rem}.speed-guide a{font-weight:700}</style>

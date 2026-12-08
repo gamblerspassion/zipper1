@@ -1,7 +1,8 @@
-import {prepareLead} from '../../release/src/lib/client/lead-payload.mjs';
+import {prepareLead} from '../../src/lib/client/lead-payload.mjs';
 import {confirmReceipt} from '../lib/receipt-core.mjs';
 const respond=(statusCode,body)=>({statusCode,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'},body:JSON.stringify(body)});
 export async function handler(event){
+ if(process.env.HIM_ORDER_SUBMISSION_ENABLED!=='true')return respond(503,{status:'not_sent'});
  if(event.httpMethod!=='POST')return respond(405,{status:'not_sent'});
  const headers=Object.fromEntries(Object.entries(event.headers||{}).map(([k,v])=>[k.toLowerCase(),v]));
  try{
@@ -13,7 +14,7 @@ export async function handler(event){
   if(page.origin!==origin.origin)return respond(400,{status:'not_sent'});
   const payload=prepareLead(input,origin.origin+page.pathname);
   if(!payload)return respond(400,{status:'not_sent'});
-  const result=await confirmReceipt(process.env.PUBLIC_LEAD_WEBHOOK_URL||'',payload);
+  const result=await confirmReceipt(process.env.HIM_LEAD_WEBHOOK_URL||'',payload);
   return respond(result.status==='acknowledged'?200:result.status==='not_sent'?400:502,result);
  }catch{return respond(400,{status:'not_sent'});}
 }

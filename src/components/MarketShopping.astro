@@ -1,0 +1,41 @@
+---
+import MarketProviderCard from '@components/MarketProviderCard.astro';
+interface Props { market:any; }
+const {market:m}=Astro.props;
+const children=m.children.filter((c:any)=>['city','neighborhood','zip','state','provider-city','provider-state'].includes(c.family));
+const zipLinks=m.zipLinks.filter((z:any)=>z.path!==m.path);
+---
+<section id="providers" style="margin-bottom:var(--space-2xl)">
+  <h2>Compare internet providers</h2>
+  <p class="text-secondary" style="margin-bottom:var(--space-md)">{m.availabilityNote} Plans and prices may vary by address.</p>
+  <div class="flex flex-col gap-md">
+    {m.providers.map((p:any)=><MarketProviderCard provider={p}/>)}
+  </div>
+  {m.providers.length===0&&<div class="card"><p>We do not have a matching internet option here yet.</p><a href="#get-connected" class="btn btn-cta">Ask for help checking your address</a></div>}
+</section>
+{zipLinks.length>0&&<section class="card" style="margin-bottom:var(--space-lg)">
+  <h2>Check your ZIP code</h2>
+  <p>Choose your ZIP to narrow down the options.</p>
+  <div class="flex flex-wrap gap-sm" style="margin-top:var(--space-md)">{zipLinks.map((z:any)=><a class="btn btn-secondary btn-sm" href={z.path}>{z.zip}</a>)}</div>
+</section>}
+{children.length>0&&<section style="margin-bottom:var(--space-lg)">
+  <h2>{m.family==='state'?'Find internet by city':'Explore local areas and provider options'}</h2>
+  <ul class="market-directory">{children.slice(0,8).map((c:any)=><li><a href={c.path}>{c.label}</a></li>)}</ul>{children.length>8&&<details open data-mobile-collapse class="market-directory-more"><summary>More areas ({children.length-8})</summary><ul class="market-directory">{children.slice(8).map((c:any)=><li><a href={c.path}>{c.label}</a></li>)}</ul></details>}
+</section>}
+<section class="card" style="margin-bottom:var(--space-lg)">
+  <h2>Before you choose a plan</h2>
+  <p>Confirm the connection type, download and upload speeds, promotional period, equipment charges and installation costs for your service address. Keep your current service until your new connection is working.</p>
+  <p>We show providers we can help you request service from. Other providers may serve your address.</p>
+  <a href="#get-connected" class="btn btn-cta" style="margin-top:var(--space-md)">Get connected</a>
+</section>
+<section id="faq" style="margin-bottom:var(--space-xl)">
+  <h2>Frequently asked questions</h2>
+  <details class="card"><summary>Can I get every listed plan at my home?</summary><p>Not necessarily. Internet options, speeds and prices vary by address. Check your address before choosing a plan.</p></details>
+  <details class="card"><summary>How much speed do I need?</summary><p>Consider the number of people and devices using your connection at once, especially for video calls, streaming and large downloads.</p></details>
+</section>
+<style>
+  .market-directory{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+  .market-directory a{display:block;padding:8px;border-bottom:1px solid var(--border)}
+  .market-directory-more summary{min-height:44px;padding:10px 0;color:var(--brand-blue)} @media(max-width:600px){.market-directory{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}.market-directory a{padding:8px 4px;overflow-wrap:anywhere;font-size:13px}}
+  summary{cursor:pointer;font-weight:600}details p{margin-top:12px}
+</style>

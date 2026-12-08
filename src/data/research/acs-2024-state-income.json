@@ -1,0 +1,217 @@
+{
+  "source": {
+    "agency": "U.S. Census Bureau",
+    "publication": "Household Income in States and Metropolitan Areas: 2024",
+    "published": "September 2025",
+    "table": "Appendix Table 1, page 8; 2024 ACS 1-year estimate and 90% margin of error",
+    "url": "https://www2.census.gov/library/publications/2025/demo/acsbr-025.pdf#page=8",
+    "dollars": "2024 inflation-adjusted dollars",
+    "year": 2024
+  },
+  "rows": {
+    "AL": {
+      "median": 66659,
+      "marginOfError90": 780
+    },
+    "AK": {
+      "median": 95665,
+      "marginOfError90": 3278
+    },
+    "AZ": {
+      "median": 81486,
+      "marginOfError90": 684
+    },
+    "AR": {
+      "median": 62106,
+      "marginOfError90": 831
+    },
+    "CA": {
+      "median": 100149,
+      "marginOfError90": 381
+    },
+    "CO": {
+      "median": 97113,
+      "marginOfError90": 1081
+    },
+    "CT": {
+      "median": 96049,
+      "marginOfError90": 1824
+    },
+    "DE": {
+      "median": 87534,
+      "marginOfError90": 2747
+    },
+    "DC": {
+      "median": 109707,
+      "marginOfError90": 4149
+    },
+    "FL": {
+      "median": 77735,
+      "marginOfError90": 564
+    },
+    "GA": {
+      "median": 79991,
+      "marginOfError90": 633
+    },
+    "HI": {
+      "median": 100745,
+      "marginOfError90": 1760
+    },
+    "ID": {
+      "median": 81166,
+      "marginOfError90": 1340
+    },
+    "IL": {
+      "median": 83211,
+      "marginOfError90": 898
+    },
+    "IN": {
+      "median": 71959,
+      "marginOfError90": 630
+    },
+    "IA": {
+      "median": 75501,
+      "marginOfError90": 1016
+    },
+    "KS": {
+      "median": 75514,
+      "marginOfError90": 996
+    },
+    "KY": {
+      "median": 64526,
+      "marginOfError90": 1165
+    },
+    "LA": {
+      "median": 60986,
+      "marginOfError90": 803
+    },
+    "ME": {
+      "median": 76442,
+      "marginOfError90": 1354
+    },
+    "MD": {
+      "median": 102905,
+      "marginOfError90": 1404
+    },
+    "MA": {
+      "median": 104828,
+      "marginOfError90": 1650
+    },
+    "MI": {
+      "median": 72389,
+      "marginOfError90": 567
+    },
+    "MN": {
+      "median": 87117,
+      "marginOfError90": 961
+    },
+    "MS": {
+      "median": 59127,
+      "marginOfError90": 1560
+    },
+    "MO": {
+      "median": 71589,
+      "marginOfError90": 703
+    },
+    "MT": {
+      "median": 75340,
+      "marginOfError90": 1635
+    },
+    "NE": {
+      "median": 76376,
+      "marginOfError90": 1384
+    },
+    "NV": {
+      "median": 81134,
+      "marginOfError90": 1112
+    },
+    "NH": {
+      "median": 99782,
+      "marginOfError90": 2489
+    },
+    "NJ": {
+      "median": 104294,
+      "marginOfError90": 997
+    },
+    "NM": {
+      "median": 67816,
+      "marginOfError90": 1867
+    },
+    "NY": {
+      "median": 85820,
+      "marginOfError90": 653
+    },
+    "NC": {
+      "median": 73958,
+      "marginOfError90": 863
+    },
+    "ND": {
+      "median": 77871,
+      "marginOfError90": 2755
+    },
+    "OH": {
+      "median": 72212,
+      "marginOfError90": 538
+    },
+    "OK": {
+      "median": 66148,
+      "marginOfError90": 663
+    },
+    "OR": {
+      "median": 85220,
+      "marginOfError90": 1399
+    },
+    "PA": {
+      "median": 77545,
+      "marginOfError90": 816
+    },
+    "RI": {
+      "median": 83504,
+      "marginOfError90": 3548
+    },
+    "SC": {
+      "median": 72350,
+      "marginOfError90": 959
+    },
+    "SD": {
+      "median": 76881,
+      "marginOfError90": 1990
+    },
+    "TN": {
+      "median": 71997,
+      "marginOfError90": 638
+    },
+    "TX": {
+      "median": 79721,
+      "marginOfError90": 564
+    },
+    "UT": {
+      "median": 96658,
+      "marginOfError90": 1179
+    },
+    "VT": {
+      "median": 82730,
+      "marginOfError90": 1846
+    },
+    "VA": {
+      "median": 92090,
+      "marginOfError90": 831
+    },
+    "WA": {
+      "median": 99389,
+      "marginOfError90": 1322
+    },
+    "WV": {
+      "median": 60798,
+      "marginOfError90": 1120
+    },
+    "WI": {
+      "median": 77488,
+      "marginOfError90": 902
+    },
+    "WY": {
+      "median": 75532,
+      "marginOfError90": 2468
+    }
+  }
+}

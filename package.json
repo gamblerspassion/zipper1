@@ -1,8 +1,30 @@
 {
-  "name": "internet-4-all-netlify-build",
-  "version": "1.0.0",
+  "name": "home-internet-match",
+  "type": "module",
+  "version": "2.0.0",
   "private": true,
+  "description": "Home Internet Match development baseline",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build --silent",
+    "postbuild": "node scripts/him-preview-output.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "sitemap": "node scripts/generate-sitemap.mjs",
+    "prebuild": "node scripts/him-preview-guard.mjs && node scripts/compile-static-lookup.mjs",
+    "predev": "node scripts/compile-static-lookup.mjs",
+    "prestart": "node scripts/compile-static-lookup.mjs",
+    "validate:commercial": "node qa/him-commercial-baseline.mjs",
+    "validate:geographic": "node qa/him-geographic-baseline.mjs"
+  },
   "dependencies": {
-    "@netlify/blobs": "11.1.12"
+    "@astrojs/check": "^0.9.6",
+    "@astrojs/sitemap": "^3.2.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^4.16.0",
+    "sharp": "^0.34.5",
+    "typescript": "^5.9.3",
+    "zipcodes": "^8.0.0"
   }
 }

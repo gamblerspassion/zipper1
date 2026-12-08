@@ -1,0 +1,119 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import {getCommercialProviders,listZipCodes} from '@lib/commercial-market.mjs';
+import {expansionStateDirectory} from '@lib/supplemental-local.mjs';
+import {supplementalOffers} from '@lib/supplemental-catalog.mjs';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+
+const faqs=[{"question":"How can I find internet for my home?","answer":"Enter your service ZIP, compare advertised internet plans from our partners, and select the plan that works for your household."},{"question":"How does Internet 4 ALL make money?","answer":"Our shopping assistance is free to consumers. We may earn compensation from partner providers when you order service."},{"question":"How do I get connected?","answer":"Choose a provider and plan, complete the service request and arrange installation with our team."},{"question":"What do the displayed rates mean?","answer":"The published offer rates include the associated eligibility conditions. Review those terms when selecting a plan."}];
+---
+<Base
+  title="About Internet4All — Independent Provider Comparison"
+  description="Compare wired internet plans and published offers with Internet 4 ALL. Search your ZIP and get help choosing service."
+  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'About Us', url: 'https://internet-4-all.com/about' }]), generateFAQSchema(faqs)]}
+>
+  <section class="section finish-trust-page" style="padding-top:var(--space-xl);">
+    <div class="container" style="max-width:1040px;">
+      <Breadcrumb items={[{ name: 'About Us' }]} />
+      <div class="research-title trust-intro"><span class="badge">Independent internet shopping</span><h1 class="reveal">About <span class="gradient-text">Internet 4 ALL</span></h1><p>Compare published plans and request service with participating providers.</p><a href="/zip-results/" class="btn btn-cta" data-shop-internet>Shop Internet</a> <a href="/contact/" class="btn btn-secondary">Contact Us</a></div>
+
+      <div class="reveal trust-numbers" style="margin-top:var(--space-xl);">
+        <h2 style="margin-bottom:var(--space-lg);">Our national shopping inventory</h2>
+        <div class="stats-bar">
+          <div><div class="stat-value">{getCommercialProviders().length+supplementalOffers().length}</div><div class="stat-label">Provider options</div></div>
+          <div><div class="stat-value">{expansionStateDirectory().length}</div><div class="stat-label">State guides</div></div>
+          <div><div class="stat-value">{listZipCodes().length.toLocaleString()}</div><div class="stat-label">ZIP records</div></div>
+          <div><div class="stat-value">Free</div><div class="stat-label">Shopping assistance</div></div>
+        </div>
+      </div>
+
+      <div class="card reveal trust-mission" style="padding:var(--space-xl);margin:var(--space-xl) 0;">
+        <h2 style="font-size:var(--text-xl);margin-bottom:var(--space-md);">Our Mission</h2>
+        <p style="font-size:var(--text-lg);line-height:1.8;">Everyone deserves fast, affordable internet. We help households compare published plans, understand service terms and request internet service. The provider sets your internet bill.</p>
+      </div>
+
+      <div class="reveal" style="margin-bottom:var(--space-xl);">
+        <h2 style="margin-bottom:var(--space-lg);">What We Do</h2>
+        <div class="trust-feature-grid" style="gap:var(--space-md);">
+          {[
+            { icon: '🔍', title: 'Compare Providers', desc: 'We track pricing, speeds, and availability data from participating fiber, cable, wireless and satellite providers so you can compare them in one place.' },
+            { icon: '📞', title: 'Help Choosing Service', desc: 'Reach out and speak to a real person. We\'ll help you understand your options, choose the right plan, and get connected.' },
+            { icon: '⚖️', title: 'Clear Plan Comparisons', desc: 'We compare our partner plans, their published prices, speed tiers and offer conditions.' },
+            { icon: '🛠️', title: 'Internet Tools', desc: 'Speed tests, bill analyzers, internet quizzes — to help you compare service and understand your connection.' },
+          ].map((item,i) => (
+            <div class="card flex items-center" style="gap:var(--space-lg);">
+              <span class="trust-feature-index" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+              <div>
+                <h4 style="margin-bottom:var(--space-xs);">{item.title}</h4>
+                <p style="font-size:var(--text-sm);">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="card gradient-border reveal trust-disclosure" style="padding:var(--space-xl);text-align:center;">
+        <h3 style="margin-bottom:var(--space-sm);">How We Make Money</h3>
+        <p style="font-size:var(--text-sm);max-width:500px;margin:0 auto;">We earn commissions when you sign up with one of our partner providers through our site or service request forms. This keeps everything free for you. Our shopping results feature partner providers in the established shopping order; plan comparisons use published rates and speeds.</p>
+      </div>
+
+      <div class="text-center reveal" style="margin-top:var(--space-2xl);">
+        <h3>Questions?</h3>
+        <p style="margin:var(--space-sm) 0 var(--space-md);">We'd love to hear from you.</p>
+        <a href="#get-connected" class="btn btn-cta">Get Connected</a>
+      </div>
+
+      <!-- Explore the Site -->
+      <div class="reveal" style="margin-top:var(--space-3xl);">
+        <h2 style="margin-bottom:var(--space-lg);">Explore Our Site</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md);">
+          <a href="/providers" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Browse Providers</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">See all internet providers</p>
+          </a>
+          <a href="/compare" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Compare Plans</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">Side-by-side comparison</p>
+          </a>
+          <a href="/deals" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Best Deals</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">Compare advertised offers</p>
+          </a>
+          <a href="/speed-test" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Speed Test</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">Check your internet speed</p>
+          </a>
+          <a href="/check-availability" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Check Availability</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">See what's at your address</p>
+          </a>
+          <a href="/resources" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Guides & Resources</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">Expert internet guides</p>
+          </a>
+          <a href="/internet-types" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Internet Types</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">Fiber, Cable, DSL, 5G</p>
+          </a>
+          <a href="/methodology" class="card" style="padding: var(--space-md); text-decoration: none;">
+            <h4 style="font-size: var(--text-sm);">Our Methodology</h4>
+            <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-xs);">How we rank providers</p>
+          </a>
+        </div>
+      </div>
+      <!-- FAQ -->
+      <div class="reveal" style="margin-top:var(--space-3xl);">
+        <h2 style="margin-bottom:var(--space-xl);">Frequently Asked Questions</h2>
+        {faqs.map(f => (
+          <details class="card" style="padding:var(--space-lg);margin-bottom:var(--space-md);">
+            <summary style="cursor:pointer;font-weight:700;">{f.question}</summary>
+            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);line-height:1.7;">{f.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <StickyCallBar />
+</Base>

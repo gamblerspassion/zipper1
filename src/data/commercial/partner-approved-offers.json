@@ -1,0 +1,291 @@
+{
+  "sourceCommit": "125cc5310724bdd03ed6312936ccf319fec1bfee",
+  "approvalDate": "2026-10-26",
+  "source": "Original Internet-4-All catalog and Perfect Vision approval correspondence; original white sheets unavailable",
+  "programs": {
+    "kinetic": {
+      "programId": "kinetic",
+      "sourceUrl": "https://www.gokinetic.com/locations/oh",
+      "verifiedOn": "2026-10-26",
+      "terms": "October 26 partner-reviewed website catalog.",
+      "publicTerms": "Starting rates for qualifying new residential customers; includes $5/mo AutoPay credit where applicable. Taxes, surcharges and equipment charges additional; prices vary by location.",
+      "states": [
+        "AL",
+        "AR",
+        "FL",
+        "GA",
+        "IA",
+        "KY",
+        "MN",
+        "MO",
+        "MS",
+        "NC",
+        "NE",
+        "NM",
+        "NY",
+        "OH",
+        "OK",
+        "PA",
+        "SC",
+        "TX"
+      ],
+      "plans": [
+        {
+          "name": "Fiber 100",
+          "downloadMbps": 100,
+          "monthlyUsd": 19.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 300",
+          "downloadMbps": 300,
+          "monthlyUsd": 29.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 39.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 59.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber Max 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 79.99,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "New customers must not have received Kinetic internet within 30 days. AutoPay enrollment is separate; the credit may take two billing cycles. Gateway and extender charges may apply.",
+        "sourceUrl": "https://www.gokinetic.com/fiber-internet",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": [
+        {
+          "headline": "Choose a local fiber tier",
+          "conditions": "Use your street address to see which Kinetic fiber speeds you can order and the monthly rate for each.",
+          "sourceUrl": "https://www.gokinetic.com/fiber-internet",
+          "reviewedOn": "2026-11-27"
+        }
+      ]
+    },
+    "brightspeed": {
+      "programId": "brightspeed",
+      "sourceUrl": "https://www.brightspeed.com/internet/",
+      "verifiedOn": "2026-10-26",
+      "terms": "October 26 partner-reviewed website catalog.",
+      "publicTerms": "Limited availability; qualifying new customers and select plans only. Promotional credits, taxes and fees apply; standard rates after the promotional period.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fiber 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 59.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 79.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 89.99,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "Qualifying service only. Speed based on wired connection; Wi-Fi speeds vary. Promotions may use bill credits and require redemption.",
+        "sourceUrl": "https://www.brightspeed.com/brightspeed-fiber-internet/",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": [
+        {
+          "headline": "Explore multi-gig fiber",
+          "conditions": "Shopping for more than 2 Gig? Ask about Brightspeed’s 8 Gig tier, offered in some markets with professional setup and compatible devices.",
+          "sourceUrl": "https://internet.brightspeed.com/internet/",
+          "reviewedOn": "2026-11-27"
+        }
+      ]
+    },
+    "optimum": {
+      "programId": "optimum",
+      "sourceUrl": "https://www.optimum.com/internet",
+      "verifiedOn": "2026-10-26",
+      "terms": "October 26 partner-reviewed website catalog.",
+      "publicTerms": "1-year price lock for eligible new residential customers; includes $10/mo ACH AutoPay and paperless billing discount. Taxes and fees additional.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fiber 300",
+          "downloadMbps": 300,
+          "monthlyUsd": 35,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 45,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 55,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "marketSpecificPromotion": false,
+          "monthlyUsd": 65
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "After 12 months, rates may increase by no more than $15/mo per year until standard rates. Service renews monthly; equipment and installation fees may apply.",
+        "sourceUrl": "https://www.optimum.com/deals/mobile",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": []
+    },
+    "frontier": {
+      "programId": "frontier",
+      "sourceUrl": "https://go.frontier.com/fiber/internet",
+      "verifiedOn": "2026-10-26",
+      "terms": "October 26 partner-reviewed website catalog.",
+      "publicTerms": "12-month promotional price guarantee for eligible new residential customers with bank-account AutoPay and paperless billing. Taxes and fees additional.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fiber 200",
+          "downloadMbps": 200,
+          "monthlyUsd": 29.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 44.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 64.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 79.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 5 Gig",
+          "downloadMbps": 5000,
+          "monthlyUsd": 104.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 7 Gig",
+          "downloadMbps": 7000,
+          "monthlyUsd": 124.99,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual service commitment",
+        "conditions": "A qualifying gift-card promotion may incur a prorated early termination fee in months 1–12. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exceptions. Equipment charges may apply.",
+        "sourceUrl": "https://frontier.com/why-frontier/why-fiber-internet/reliable-fiber-internet",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": []
+    }
+  },
+  "approvedOfferDetails": {
+    "kinetic": [
+      {
+        "title": "Promotional eligibility and billing",
+        "paragraphs": [
+          "Qualifying new residential customers must not have received Kinetic internet service in the previous 30 days. Offers are limited-time and vary by location. Credit restrictions and Kinetic service terms apply.",
+          "Qualifying advertised prices include a $5 monthly AutoPay credit. Separate enrollment required; credit may take two billing cycles. Taxes, surcharges and equipment charges are additional."
+        ]
+      },
+      {
+        "title": "Equipment and Wi-Fi",
+        "paragraphs": [
+          "Standard Wi-Fi gateway $10.99/mo; up to two eligible extenders $10/mo and additional extenders $5/mo each when not included. A $100 unreturned-equipment charge may apply. Actual Wi-Fi speeds depend on equipment, devices and home layout."
+        ]
+      }
+    ],
+    "brightspeed": [
+      {
+        "title": "Availability and speeds",
+        "paragraphs": [
+          "Limited availability in select areas. Limited-time offer; speeds based on wired connections. Wi-Fi speeds may vary."
+        ]
+      },
+      {
+        "title": "Promotional pricing",
+        "paragraphs": [
+          "Qualifying new Brightspeed customers and select plans only. Subject to change. Promotional pricing may be offered through bill credits; standard rates apply after the promotion. Taxes and fees additional."
+        ]
+      }
+    ],
+    "optimum": [
+      {
+        "title": "Pricing and price guarantee",
+        "paragraphs": [
+          "Fiber 300 Mbps $35/mo; 500 Mbps $45/mo; 1 Gig $55/mo; 2 Gig $65/mo.",
+          "Advertised pricing includes a $10/mo discount with eligible checking-account AutoPay and paperless billing. Promotional pricing applies for 12 months; then rates may increase by no more than $15/mo per year until standard rates. Taxes and fees extra.",
+          "For eligible new residential customers in qualifying areas and accounts in good standing. Nontransferable. Service renews monthly until canceled; billing-period cancellation and state exceptions apply."
+        ]
+      },
+      {
+        "title": "Internet speeds and equipment",
+        "paragraphs": [
+          "Advertised maximum speeds are measured over wired connections. Actual and Wi-Fi speeds vary by equipment, location and network conditions. Equipment and professional installation charges may apply."
+        ]
+      }
+    ],
+    "frontier": [
+      {
+        "title": "Promotional terms",
+        "paragraphs": [
+          "Prices are guaranteed for 12 months for eligible new residential internet customers. Offers and availability vary by address. A prorated early termination fee applies to qualifying promotional gift-card service canceled in months 1–12, based on $100 or the selected gift-card value."
+        ]
+      },
+      {
+        "title": "AutoPay and billing",
+        "paragraphs": [
+          "Qualifying prices require bank-account AutoPay and paperless billing. Credit-card AutoPay adds $5/mo; no AutoPay adds $10/mo; printed billing up to $4.50/mo, with eligible exemptions."
+        ]
+      },
+      {
+        "title": "Equipment and speeds",
+        "paragraphs": [
+          "Qualifying plans may include an eero router. A $50 equipment restocking fee per household applies on disconnection; unreturned equipment charges up to $500 per device may apply. Maximum speeds are measured on eligible wired connections; actual speeds vary. Compatible devices and wiring required for multi-gig."
+        ]
+      }
+    ]
+  }
+}

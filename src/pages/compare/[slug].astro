@@ -1,0 +1,326 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import SearchBar from '@components/SearchBar.astro';
+import NationalProviderEvidence from '@components/NationalProviderEvidence.astro';
+import {formatSpeed,formatPrice,getMinPrice,getMaxSpeed,getMaxUpload,getTypeLabel,stateNames} from '@lib/providers';
+import {generateBreadcrumbSchema,generateFAQSchema} from '@lib/utils';
+import {listTemplatePaths} from '@lib/template-market.mjs';
+import {comparison,comparisonDirectory} from '@lib/national-market.mjs';
+import {editorialView} from '@lib/editorial-market.mjs';
+import {listedPrice,listedSpeed,priceScopeLabel,comparisonZipExamples} from '@lib/comparison-shopping.mjs';
+export function getStaticPaths(){return listTemplatePaths('comparison').map(path=>({params:{slug:path.split('/').at(-1)},props:{path}}));}
+const c=comparison(Astro.props.path);if(!c)throw Error('Missing comparison');
+const [providerA,providerB]=c.providers.map(editorialView);
+const aMinPrice=getMinPrice(providerA),bMinPrice=getMinPrice(providerB),aMaxSpeed=getMaxSpeed(providerA),bMaxSpeed=getMaxSpeed(providerB);
+const aMaxUpload=getMaxUpload(providerA),bMaxUpload=getMaxUpload(providerB);
+const speedWinner=aMaxSpeed>bMaxSpeed?providerA:bMaxSpeed>aMaxSpeed?providerB:null;
+const priceWinner=aMinPrice!=null&&bMinPrice!=null?(aMinPrice<bMinPrice?providerA:bMinPrice<aMinPrice?providerB:null):null;
+const uploadWinner=aMaxUpload!=null&&bMaxUpload!=null?(aMaxUpload>bMaxUpload?providerA:bMaxUpload>aMaxUpload?providerB:null):null;
+const sharedStates=c.sharedStates,year=2026;
+const zipExamples=comparisonZipExamples(c);
+const related=comparisonDirectory().filter(p=>p.path!==c.path);
+const faqs=[
+{question:'Is '+providerA.name+' or '+providerB.name+' better?',answer:'Compare the actual connection types and plans at your address. '+(speedWinner?speedWinner.name+' advertises the higher maximum download tier. ':'Both list the same maximum download tier. ')+(priceWinner?priceWinner.name+' lists a lower advertised starting rate. ':'Compare the listed starting rates.')},
+{question:'Which provider advertises faster internet?',answer:providerA.name+' offers tiers up to '+formatSpeed(aMaxSpeed)+' and '+providerB.name+' offers tiers up to '+formatSpeed(bMaxSpeed)+'.'},
+{question:'Which provider is cheaper?',answer:providerA.name+': '+listedPrice(aMinPrice)+'; '+providerB.name+': '+listedPrice(bMinPrice)+'. Rates may have different market and billing conditions. '+providerA.startingPriceNote+' '+providerB.startingPriceNote},
+{question:'Can I get both providers at my address?',answer:'Both report service in '+c.commonZips.length.toLocaleString()+' of the same ZIP areas across '+sharedStates.length+' states. Search your ZIP and select a plan for your service address.'},
+{question:'What are the contract terms?',answer:providerA.name+': '+providerA.contract+'. '+providerA.contractTerms+' '+providerB.name+': '+providerB.contract+'. '+providerB.contractTerms}
+];
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com/'},{name:'Compare',url:'https://internet-4-all.com/compare'},{name:providerA.name+' vs '+providerB.name,url:'https://internet-4-all.com'+c.path}]),generateFAQSchema(faqs)];
+---
+
+<Base
+  title={`${providerA.name} vs ${providerB.name} — Which Is Better? (${year})`}
+  description={`${providerA.name} vs ${providerB.name}: compare plans, speeds, advertised rates, contract terms and overlapping service areas.`}
+  schema={schemas} marketProviders={c.providers}
+>
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[
+        { name: 'Compare', url: '/compare' },
+        { name: `${providerA.name} vs ${providerB.name}` },
+      ]} />
+
+      <!-- Hero -->
+      <div class="commerce-hero pair-hero reveal text-center conversion-landing-hero finish-pair-hero" style="margin-bottom: var(--space-2xl);"><div class="commerce-copy">
+        <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
+          <span class="gradient-text">{providerA.name}</span> vs <span class="gradient-text">{providerB.name}</span>
+        </h1>
+        <p style="font-size: var(--text-lg); color: var(--text-secondary); max-width: 650px; margin-inline: auto;">
+          Compare monthly rates, speed tiers and plan terms side by side. Enter your ZIP to shop local options.
+        </p><SearchBar exactShopping={true} mode="zip" placeholder="Enter your ZIP code"/>
+      </div></div>
+
+      <!-- VS Cards -->
+      <div class="grid grid-2 reveal pair-offers finish-pair-offers" style="margin-bottom: var(--space-2xl); gap: var(--space-lg);">
+        <div class="card" style="padding: var(--space-xl); text-align: center; position: relative;">
+          
+          <div style="width:64px;height:64px;border-radius:var(--radius-lg);background:var(--gray-50);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:var(--space-md);">
+            {providerA.logo ? (
+              <img src={providerA.logo} alt={providerA.name} width="64" height="64" style="padding:8px;object-fit:contain;" />
+            ) : (
+              <span style="font-weight:800;font-size:var(--text-xl);color:var(--text-tertiary);">{providerA.name.charAt(0)}</span>
+            )}
+          </div>
+          <h2 style="font-size: var(--text-2xl);">{providerA.name}</h2>
+          <div class="flex justify-center gap-xs flex-wrap mt-sm">
+            {providerA.types.map(t => <span class={`tag tag-${t}`}>{getTypeLabel(t)}</span>)}
+          </div>
+          <div class="stats-bar" style="margin-top: var(--space-lg);">
+            <div class="stat-item">
+              <div class="stat-value" style={speedWinner === providerA ? 'color:var(--brand-green)' : ''}>{formatSpeed(aMaxSpeed)}</div>
+              <div class="stat-label">Top listed download tier</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" style={priceWinner === providerA ? 'color:var(--brand-green)' : ''}>{listedPrice(aMinPrice)}</div>
+              <div class="stat-label">{priceScopeLabel(providerA.startingPriceScope)}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">{providerA.zipCount.toLocaleString()}</div><div class="stat-label">Reported ZIP areas</div>
+            </div>
+          </div>
+          {providerA.isPartner && (
+            <a href={`/provider/${providerA.slug}/#provider-plans`} class="btn btn-cta" style="margin-top: var(--space-lg);">
+              View {providerA.name} plans
+            </a>
+          )}
+        </div>
+
+        <div class="card" style="padding: var(--space-xl); text-align: center; position: relative;">
+          
+          <div style="width:64px;height:64px;border-radius:var(--radius-lg);background:var(--gray-50);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:var(--space-md);">
+            {providerB.logo ? (
+              <img src={providerB.logo} alt={providerB.name} width="64" height="64" style="padding:8px;object-fit:contain;" />
+            ) : (
+              <span style="font-weight:800;font-size:var(--text-xl);color:var(--text-tertiary);">{providerB.name.charAt(0)}</span>
+            )}
+          </div>
+          <h2 style="font-size: var(--text-2xl);">{providerB.name}</h2>
+          <div class="flex justify-center gap-xs flex-wrap mt-sm">
+            {providerB.types.map(t => <span class={`tag tag-${t}`}>{getTypeLabel(t)}</span>)}
+          </div>
+          <div class="stats-bar" style="margin-top: var(--space-lg);">
+            <div class="stat-item">
+              <div class="stat-value" style={speedWinner === providerB ? 'color:var(--brand-green)' : ''}>{formatSpeed(bMaxSpeed)}</div>
+              <div class="stat-label">Top listed download tier</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" style={priceWinner === providerB ? 'color:var(--brand-green)' : ''}>{listedPrice(bMinPrice)}</div>
+              <div class="stat-label">{priceScopeLabel(providerB.startingPriceScope)}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">{providerB.zipCount.toLocaleString()}</div><div class="stat-label">Reported ZIP areas</div>
+            </div>
+          </div>
+          {providerB.isPartner && (
+            <a href={`/provider/${providerB.slug}/#provider-plans`} class="btn btn-cta" style="margin-top: var(--space-lg);">
+              View {providerB.name} plans
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Detailed Comparison Table -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Head-to-Head Comparison</h2>
+        <div style="overflow-x: auto;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width:30%">Feature</th>
+                <th style="width:35%">{providerA.name}</th>
+                <th style="width:35%">{providerB.name}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600;">Internet Type</td>
+                <td>{providerA.types.map(t => getTypeLabel(t)).join(', ')}</td>
+                <td>{providerB.types.map(t => getTypeLabel(t)).join(', ')}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Highest listed download tier</td>
+                <td class={speedWinner === providerA ? 'highlight' : ''}>{formatSpeed(aMaxSpeed)}</td>
+                <td class={speedWinner === providerB ? 'highlight' : ''}>{formatSpeed(bMaxSpeed)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Highest listed upload tier</td>
+                <td>{listedSpeed(aMaxUpload)}</td>
+                <td>{listedSpeed(bMaxUpload)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Advertised from</td>
+                <td class={priceWinner === providerA ? 'highlight' : ''}>{listedPrice(aMinPrice)}</td>
+                <td class={priceWinner === providerB ? 'highlight' : ''}>{listedPrice(bMinPrice)}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Number of Plans</td>
+                <td>{providerA.plans.length} plans</td>
+                <td>{providerB.plans.length} plans</td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Price and offer conditions</td>
+                <td><strong>{priceScopeLabel(providerA.startingPriceScope)}</strong><p>{providerA.startingPriceNote}</p></td>
+                <td><strong>{priceScopeLabel(providerB.startingPriceScope)}</strong><p>{providerB.startingPriceNote}</p></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Contract</td>
+                <td>{providerA.contract}</td>
+                <td>{providerB.contract}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Reported ZIP areas</td>
+                <td>{providerA.zipCount.toLocaleString()}</td>
+                <td>{providerB.zipCount.toLocaleString()}</td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;">Coverage</td>
+                <td>{providerA.coverage.includes('Nationwide') ? '50 states' : `${providerA.coverage.length} states`}</td>
+                <td>{providerB.coverage.includes('Nationwide') ? '50 states' : `${providerB.coverage.length} states`}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Winner Summary -->
+      <div class="grid grid-2 reveal" style="margin-bottom: var(--space-3xl); gap: var(--space-lg);">
+        <div class="card" style="padding: var(--space-xl);">
+          <h3 style="margin-bottom: var(--space-lg);">Choose {providerA.name} If You Want:</h3>
+          <ul style="list-style:none;padding:0;margin:0;">
+            {speedWinner === providerA && <li style="padding:var(--space-xs) 0;">✓ <strong>Higher advertised download tier</strong> — up to {formatSpeed(aMaxSpeed)}</li>}
+            {priceWinner === providerA && <li style="padding:var(--space-xs) 0;">✓ <strong>Lower listed starting rate</strong> — from {listedPrice(aMinPrice)}</li>}
+                        {uploadWinner === providerA && <li style="padding:var(--space-xs) 0;">✓ <strong>Higher listed upload tier</strong> — compare the speed available for remote work</li>}
+            {providerA.plans[0]?.dataCap === 'Unlimited' && <li style="padding:var(--space-xs) 0;">✓ <strong>Unlimited data</strong> — confirm plan terms and network management</li>}
+            <li style="padding:var(--space-xs) 0;">✓ {providerA.contract}</li>
+            {providerA.types.includes('fiber') && <li style="padding:var(--space-xs) 0;">✓ <strong>Fiber internet</strong> — compare download and upload tiers</li>}
+          </ul>
+          {providerA.isPartner && (
+            <a href={`/provider/${providerA.slug}/#provider-plans`} class="btn btn-cta" style="margin-top: var(--space-lg);">
+              View {providerA.name} plans
+            </a>
+          )}
+        </div>
+        <div class="card" style="padding: var(--space-xl);">
+          <h3 style="margin-bottom: var(--space-lg);">Choose {providerB.name} If You Want:</h3>
+          <ul style="list-style:none;padding:0;margin:0;">
+            {speedWinner === providerB && <li style="padding:var(--space-xs) 0;">✓ <strong>Higher advertised download tier</strong> — up to {formatSpeed(bMaxSpeed)}</li>}
+            {priceWinner === providerB && <li style="padding:var(--space-xs) 0;">✓ <strong>Lower listed starting rate</strong> — from {listedPrice(bMinPrice)}</li>}
+                        {uploadWinner === providerB && <li style="padding:var(--space-xs) 0;">✓ <strong>Higher listed upload tier</strong> — compare the speed available for remote work</li>}
+            {providerB.plans[0]?.dataCap === 'Unlimited' && <li style="padding:var(--space-xs) 0;">✓ <strong>Unlimited data</strong> — confirm plan terms and network management</li>}
+            <li style="padding:var(--space-xs) 0;">✓ {providerB.contract}</li>
+            {providerB.types.includes('fiber') && <li style="padding:var(--space-xs) 0;">✓ <strong>Fiber internet</strong> — compare download and upload tiers</li>}
+          </ul>
+          {providerB.isPartner && (
+            <a href={`/provider/${providerB.slug}/#provider-plans`} class="btn btn-cta" style="margin-top: var(--space-lg);">
+              View {providerB.name} plans
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Plans Side by Side -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Plans Comparison</h2>
+        <div class="grid grid-2" style="gap: var(--space-xl);">
+          <div>
+            <h3 style="margin-bottom: var(--space-md);">{providerA.name} Plans</h3>
+            {providerA.plans.map(plan => (
+              <div class="card" style="padding: var(--space-md); margin-bottom: var(--space-sm);">
+                <div class="flex justify-between items-center">
+                  <div>
+                    <strong>{plan.name}</strong>
+                    <div style="font-size:var(--text-sm);color:var(--text-tertiary);">{listedSpeed(plan.speed)} download</div>{plan.uploadSpeed!=null&&<p class="text-sm">{listedSpeed(plan.uploadSpeed)} upload</p>}{plan.type&&<p class="text-sm">{getTypeLabel(plan.type)}</p>}
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-weight:700;font-size:var(--text-lg);">{listedPrice(plan.promoPrice)}</div>
+                    <p class="text-sm">{priceScopeLabel(plan.priceScope)}. {plan.priceNote}</p>{plan.contract&&<p class="text-sm">{plan.contract}</p>}{plan.contractTerms&&<p class="text-sm">{plan.contractTerms}</p>}{plan.dataCap&&<p class="text-sm">Data: {plan.dataCap}</p>}<a class="btn btn-cta btn-sm" href={`/provider/${providerA.slug}/#provider-plans`} data-signup-plan={plan.name}>Get this plan</a>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div>
+            <h3 style="margin-bottom: var(--space-md);">{providerB.name} Plans</h3>
+            {providerB.plans.map(plan => (
+              <div class="card" style="padding: var(--space-md); margin-bottom: var(--space-sm);">
+                <div class="flex justify-between items-center">
+                  <div>
+                    <strong>{plan.name}</strong>
+                    <div style="font-size:var(--text-sm);color:var(--text-tertiary);">{listedSpeed(plan.speed)} download</div>{plan.uploadSpeed!=null&&<p class="text-sm">{listedSpeed(plan.uploadSpeed)} upload</p>}{plan.type&&<p class="text-sm">{getTypeLabel(plan.type)}</p>}
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-weight:700;font-size:var(--text-lg);">{listedPrice(plan.promoPrice)}</div>
+                    <p class="text-sm">{priceScopeLabel(plan.priceScope)}. {plan.priceNote}</p>{plan.contract&&<p class="text-sm">{plan.contract}</p>}{plan.contractTerms&&<p class="text-sm">{plan.contractTerms}</p>}{plan.dataCap&&<p class="text-sm">Data: {plan.dataCap}</p>}<a class="btn btn-cta btn-sm" href={`/provider/${providerB.slug}/#provider-plans`} data-signup-plan={plan.name}>Get this plan</a>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Shared Coverage -->
+      {sharedStates.length > 0 && (
+        <div class="reveal" style="margin-bottom: var(--space-3xl);">
+          <h2 style="margin-bottom: var(--space-xl);">Where Both Report Service</h2>
+          <p style="color:var(--text-secondary);margin-bottom:var(--space-lg);">
+            Both {providerA.name} and {providerB.name} report service in {c.commonZips.length.toLocaleString()} of the same ZIP areas across {sharedStates.length} states. Search your ZIP to compare local plans.
+          </p>
+          <div class="flex flex-wrap gap-sm">
+            {sharedStates.slice(0, 30).map(s => (
+              <span class="tag">{stateNames[s.state] || s.state} · {s.zipCount} ZIPs</span>
+            ))}
+            {sharedStates.length > 30 && <span class="tag" style="color:var(--text-tertiary);">+{sharedStates.length - 30} more</span>}
+          </div>
+        </div>
+      )}
+
+      {zipExamples.length>0&&<section class="card" style="margin-bottom:var(--space-xl)"><h2>Compare plans in areas where both providers report service</h2><p>These example ZIPs have records for both brands. Plans and service at the same street address must still be confirmed.</p><div class="flex flex-wrap gap-sm">{zipExamples.map(z=><a class="btn btn-secondary btn-sm" href={z.href}>{z.name}, {z.state} · {z.zip}</a>)}</div><p><a href="/check-availability/">Check availability at your street address</a></p></section>}
+      <NationalProviderEvidence providers={[{slug:providerA.slug,name:providerA.name},{slug:providerB.slug,name:providerB.name}]}/>
+
+      <!-- Other Comparisons -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">More Provider Comparisons</h2>
+        <div class="grid grid-3 gap-md">
+          {related.map(p=><a href={p.path} class="card" style="padding:var(--space-md);text-decoration:none;"><strong>{p.name}</strong><p>Compare plans & offers →</p></a>)}
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Verify Your Actual Speeds</h2>
+        <div class="grid grid-2" style="gap: var(--space-md);">
+          <a href="/speed-test" class="card" style="padding: var(--space-xl); text-decoration: none; text-align: center;">
+            <h3 style="margin-bottom: var(--space-xs);">Test {providerA.name} Speed</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary);">Check your actual {providerA.name} download & upload speeds vs. advertised rates.</p>
+            <span style="display: inline-block; margin-top: var(--space-md); color: var(--brand-blue); font-weight: 600;">Run Speed Test →</span>
+          </a>
+          <a href="/speed-test" class="card" style="padding: var(--space-xl); text-decoration: none; text-align: center;">
+            <h3 style="margin-bottom: var(--space-xs);">Test {providerB.name} Speed</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary);">Check your actual {providerB.name} download & upload speeds vs. advertised rates.</p>
+            <span style="display: inline-block; margin-top: var(--space-md); color: var(--brand-blue); font-weight: 600;">Run Speed Test →</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{providerA.name} vs {providerB.name} FAQ</h2>
+        {faqs.map(faq => (
+          <div class="faq-item">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </section>
+
+  <StickyCallBar text={`Compare ${providerA.name} vs ${providerB.name} — find the best deal`} />
+</Base>

@@ -1,0 +1,197 @@
+---
+import SearchBar from "@components/SearchBar.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getAllProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getTypeLabel } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+import type { Provider } from '@lib/providers';
+
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+
+
+const flexible=plan=>/no (annual|contract)|month-to-month/i.test(plan.contract||'');
+const noContractProviders=getAllProviders().filter(p=>p.plans.some(flexible));
+const noContractPlans=noContractProviders.flatMap(p=>p.plans.filter(flexible).map(plan=>({provider:p,plan}))).sort((a,b)=>a.plan.promoPrice-b.plan.promoPrice);
+const faqs=[{"question":"Which providers advertise flexible service terms?","answer":noContractProviders.map(p=>p.name+': '+p.contract+'. '+p.contractTerms).join(' ')},{"question":"Can a no-contract plan still have charges?","answer":"Review equipment returns, promotional requirements and the final billing cycle. A month-to-month service agreement does not eliminate every possible charge."},{"question":"What determines the total monthly cost?","answer":"Review the published offer conditions, payment discounts, equipment charges, taxes and regular rate after the introductory period."},{"question":"What speed should I choose?","answer":"Consider simultaneous streaming, work calls and large downloads. A 100–300 Mbps plan can suit many households; higher tiers can help homes with heavier concurrent use."},{"question":"Do I need a contract?","answer":"Read the service term and any promotional requirements for the provider and plan you select."},{"question":"How do I get connected?","answer":"Choose your provider and plan, then complete our service request form. Our team can help with the order and installation arrangements."}];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'No-Contract Internet', url: 'https://internet-4-all.com/no-contract-internet' },
+  ]),
+  generateFAQSchema(faqs),
+];
+---
+<Base
+  title="No-Contract Internet Plans — Cancel Anytime (2026)"
+  description="Compare published internet plan terms, including eligible month-to-month options. Confirm fees, cancellation terms and service at your address."
+  schema={schemas}
+>
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'No-Contract Internet' }]} />
+
+      <!-- Hero -->
+      <div class="text-center reveal conversion-landing-hero" style="margin-bottom: var(--space-3xl);">
+        
+        <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
+          No-Contract <span class="gradient-text">Internet Providers</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 680px; margin-inline: auto;">
+          Compare advertised plans with no annual service commitment or month-to-month terms. Review the provider’s actual offer conditions before choosing.
+        </p>
+        <div class="conversion-zip"><SearchBar size="large" placeholder="Enter ZIP code"/></div>
+        <a href="#get-connected" class="btn btn-cta mt-xl" style="font-size: var(--text-lg);">
+          Find No-Contract Plans
+        </a>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-3 reveal" style="margin-bottom: var(--space-3xl);">
+        <div class="card text-center" style="padding: var(--space-xl);">
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{noContractProviders.length}</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Providers with flexible terms</div>
+        </div>
+        <div class="card text-center" style="padding: var(--space-xl);">
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{noContractPlans.length}</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Contract-Free Plans</div>
+        </div>
+        <div class="card text-center" style="padding: var(--space-xl);">
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">Terms</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">See provider conditions</div>
+        </div>
+      </div>
+
+      <!-- Why No Contract -->
+      <div class="card reveal" style="margin-bottom: var(--space-3xl); padding: var(--space-2xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Why Choose No-Contract Internet?</h2>
+        <div class="grid grid-3" style="gap: var(--space-lg);">
+          <div>
+            <h3 style="font-size: var(--text-base);">Freedom to Cancel</h3>
+            <p class="text-secondary" style="font-size:var(--text-sm);">Flexible service agreements may make changing providers easier. Review any promotional and equipment-return obligations.</p>
+          </div>
+          <div>
+            <h3 style="font-size: var(--text-base);">Perfect for Renters</h3>
+            <p class="text-secondary" style="font-size:var(--text-sm);">When moving, confirm your final bill, equipment return requirements and installation timing at your new address.</p>
+          </div>
+          <div>
+            <h3 style="font-size: var(--text-base);">Competitive Pricing</h3>
+            <p class="text-secondary" style="font-size:var(--text-sm);">No-contract plans are priced competitively with contract plans. You're not paying more for flexibility.</p>
+          </div>
+          <div>
+            <h3 style="font-size: var(--text-base);">Easy to Switch</h3>
+            <p class="text-secondary" style="font-size:var(--text-sm);">See a better deal? Switch providers at any time to take advantage of new-customer promotions.</p>
+          </div>
+          <div>
+            <h3 style="font-size: var(--text-base);">Same Speeds</h3>
+            <p class="text-secondary" style="font-size:var(--text-sm);">No-contract plans offer the same speeds, same equipment, and same service as contract plans.</p>
+          </div>
+          <div>
+            <h3 style="font-size: var(--text-base);">🛡️ No Hidden Obligations</h3>
+            <p class="text-secondary" style="font-size:var(--text-sm);">Month-to-month billing can still include equipment returns and promotional conditions.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- No-Contract Provider Rankings -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Best No-Contract Internet Providers</h2>
+        <div class="provider-list">
+          {noContractProviders.slice(0, 15).map((p, i) => {
+            const cheapest = p.plans.reduce((a, b) => a.promoPrice < b.promoPrice ? a : b);
+            return (
+              <div class="card" style={`padding: var(--space-xl); margin-bottom: var(--space-md); ${!p.isPartner ? 'opacity:0.85;' : ''}`}>
+                <div class="flex items-center gap-lg flex-wrap">
+                  <span style="font-size:var(--text-xl);font-weight:800;color:var(--text-tertiary);min-width:30px;">#{i+1}</span>
+                  <div style="width:48px;height:48px;border-radius:var(--radius-md);background:var(--gray-100);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                    {p.logo ? <img src={p.logo} alt={p.name} width="48" height="48" style="padding:4px;object-fit:contain;" /> : <span style="font-weight:800;color:var(--text-tertiary);">{p.name.charAt(0)}</span>}
+                  </div>
+                  <div style="flex:1;min-width:200px;">
+                    <div class="flex items-center gap-sm">
+                      <h3 style="font-size:var(--text-lg);margin-bottom:0;">{p.name}</h3>
+                      {p.isPartner && <span class="badge badge-green" style="font-size:0.65rem;">RECOMMENDED</span>}
+                    </div>
+                    <div class="text-secondary" style="font-size:var(--text-sm);margin-top:var(--space-xs);">
+                      From {formatPrice(cheapest.promoPrice)}/mo • Up to {formatSpeed(getMaxSpeed(p))} • {p.types.map(t => getTypeLabel(t)).join('/')} • <strong style="color:var(--brand-green);">{p.contract}</strong>
+                    </div>
+                  </div>
+                  <div class="flex gap-sm">
+                    <a href={`/provider/${p.slug}`} class="btn btn-secondary" style="font-size:var(--text-sm);">Plans</a>
+                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-sm);">Order</a>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Plans Table -->
+      <div class="card reveal" style="margin-bottom: var(--space-3xl); overflow: hidden;">
+        <div style="padding: var(--space-xl) var(--space-xl) var(--space-md);">
+          <h2>All No-Contract Plans by Price</h2>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="comparison-table" style="width:100%;">
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Plan</th>
+                <th>Price</th>
+                <th>Speed</th>
+                <th>Offer conditions</th>
+                <th>Type</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {noContractPlans.slice(0, 30).map(({ provider: p, plan }) => (
+                <tr style={p.isPartner ? '' : 'opacity:0.85;'}>
+                  <td>
+                    <div class="flex items-center gap-sm">
+                      <span style="font-weight:600;">{p.name}</span>
+                      {p.isPartner && <span class="badge badge-green" style="font-size:0.6rem;">Partner</span>}
+                    </div>
+                  </td>
+                  <td>{plan.name}</td>
+                  <td style="font-weight:700;color:var(--brand-green);">{formatPrice(plan.promoPrice)}/mo</td>
+                  <td>{formatSpeed(plan.speed)}</td>
+                  <td>{plan.priceNote}</td>
+                  <td>{p.types[0].charAt(0).toUpperCase() + p.types[0].slice(1)}</td>
+                  <td>
+                    <a href="#get-connected" class="btn btn-cta" style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">Order</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Related -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">Related Guides</h2>
+        <div class="grid grid-3" style="gap: var(--space-sm);">
+          <a href="/cheap-internet" class="card" style="padding:var(--space-md);text-decoration:none;font-weight:500;">Cheapest Internet Plans</a>
+          <a href="/best-internet" class="card" style="padding:var(--space-md);text-decoration:none;font-weight:500;">Best Internet Providers</a>
+          <a href="/internet-for/apartments" class="card" style="padding:var(--space-md);text-decoration:none;font-weight:500;">Best for Apartments</a>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Frequently Asked Questions</h2>
+        {faqs.map(faq => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+
+    </div>
+  </section>
+  <StickyCallBar text="No contracts, no hassle — sign up for free help" />
+</Base>

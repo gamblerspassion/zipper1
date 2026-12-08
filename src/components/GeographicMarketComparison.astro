@@ -1,0 +1,46 @@
+---
+import {formatMarketPrice as price,formatMarketSpeed as speed} from '@lib/market-view.mjs';
+interface Props { context:any; }
+const {context:c}=Astro.props;
+const {m,summary}=c;
+const max=(p:any)=>Math.max(0,...p.offers.map((o:any)=>o.downloadMbps));
+const note=(p:any)=>p.offers.find((o:any)=>o.monthlyPrice===p.startingPrice)?.priceNote||'Confirm at your address';
+---
+<div id="best-for" class="reveal" style="margin-bottom:var(--space-2xl)">
+ <h2>Compare internet by speed, price and household need in {c.name}</h2>
+ <p class="text-secondary">Compare the listed plan tiers rather than treating a reported ZIP area as proof of service at your home.</p>
+ <div class="award-grid">
+  {summary.fastest&&<div class="award-card card"><div class="award-label">Highest advertised download tier</div><div class="award-provider">{summary.fastest.logo&&<img src={summary.fastest.logo} alt={summary.fastest.name} width="48" height="48" loading="lazy"/>}<strong>{summary.fastest.name}</strong></div><p>{speed(summary.highest)} where eligible</p><a href="#get-connected" class="btn btn-cta btn-sm" data-signup-provider={summary.fastest.slug}>Order Now</a></div>}
+  {summary.cheapest&&<div class="award-card card"><div class="award-label">Lowest listed promotional rate</div><div class="award-provider">{summary.cheapest.logo&&<img src={summary.cheapest.logo} alt={summary.cheapest.name} width="48" height="48" loading="lazy"/>}<strong>{summary.cheapest.name}</strong></div><p>{price(summary.lowest)} where eligible</p><p class="text-sm">{summary.cheapest.plans.find((o:any)=>o.promoPrice===summary.lowest)?.priceNote}</p><a href="#get-connected" class="btn btn-cta btn-sm" data-signup-provider={summary.cheapest.slug}>Order Now</a></div>}
+  <div class="award-card card"><div class="award-label">Compare fiber and cable</div><p>{c.fiber.length} fiber and {c.cable.length} cable partner options are shown. Some providers use both technologies.</p><a href="#compare" class="btn btn-secondary btn-sm">Compare connections</a></div>
+ </div>
+</div>
+<div class="reveal" style="margin-bottom:var(--space-2xl)">
+ <h2>Internet connection types in {c.name}</h2><div class="connection-badges">
+ {c.fiber.length>0&&<a href="/internet-types/fiber" class="connection-badge badge-fiber"><span class="cb-label">Fiber</span><span class="cb-count">{c.fiber.length} provider options</span></a>}
+ {c.cable.length>0&&<a href="/internet-types/cable" class="connection-badge badge-cable"><span class="cb-label">Cable</span><span class="cb-count">{c.cable.length} provider options</span></a>}
+ </div><p>Fiber often supports higher upload rates; cable can deliver fast downloads. Choose a speed tier and explore the offer details before ordering.</p>
+</div>
+<div id="compare" class="reveal" style="margin-bottom:var(--space-2xl)">
+ <h2>{c.name} internet provider comparison</h2><p class="text-secondary">The advertised speeds and prices below apply only where the listed plan is offered. The plan table includes advertised rates, speed tiers and applicable service terms.</p>
+ <div style="overflow-x:auto"><table class="compare-table i4a-mobile-data" style="min-width:680px"><thead><tr><th>Provider</th><th>Technology</th><th>Advertised speed</th><th>Listed rate</th><th>Offer conditions</th></tr></thead><tbody>
+ {m.providers.map((p:any)=><tr><td data-label="Provider">{p.logo&&<img src={p.logo} alt="" width="32" height="32" loading="lazy" style="object-fit:contain"/>} <a href={'/provider/'+p.slug}>{p.name}</a></td><td data-label="Technology">{p.technologies.map((t:string)=>t==='fiber'?'Fiber':'Cable').join(' / ')}</td><td data-label="Download">{speed(max(p))}</td><td data-label="Listed rate">{price(p.startingPrice)}</td><td data-label="Conditions">{p.contract&&<strong>{p.contract}</strong>}<p>{note(p)}</p></td></tr>)}
+ </tbody></table></div>
+</div>
+<div class="reveal" style="margin-bottom:var(--space-2xl)">
+ <h2>Internet coverage and value in {c.name}</h2><p>{c.scope}</p><div style="overflow-x:auto"><table class="compare-table i4a-mobile-data" style="min-width:540px"><thead><tr><th>Provider</th><th>Associated ZIP areas with reports</th><th>Fiber ZIP reports</th><th>Cable ZIP reports</th></tr></thead><tbody>
+ {m.providers.map((p:any)=><tr><td data-label="Provider">{p.name}</td><td data-label="ZIP areas">{c.zipRows.filter((z:any)=>z.providers.some((v:any)=>v.slug===p.slug)).length}</td><td data-label="Fiber ZIP reports">{c.zipRows.filter((z:any)=>z.providers.some((v:any)=>v.slug===p.slug&&v.fiber)).length}</td><td data-label="Cable ZIP reports">{c.zipRows.filter((z:any)=>z.providers.some((v:any)=>v.slug===p.slug&&v.cable)).length}</td></tr>)}
+ </tbody></table></div><p class="text-sm">ZIP counts are not household counts or coverage percentages; one ZIP can appear under several providers.</p>
+</div>
+<div class="reveal" style="margin-bottom:var(--space-2xl)"><div class="grid grid-3" style="gap:var(--space-lg)">
+ <div class="card"><h3>Highest advertised speed tiers</h3><ol class="ranked-list">{summary.bySpeed.map((p:any)=><li><a href={'/provider/'+p.slug}>{p.name}</a> — {speed(Math.max(...p.plans.map((o:any)=>o.speed)))}</li>)}</ol></div>
+ <div class="card"><h3>Lowest listed plan prices</h3>{summary.byPrice.length?<ol class="ranked-list">{summary.byPrice.map((p:any)=><li><a href={'/provider/'+p.slug}>{p.name}</a> — {price(p.plans.find((o:any)=>o.promoPrice!=null&&o.promoPrice===Math.min(...p.plans.filter((x:any)=>x.promoPrice!=null).map((x:any)=>x.promoPrice)))?.promoPrice)}</li>)}</ol>:<p>Check address-specific pricing for the available options.</p>}</div>
+ <div class="card"><h3>Choose by activity</h3><dl><dt><strong>Streaming</strong></dt><dd>Allow capacity for simultaneous streams and check data policies.</dd><dt><strong>Gaming</strong></dt><dd>Compare latency and stability, not only the download tier.</dd><dt><strong>Working from home</strong></dt><dd>Compare upload rates, router coverage and a backup option if needed.</dd><dt><strong>Large households</strong></dt><dd>Compare peak simultaneous usage before choosing a multi-gig tier.</dd></dl></div>
+ </div></div>
+<div id="plans" class="reveal" style="margin-bottom:var(--space-2xl)">
+ <h2>Internet plans to check in {c.name}</h2><p class="text-secondary">Expand each provider to compare the listed tiers and conditions. No price is shown when an applicable listed rate is missing.</p>
+ <div class="plan-accordion">{m.providers.map((p:any)=><details class="card" style="margin-bottom:var(--space-sm)"><summary style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:12px">{p.logo&&<img src={p.logo} alt="" width="52" height="32" loading="lazy" style="object-fit:contain"/>}{p.name} — {p.offers.length} listed tiers</summary>{p.offers.length>0?<div style="overflow-x:auto"><table class="compare-table i4a-mobile-data" style="min-width:640px"><thead><tr><th>Plan</th><th>Download</th><th>Advertised rate</th><th>Conditions</th><th></th></tr></thead><tbody>{p.offers.map((o:any)=><tr><td data-label="Plan">{o.name}</td><td data-label="Download">{speed(o.downloadMbps)}</td><td data-label="Listed rate">{price(o.monthlyPrice)}</td><td data-label="Conditions">{o.priceNote}</td><td data-label="Action"><a class="btn btn-cta btn-sm" href="#get-connected" data-signup-provider={p.slug} data-signup-plan={o.name}>Order Now</a></td></tr>)}</tbody></table></div>:<p>Plan tiers need to be checked at your service address. <a href="#get-connected" data-signup-provider={p.slug}>Order Now</a>.</p>}</details>)}</div>
+</div>
+<style>
+.award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--space-md)}.award-card{display:flex;flex-direction:column;gap:var(--space-sm)}.award-provider{display:flex;align-items:center;gap:12px}.award-provider img{object-fit:contain}.award-label{font-weight:700;color:var(--text-secondary)}.ranked-list li{margin:8px 0}.connection-badges{display:flex;gap:12px;flex-wrap:wrap}.connection-badge{display:flex;flex-direction:column;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md)}.cb-label{font-weight:700}dt{margin-top:10px}dd{margin:0}
+@media(max-width:600px){.compare-table{min-width:0!important;width:100%;display:block}.compare-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.compare-table tbody{display:grid;gap:8px}.compare-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:10px;border:1px solid var(--border);border-radius:8px}.compare-table td{display:block;min-width:0;padding:0;text-align:left;overflow-wrap:anywhere;font-size:13px}.compare-table td::before{content:attr(data-label);display:block;font-size:11px;color:var(--text-secondary);font-weight:600}.compare-table td[data-label="Provider"],.compare-table td[data-label="Plan"],.compare-table td[data-label="Conditions"],.compare-table td[data-label="Action"]{grid-column:1/-1}.compare-table td[data-label="Listed rate"]{font-size:20px;font-weight:800}.compare-table td img{display:inline-block;width:100px;height:38px;vertical-align:middle}.compare-table td a.btn{min-height:44px;width:100%}.plan-accordion>.card{padding:10px}.plan-accordion summary img{width:94px;height:38px;flex-shrink:0}.award-grid{gap:8px}.award-card{padding:12px}.connection-badges{gap:8px}}</style>

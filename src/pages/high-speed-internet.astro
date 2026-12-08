@@ -1,0 +1,194 @@
+---
+import SearchBar from "@components/SearchBar.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getAllProviders, getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getTypeLabel } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+
+const allProviders = getAllProviders();
+const partners = getPartnerProviders();
+
+// High speed = 100+ Mbps plans, sorted by max speed then partner status
+const highSpeedProviders = allProviders
+  .filter(p => getMaxSpeed(p) >= 100)
+  .sort((a, b) => {
+    if (a.isPartner && !b.isPartner) return -1;
+    if (!a.isPartner && b.isPartner) return 1;
+    return getMaxSpeed(b) - getMaxSpeed(a);
+  });
+
+const fiberProviders = highSpeedProviders.filter(p => p.types.includes('fiber'));
+const cableProviders = highSpeedProviders.filter(p => p.types.includes('cable'));
+const fiveGProviders = highSpeedProviders.filter(p => p.types.includes('5g'));
+
+const speedTiers = [
+  { tier: 'Fast', speed: '100–300 Mbps', use: 'Streaming, browsing, remote work', price: '$40–60/mo' },
+  { tier: 'Very Fast', speed: '300–500 Mbps', use: 'Gaming, 4K streaming, large households', price: '$50–75/mo' },
+  { tier: 'Gigabit', speed: '500 Mbps–1 Gbps', use: 'Heavy multi-user, smart homes, no limits', price: '$60–100/mo' },
+  { tier: 'Multi-Gig', speed: '1–8 Gbps', use: 'Content creators, future-proof, power users', price: '$80–300/mo' },
+];
+
+const faqs=[{"question":"How do I compare plans?","answer":"Search your ZIP, compare speed tiers and published offer prices, and select the plan that fits your home."},{"question":"What determines the total monthly cost?","answer":"Review the published offer conditions, payment discounts, equipment charges, taxes and regular rate after the introductory period."},{"question":"What speed should I choose?","answer":"Consider simultaneous streaming, work calls and large downloads. A 100–300 Mbps plan can suit many households; higher tiers can help homes with heavier concurrent use."},{"question":"Do I need a contract?","answer":"Read the service term and any promotional requirements for the provider and plan you select."},{"question":"How do I get connected?","answer":"Choose your provider and plan, then complete our service request form. Our team can help with the order and installation arrangements."}];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'High Speed Internet', url: 'https://internet-4-all.com/high-speed-internet' },
+  ]),
+  generateFAQSchema(faqs),
+];
+---
+<Base
+  title="High Speed Internet Plans — Carriers & Providers Near Me"
+  description="Find high speed internet carriers and fast home internet plans near you. Fiber, cable, and 5G high speed options — compare partner plans near your address."
+  schema={schemas}
+>
+  <StickyCallBar text="Find high speed internet at your address — talk to an expert" />
+
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'High Speed Internet' }]} />
+
+      <!-- Hero -->
+      <div class="text-center reveal conversion-landing-hero" style="margin-bottom: var(--space-3xl);">
+        
+        <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
+          High Speed Internet <span class="gradient-text">Plans Near You</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 720px; margin-inline: auto;">
+          Find the fastest home internet plans at your address. Fiber, cable, and 5G high speed carriers — {highSpeedProviders.length} providers
+          with 100+ Mbps speeds available nationwide.
+        </p>
+        <div class="conversion-zip"><SearchBar size="large" placeholder="Enter ZIP code"/></div>
+        <div style="margin-top: var(--space-xl);">
+          <a href="#get-connected" class="btn btn-cta btn-lg">Find Plans at My Address</a>
+          <a href="/check-availability" class="btn btn-outline" style="margin-left: var(--space-sm);">Check Availability</a>
+        </div>
+      </div>
+
+      <!-- All High Speed Providers Table -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-sm);">High Speed Internet Providers ({year})</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">Compare listed providers with 100+ Mbps plans and check availability at your address.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Provider</th>
+                <th>Type</th>
+                <th>Max Speed</th>
+                <th>Starting Price</th>
+                <th>Reported ZIP areas</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {highSpeedProviders.map((p, i) => (
+                <tr>
+                  <td><strong>{i + 1}</strong></td>
+                  <td>
+                    <a href={`/provider/${p.slug}`} style="font-weight: 600;">{p.name}</a>
+                    {p.isPartner && <span class="badge badge-green" style="font-size:0.5rem;margin-left:4px;">Partner</span>}
+                  </td>
+                  <td>{p.types.map(t => getTypeLabel(t)).join(', ')}</td>
+                  <td>{formatSpeed(getMaxSpeed(p))}</td>
+                  <td style="color: var(--brand-green); font-weight: 700;">{formatPrice(getMinPrice(p))}/mo</td>
+                  <td>{p.zipCount?.toLocaleString()}</td>
+                  <td><a href="#get-connected" class="btn btn-cta btn-sm">Get Plan</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Speed Tiers -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-sm);">High Speed Internet Tiers</h2>
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">
+          Which speed tier is right for you? Here's what each level handles.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Speed Range</th>
+                <th>Best For</th>
+                <th>Typical Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {speedTiers.map(tier => (
+                <tr>
+                  <td style="font-weight: 600;">{tier.tier}</td>
+                  <td style="color: var(--brand-blue); font-weight: 600;">{tier.speed}</td>
+                  <td>{tier.use}</td>
+                  <td>{tier.price}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="card" style="padding: var(--space-lg); margin-top: var(--space-lg); text-align: center; background: var(--surface-2);">
+          <p style="margin-bottom: var(--space-sm);">Not sure which speed you need? Talk to an expert for a free recommendation.</p>
+          <a href="#get-connected" class="btn btn-cta">Get a Free Speed Recommendation</a>
+        </div>
+      </div>
+
+      <!-- High Speed by Connection Type -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">High Speed Internet by Connection Type</h2>
+        <div class="grid grid-3" style="gap: var(--space-md);">
+          <a href="/internet-types/fiber" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">⚡ High Speed Fiber Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-xs);">Up to 8 Gbps · Lowest latency</p>
+            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin: 0;">{fiberProviders.length} fiber providers available</p>
+          </a>
+          <a href="/internet-types/cable" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">📡 High Speed Cable Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-xs);">Up to 1.2 Gbps · Most available</p>
+            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin: 0;">{cableProviders.length} cable providers available</p>
+          </a>
+          <a href="/internet-types/5g" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <h3 style="margin-bottom: var(--space-xs);">📱 High Speed 5G Internet</h3>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-xs);">Up to 1 Gbps · No wires needed</p>
+            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin: 0;">{fiveGProviders.length} 5G providers available</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- Related Pages -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">Explore More</h2>
+        <div class="grid grid-3" style="gap: var(--space-sm);">
+          <a href="/home-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Home Internet Plans</a>
+          <a href="/fastest-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Fastest Internet</a>
+          <a href="/cheap-internet" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Cheap Internet</a>
+          <a href="/providers" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">All Providers</a>
+          <a href="/deals" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Best Deals</a>
+          <a href="/speed-test" class="card" style="padding: var(--space-md); text-decoration: none; font-weight: 500;">Speed Test</a>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">High Speed Internet FAQ</h2>
+        {faqs.map(faq => (
+          <div class="faq-item">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </section>
+</Base>

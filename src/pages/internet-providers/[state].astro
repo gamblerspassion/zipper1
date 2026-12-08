@@ -1,0 +1,88 @@
+---
+import Base from '@layouts/Base.astro';
+import AreaBroadbandReport from '@components/AreaBroadbandReport.astro';
+import LocalShoppingHero from '@components/LocalShoppingHero.astro';
+import LocalBroadbandSnapshot from '@components/LocalBroadbandSnapshot.astro';
+import SupplementalShopping from '@components/SupplementalShopping.astro';
+import {getSupplementalMarket} from '@lib/supplemental-market.mjs';
+import {expansionCityLinks} from '@lib/supplemental-local.mjs';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ProviderCard from '@components/ProviderCard.astro';
+import AdditionalProviderCards from '@components/AdditionalProviderCards.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import SearchBar from '@components/SearchBar.astro';
+import GeographicMarketComparison from '@components/GeographicMarketComparison.astro';
+import GeographicMarketGuide from '@components/GeographicMarketGuide.astro';
+import {listTemplatePaths} from '@lib/template-market.mjs';
+import {marketContext} from '@lib/market-context.mjs';
+import {formatMarketPrice as price,formatMarketSpeed as speed} from '@lib/market-view.mjs';
+import {generateBreadcrumbSchema,generateFAQSchema} from '@lib/utils';
+export function getStaticPaths(){return listTemplatePaths('state').map(path=>{const parts=path.split('/');return {params:{state:parts.at(-1)},props:{path}};});}
+const {path}=Astro.props;
+const context=marketContext(path);
+if(!context)throw Error('Missing reconciled market: '+path);
+const {m:market,summary,stateName,name,label,zips,faqs,cityParent,statePath}=context;
+const supplemental=getSupplementalMarket(market.zipCodes);
+const additionalCities=expansionCityLinks(market.state).filter(v=>!context.cityLinks.some(x=>x.path===v.path));
+const meta={h1Prefix:'Internet Providers in',title:'Internet Providers in '+label+' | Compare Plans',description:'Compare '+market.providers.map((p:any)=>p.name).join(', ')+' internet options in '+label+'. Check ZIP-area service, plan terms and address availability.'};
+const crumbs=[{name:'Internet Providers',url:'/providers'},...(market.family!=='state'?[{name:stateName,url:statePath}]:[]),...(cityParent?[{name:cityParent.label,url:cityParent.path}]:[]),{name:label}];
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com'},...crumbs.map((c:any)=>({name:c.name,url:'https://internet-4-all.com'+(c.url||path)}))]),generateFAQSchema(faqs)];
+---
+<Base
+  noSuffix
+  title={meta.title}
+  description={meta.description}
+  schema={schemas}
+  marketProviders={market.providers}
+  supplementalProviders={supplemental}
+>
+<StickyCallBar text={"Compare internet options in "+name}/>
+
+<section class="section local-landing" style="padding-top:var(--space-xl);">
+<div class="container">
+  
+
+  <Breadcrumb items={crumbs} />
+
+  <LocalShoppingHero path={path} providers={market.providers} location={stateName} count={market.providers.length+supplemental.length} scope={"Compare providers reporting service in parts of this state. Check your ZIP for local options."}/>
+
+  <div id="static-providers" class="reveal" style="margin-bottom:var(--space-2xl)"><div class="local-offers-heading"><h2>Compare internet plans</h2><span>{market.providers.length} wired partner options</span></div><p class="local-offers-note">{context.scope} Offers vary by address.</p><div class="flex flex-col gap-md">{market.providers.map((p:any)=><ProviderCard anchorId={`local-provider-${p.slug}`} marketProvider={p} />)}</div>{market.providers.length===0&&<div class="card"><p>No matching partner options appear in these records. Other providers may serve this address.</p><a href="#get-connected" class="btn btn-cta">Request help</a></div>}</div>
+  <SupplementalShopping options={supplemental}/>
+  <AdditionalProviderCards zips={market.zipCodes} location={stateName} active={[...market.providers,...supplemental].map(p=>p.slug)}/>
+  <LocalBroadbandSnapshot path={path} providers={market.providers}/>
+  <nav class="local-guide-nav" aria-label="On this page"><a href="#static-providers">Providers</a><a href="#compare">Compare</a><a href="#plans">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
+  <div class="card reveal" style="margin-bottom:var(--space-2xl);padding:var(--space-xl)"><div class="stats-bar"><div class="stat-item"><div class="stat-value">{market.providers.length}</div><div class="stat-label">Wired partner options</div></div><div class="stat-item"><div class="stat-value">{speed(summary.highest)}</div><div class="stat-label">Highest listed tier</div></div><div class="stat-item"><div class="stat-value">{price(summary.lowest)}</div><div class="stat-label">Lowest listed rate</div></div><div class="stat-item"><div class="stat-value">{context.fiber.length}</div><div class="stat-label">Fiber options</div></div></div></div>
+  <GeographicMarketComparison context={context}/>
+
+  <AreaBroadbandReport path={path} statePath={statePath} stateName={stateName}/>
+  <GeographicMarketGuide context={context}/>
+  <!-- Broadband Glossary -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <details style="border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-secondary);padding:var(--space-lg);">
+      <summary style="font-weight:700;font-size:var(--text-md);cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--space-sm);">
+        <span>&#128218;</span> Broadband Glossary — Key Terms Explained
+      </summary>
+      <dl style="margin-top:var(--space-md);display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-sm) var(--space-xl);">
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Mbps</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Megabits per second — the standard unit for measuring internet speed. 100 Mbps handles HD streaming on 3–4 devices.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Gbps</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Gigabits per second — 1 Gbps = 1,000 Mbps. Gig-speed plans are ideal for large households or home offices with heavy upload needs.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Fiber Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Uses light pulses through glass cables. Can support high download and upload speeds; actual plan specifications vary.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Cable Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Delivered over coaxial TV lines. Fast downloads, widely available — upload speeds are slower than fiber.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">DSL</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Digital Subscriber Line — uses existing phone lines. Reliable and widely available but slower than fiber/cable.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">5G Home Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Fixed wireless access using 5G towers. No line required — quick self-install. Speeds vary by distance from tower.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Satellite Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Delivered from satellites in orbit. Availability and latency vary by satellite system and location.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Latency</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">The delay in ms before data transfer begins. Low latency (&lt;20ms) is critical for gaming and video calls; high latency (&gt;100ms) causes lag.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Bandwidth</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">The maximum data capacity of your connection. Higher bandwidth = more devices streaming simultaneously without slowdowns.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Data Cap</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">A monthly limit on how much data you can use. Exceeding it may slow your speeds or result in overage charges.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Symmetric Speeds</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">When upload and download speeds are equal. Some fiber plans offer symmetric speeds — important for video calls and cloud backup.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">ISP</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Internet Service Provider — the company that sells your internet connection (e.g., Xfinity, AT&amp;T, Spectrum).</dd></div>
+      </dl>
+    </details>
+  </div>
+
+  {additionalCities.length>0&&<section style="margin-bottom:var(--space-2xl)"><h2>More local internet guides in {stateName}</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px">{additionalCities.map(v=><a class="card" style="padding:12px" href={v.path+'/'}>{v.name}</a>)}</div></section>}
+  <div id="faq" class="reveal" style="margin-bottom:var(--space-2xl)"><h2>Frequently asked questions — internet in {label}</h2>{faqs.map((faq:any)=><details class="faq-item"><summary class="faq-question">{faq.question}</summary><div class="faq-answer"><div class="faq-answer-inner">{faq.answer}</div></div></details>)}</div>
+  <div class="reveal" style="margin-bottom:var(--space-2xl)"><div class="card" style="padding:var(--space-xl)"><h2>Ready to get connected in {name}?</h2><p>Request help confirming service at your address, plan conditions and installation timing.</p><a href="#get-connected" class="btn btn-cta btn-lg">Get connected</a> <a href="/check-availability" class="btn btn-secondary">Check another ZIP</a></div></div>
+  <div class="reveal" style="margin-bottom:var(--space-2xl)"><p class="text-sm"><strong>About these listings:</strong> We show wired internet partners with reported ZIP-area service and additional wireless or satellite options for address checks. We may receive compensation when customers order through us. Other providers may serve your home. Prices and service vary by address. <a href="/methodology">Learn how we compare options</a>.</p></div>
+</div></section>
+
+</Base>

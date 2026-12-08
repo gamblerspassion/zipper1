@@ -1,0 +1,8 @@
+---
+import {borderingShoppingAreas} from '../lib/template-shopping.mjs';
+interface Props {path:string;}
+const {path}=Astro.props;
+const areas=borderingShoppingAreas(path);
+---
+{areas.length>0&&<section class="bordering-areas" aria-label="Nearby internet guides"><h2>Explore nearby ZIP areas and cities</h2><p>Internet options can change across ZIP boundaries. These areas border at least one ZIP in this guide, according to our December 2025 research. Use your own service ZIP when choosing a plan.</p><div class="area-links">{areas.map(area=><article class="card"><h3>{area.name}, {area.state} · ZIP {area.zip}</h3><a href={area.href}>Compare plans in {area.zip} →</a>{area.cityPath&&<a href={area.cityPath+'/?zip='+area.zip}>Browse {area.cityName} internet guide →</a>}</article>)}</div></section>}
+<style>.bordering-areas{margin-block:var(--space-xl)}.area-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}.area-links article{padding:12px;min-width:0}.area-links h3{font-size:1rem;overflow-wrap:anywhere;margin:0 0 6px}.area-links a{display:block;padding:8px 0;font-size:.88rem;font-weight:600}.bordering-areas p{margin:8px 0 14px}</style>

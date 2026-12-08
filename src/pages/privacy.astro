@@ -1,0 +1,64 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { generateBreadcrumbSchema } from '@lib/utils';
+const monthYear = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+---
+<Base
+  title="Privacy Policy"
+  description="How Internet 4 ALL collects, uses, and protects your personal information. Read our full privacy policy."
+  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Privacy Policy', url: 'https://internet-4-all.com/privacy' }])]}
+>
+  <section class="section utility-legal" style="padding-top:var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'Privacy Policy' }]} />
+      <h1 class="reveal legal-title">Privacy <span class="gradient-text">Policy</span></h1>
+      
+
+      <div class="utility-legal-grid"><nav class="utility-legal-nav" aria-label="On this page"><strong>On this page</strong><a href="#information-we-collect">Information We Collect</a><a href="#how-we-use-your-information">How We Use Your Information</a><a href="#information-sharing">Information Sharing</a><a href="#cookies-tracking">Cookies & Tracking</a><a href="#data-security">Data Security</a><a href="#your-rights">Your Rights</a><a href="#do-not-sell">California Residents (CCPA)</a><a href="#contact-us">Contact Us</a><a href="#changes-to-this-policy">Changes to This Policy</a></nav><div class="reveal legal-reader" style="margin-top:var(--space-xl);">
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="information-we-collect">Information We Collect</h2>
+        <p><strong>Information you provide:</strong> When you submit an order request form, we collect the contact, service address, provider and plan, adult eligibility confirmation and requested installation details you enter so we can connect you with the right provider options. Contact form submissions may also include details you choose to share.</p>
+        <p style="margin-top:var(--space-sm);"><strong>Automatically collected:</strong> We use Google Analytics to understand how visitors use our site. This includes page views, device type, and general geographic location (country/state level). Analytics may use cookies.</p>
+        <p style="margin-top:var(--space-sm);"><strong>ZIP codes:</strong> Your ZIP is used to show relevant results. A ZIP may appear in the page URL, analytics or an order request you submit.</p>
+
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="how-we-use-your-information">How We Use Your Information</h2>
+        <ul style="list-style:disc;padding-left:var(--space-lg);">
+          <li>To connect you with internet providers when you submit an order request</li>
+          <li>To provide customer support when you contact us or submit a service request</li>
+          <li>To improve our website and tools</li>
+          <li>To display relevant providers in your area</li>
+        </ul>
+
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="information-sharing">Information Sharing</h2>
+        <p>When you request to be connected with a provider (via our service request form), we process your submitted details through our intake systems and share necessary information with the selected service provider to complete the connection. We do not sell your personal information to third parties. We also use service providers to process requests and site analytics. If you follow a provider link, that provider handles information you submit on its own website under its privacy policy.</p>
+
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="cookies-tracking">Cookies & Tracking</h2>
+        <p>We use minimal, privacy-respecting cookies necessary for site functionality. Google Analytics may use cookies to measure visits and interactions.</p>
+
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="data-security">Data Security</h2>
+        <p>Our site uses HTTPS for transmission. We do not request Social Security numbers or full birth dates in our service-request or contact forms. If identity verification is required, use the provider’s verified secure process. Do not send identity numbers, birth dates or payment details through contact messages. Contact us for information about how submitted information is handled.</p>
+
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="your-rights">Your Rights</h2>
+        <p>You have the right to:</p>
+        <ul style="list-style:disc;padding-left:var(--space-lg);">
+          <li>Request access to personal information we hold about you</li>
+          <li>Request deletion of your personal information</li>
+          <li>Opt out of any future communications</li>
+          <li>Request correction of inaccurate information</li>
+        </ul>
+
+        <h2 id="do-not-sell" style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);">California Residents (CCPA)</h2>
+        <p>California residents have additional rights under the CCPA. We do not sell personal information. You may request disclosure of what information we collect and request deletion. Contact us using the information below to exercise these rights.</p>
+
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="contact-us">Contact Us</h2>
+        <p>For privacy-related questions or requests, please visit our <a href="/contact" style="color:var(--brand-blue-light);">Contact page</a>.</p>
+
+        <h2 style="font-size:var(--text-xl);margin: var(--space-xl) 0 var(--space-md);" id="changes-to-this-policy">Changes to This Policy</h2>
+        <p>We may update this policy periodically. Changes will be posted on this page with an updated "Last updated" date.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <StickyCallBar text="Need help finding internet? Compare plans for your home." />
+</Base>

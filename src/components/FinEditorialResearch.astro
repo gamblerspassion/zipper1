@@ -1,0 +1,26 @@
+---
+import {postalShoppingUrl} from '../lib/geographic-scope.mjs';
+import FinExtendedResearch from './FinExtendedResearch.astro';
+import {editorialExamples,providerResearch,PERIOD} from '../lib/fin-editorial.mjs';
+interface Props {zips:string[];path?:string;provider?:string|null;statewide?:boolean;excludeKinds?:string[];excludeTopics?:string[];projection?:any;}
+const {zips,path='',provider=null,statewide=false,excludeKinds=[],excludeTopics=[],projection}=Astro.props;
+const examples=projection?projection.editorial:provider?[]:editorialExamples(zips,{path,statewide,excludeKinds});
+const brand=projection?projection.providerNetwork:provider?providerResearch(zips,provider,{statewide}):null;
+const label=(t:string)=>({'fiber':'Fiber','cable':'Cable','fixed_wireless':'Fixed wireless','satellite':'Satellite'} as Record<string,string>)[t]||t;
+const fmt=(v:number)=>v.toLocaleString('en-US');
+---
+{(examples.length>0||brand)&&<section class="fin-editorial" aria-label="Local reported internet evidence">
+ <h3>{brand?'How this network varies across the area':'Compare local network evidence'}</h3>
+ <p class="fin-date"><a href="https://broadbandmap.fcc.gov/">FCC reporting</a>: {PERIOD}. These are ZIP-area source records, not live service checks or current retail offers.</p>
+ {brand&&<>{brand.note&&<p>{brand.note}</p>}<p>Matched network reports appear in {brand.matched.toLocaleString()} of {brand.total.toLocaleString()} ZIP areas associated with this guide. An unmatched ZIP does not establish that service is unavailable.</p>
+ {brand.groups.map(g=><div><h4>{label(g.technology)}: {g.count.toLocaleString()} associated ZIP areas</h4>{g.examples.filter(e=>!projection?.providerMatchup?.groups.some(c=>c.technology===g.technology&&[c.low,c.high].some(x=>x.zip===e.zip&&x.network.name===e.network[0]&&x.network.percent===e.network[1]&&x.network.locations===e.network[2]&&x.network.denominator===e.network[3]))).map(e=><p><strong>ZIP {e.zip}:</strong> {e.network[0]} reported {fmt(e.network[1])}% ({fmt(e.network[2])} of {fmt(e.network[3])} source locations). <a href={postalShoppingUrl(e.zip)}>Compare plans in this ZIP</a>.</p>)}</div>)}
+ <p>Technology-specific reporting only. Different network records may overlap; confirm the connection type, speed and price at your address.</p></>}
+ {examples.map(([zip,kind,a,b,c,d])=><div class="fin-example"><h4>ZIP {zip} — {kind==='footprint'?'Fiber and cable reach':kind==='speed'?'Reported speed tiers':'Nearby ZIP differences'}</h4>
+ {kind==='footprint'&&<p>In the associated ZIP, {a[0]} has a reported fiber footprint of {fmt(a[1])}% and {b[0]} has a reported cable footprint of {fmt(b[1])}%. Compare the connections at your own address; these figures describe separate networks, not combined household coverage.</p>}
+ {kind==='speed'&&<p>{a[0]} reports a fiber download ceiling of {fmt(a[1])} Mbps, while {b[0]} reports a cable ceiling of {fmt(b[1])} Mbps. These are network-reported maxima rather than speed tests or purchasable tiers.</p>}
+ {kind==='border'&&<p>The largest reported {a} network footprint is {fmt(b)}% in this ZIP, versus {fmt(d)}% in bordering ZIP {c}. The two strongest networks need not be the same provider. Check your own service ZIP before comparing offers.</p>}
+ <a href={postalShoppingUrl(zip)}>Compare internet options for ZIP {zip}</a></div>)}
+<FinExtendedResearch zips={zips} provider={provider} statewide={statewide} excludeTopics={excludeTopics} projection={projection}/>
+</section>}
+{!examples.length&&!brand&&!provider&&<FinExtendedResearch zips={zips} statewide={statewide} excludeTopics={excludeTopics} projection={projection}/>}
+<style>.fin-editorial{margin-block:1.25rem;padding-block:1rem;border-top:1px solid var(--border)}.fin-date{color:var(--text-secondary);font-size:var(--text-sm)}.fin-example{margin-block:1rem;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);overflow-wrap:anywhere}.fin-example h4{margin:0 0 6px}.fin-example a{display:inline-block;padding-block:5px;font-weight:600}</style>

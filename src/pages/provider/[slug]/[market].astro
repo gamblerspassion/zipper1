@@ -1,0 +1,45 @@
+---
+import ProviderCityIntelligence from '@components/ProviderCityIntelligence.astro';
+import {providerCityFaqs} from '@lib/provider-city-intelligence.mjs';
+import ProviderCitySales from '@components/ProviderCitySales.astro';
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import SearchBar from '@components/SearchBar.astro';
+import ProviderCard from '@components/ProviderCard.astro';
+import GeographicMarketComparison from '@components/GeographicMarketComparison.astro';
+import GeographicMarketGuide from '@components/GeographicMarketGuide.astro';
+import {listTemplatePaths} from '@lib/template-market.mjs';
+import {marketContext} from '@lib/market-context.mjs';
+import {formatMarketPrice as price,formatMarketSpeed as speed} from '@lib/market-view.mjs';
+import {generateFAQSchema} from '@lib/utils';
+import {providerLocalZipExamples,priceScopeLabel} from '@lib/comparison-shopping.mjs';
+export function getStaticPaths(){return [...listTemplatePaths('provider-city'),...listTemplatePaths('provider-state')].map(path=>{const parts=path.split('/');return {params:{slug:parts.at(-2),market:parts.at(-1)},props:{path}};});}
+const {path}=Astro.props;
+const c=marketContext(path);
+if(!c||c.m.providers.length!==1)throw Error('Missing provider-local market: '+path);
+const p=c.m.providers[0];
+const location=c.m.family==='provider-state'?c.stateName:c.name+', '+c.stateName;
+const title=p.name+' internet in '+location;
+const providerCity=c.m.family==='provider-city';
+const faqs=providerCity?providerCityFaqs(p,c.zips,location):c.faqs.map(f=>({...f}));
+const examples=providerLocalZipExamples(c);
+---
+<Base title={title+' | Plans and availability'} description={'Compare '+p.name+' plans in '+location+'. Check offer conditions and reported service in local ZIP areas.'} schema={generateFAQSchema(faqs)} marketProviders={[p]}>
+<StickyCallBar text={'Check '+p.name+' service in '+location} provider={p.slug}/>
+<section class="section finish-local-provider" style="padding-top:var(--space-xl)"><div class="container">
+<Breadcrumb items={[{name:'Internet Providers',url:'/providers'},{name:p.name,url:'/provider/'+p.slug},...(c.m.parent?[{name:c.m.parent.label,url:c.m.parent.path}]:[]),{name:location}]}/>
+{providerCity?<ProviderCitySales provider={p} location={location}/>:<>
+<div class="card provider-hero premium-provider-local finish-local-intro" style="margin-bottom:var(--space-xl);padding:var(--space-xl)"><div class="flex items-center gap-lg flex-wrap provider-identity"><div class="brand-logo-wrap">{p.logo&&<img src={p.logo} alt={p.name+' logo'} width="128" height="96" style="object-fit:contain"/>}</div><div style="flex:1;min-width:0"><h1>{p.name} internet in <span class="gradient-text">{location}</span></h1><p>{c.scope} Confirm service at your address.</p></div></div><div class="local-intro-actions"><a href="#local-plans" class="btn btn-cta">View Plans</a> <a href="#local-markets" class="btn btn-secondary">Compare by ZIP</a></div></div>
+
+<div id="local-plans" class="finish-local-plans"><h2>Shop {p.name} plans in {location}</h2><ProviderCard marketProvider={p} showPlans={true}/></div>
+<div class="finish-local-facts"><div class="stats-bar"><div class="stat-item"><div class="stat-value">{price(p.startingPrice)}</div><div class="stat-label">{priceScopeLabel(p.startingPriceScope)} where eligible</div></div><div class="stat-item"><div class="stat-value">{speed(c.summary.highest)}</div><div class="stat-label">Highest advertised tier</div></div><div class="stat-item"><div class="stat-value">{c.zipRows.filter(z=>z.providers.some(v=>v.slug===p.slug)).length}</div><div class="stat-label">ZIP areas with provider reports</div></div></div><nav class="flex flex-wrap gap-sm" aria-label="On this page" style="margin-bottom:var(--space-md)"><a href="#local-plans">Plans</a><a href="#local-markets">Find your ZIP</a><a href="#compare">Compare</a><a href="#about">Coverage and buying guide</a><a href="#faq">FAQs</a></nav></div>
+<section id="local-markets" class="card" style="margin-block:var(--space-xl)"><h2>Check {p.name} near your service address</h2><p>Compare the exact ZIP before choosing a plan. The listed ZIPs have reported service from {p.name}, but the network may not reach your home.</p>{examples.length>0&&<div class="flex flex-wrap gap-sm">{examples.map(z=><a class="btn btn-secondary btn-sm" href={z.href}>Compare ZIP {z.zip}</a>)}</div>}<div style="margin-top:var(--space-md)"><SearchBar placeholder="Enter service ZIP" actionLabel="Search Plans" exactShopping/></div><p><a href="/check-availability/">Check availability at your street address</a></p></section>
+</>}
+{!providerCity&&<GeographicMarketComparison context={c}/>}
+{providerCity&&<ProviderCityIntelligence provider={p} path={path} zips={c.zips} location={location}/>}
+<GeographicMarketGuide context={c}/>
+<div id="faq" class="reveal"><h2>{p.name} in {location}: frequently asked questions</h2>{faqs.map(f=><details class="faq-item"><summary class="faq-question">{f.question}</summary><div class="faq-answer"><div class="faq-answer-inner">{f.answer}</div></div></details>)}</div>
+<div class="card" style="margin-top:var(--space-xl)"><h2>Request {p.name} service</h2><p>Confirm your address, available plan, actual charges and installation timing before placing an order.</p><a class="btn btn-cta" href="#get-connected" data-signup-provider={p.slug}>Order Now</a></div>
+</div></section></Base>
+<style>.brand-logo-wrap{background:white;border:1px solid var(--border);padding:12px;border-radius:var(--radius-lg)}.provider-hero{border-top:4px solid var(--brand-blue)}.stats-bar{margin-top:var(--space-lg)}</style>

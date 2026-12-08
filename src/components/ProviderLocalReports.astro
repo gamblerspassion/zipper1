@@ -1,0 +1,15 @@
+---
+import {providerLocalReports} from '@lib/fin-editorial.mjs';
+import {postalShoppingUrl} from '@lib/geographic-scope.mjs';
+import {technologyName} from '@lib/fin-research.mjs';
+const {scope}=Astro.props;
+const rows=scope?.family==='provider-city'&&scope.provider?providerLocalReports(scope.zips,scope.provider):[];
+const fmt=(n:number)=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+---
+{rows.length>0&&<section class="provider-local-reports" aria-label={`Reported network footprint in ${scope.name}`}>
+ <h2>Compare this network across ZIP areas in {scope.name}</h2>
+ <p>December 2025 FCC reports match this provider's network identity in {new Set(rows.map(r=>r.zip)).size} associated ZIP areas. These are dated technology-specific network reports, not current retail offers or service guarantees. Compare service in your actual ZIP before ordering.</p>
+ <div class="provider-report-scroll" role="region" tabindex="0" aria-label="Provider network reports by ZIP"><table class="compare-table"><thead><tr><th scope="col">ZIP</th><th scope="col">Reporting network</th><th scope="col">Technology</th><th scope="col">Reported footprint</th><th scope="col">Source locations</th></tr></thead><tbody>{rows.map(r=><tr><th scope="row"><a href={postalShoppingUrl(r.zip)}>{r.zip}</a></th><td>{r.name}</td><td>{technologyName(r.technology)}</td><td>{fmt(r.percent)}%</td><td>{fmt(r.locations)} of {fmt(r.denominator)}</td></tr>)}</tbody></table></div>
+ <p class="text-sm text-secondary">Source: <a href="https://broadbandmap.fcc.gov/">FCC National Broadband Map</a>. Network footprints can overlap. Check service, plan speed and actual price at your address.</p>
+</section>}
+<style>.provider-local-reports{margin-block:1.5rem;min-width:0}.provider-report-scroll{overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:var(--radius-md);margin-block:.75rem}.provider-report-scroll table{min-width:520px;width:100%}.provider-report-scroll th,.provider-report-scroll td{padding:.65rem;text-align:left;vertical-align:top}</style>

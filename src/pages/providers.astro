@@ -1,0 +1,506 @@
+---
+import CommerceGraphic from "@components/CommerceGraphic.astro";
+import Base from '@layouts/Base.astro';
+import {listOriginalProviderReferences} from '@lib/original-provider-reference.mjs';
+const originalReferences=listOriginalProviderReferences();
+import references from '@data/commercial/provider-directory-references.json';
+import {formatDownloadMbps} from '@lib/offer-speed.mjs';
+const displayReferenceSpeeds=(speeds:number[])=>speeds.map(formatDownloadMbps).join(' / ');
+import {supplementalOffers} from '@lib/supplemental-catalog.mjs';
+const supplemental=supplementalOffers();
+import Breadcrumb from '@components/Breadcrumb.astro';
+import SearchBar from '@components/SearchBar.astro';
+import ProviderCard from '@components/ProviderCard.astro';
+import CoverageMap from '@components/CoverageMap.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getAllProviders, getTypeLabel, formatSpeed, formatPrice, getMinPrice, getMaxSpeed } from '@lib/providers';
+import { generateBreadcrumbSchema, generateItemListSchema, generateFAQSchema } from '@lib/utils';
+
+import {nationalProviders} from '@lib/national-market.mjs';
+const markets=nationalProviders();
+const allProviders=getAllProviders();
+const breadcrumbs = [{ name: 'Providers', url: '/providers' }];
+
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+const partners = allProviders.filter(p => p.isPartner);
+const filters = [...new Set([...markets, ...supplemental].flatMap(p => p.technologies))];
+const validPrices=allProviders.map(p=>getMinPrice(p)).filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>0);
+const lowestPrice = validPrices.length?Math.min(...validPrices):null;
+const fastestSpeed = Math.max(...allProviders.map(p => getMaxSpeed(p)));
+const totalStates = [...new Set(allProviders.flatMap(p => p.coverage))].length;
+
+const faqs=[{question:'How do I find internet providers near me?',answer:'Enter your ZIP to compare home internet partner plans, advertised prices and service reports. Select your preferred plan to get connected.'},{question:'What is the lowest advertised rate?',answer:'Our partner guide includes rates from '+formatPrice(lowestPrice)+'/mo where eligible. Review offer terms and the regular rate before ordering.'},{question:'Which providers offer the fastest speeds?',answer:'Advertised tiers reach '+formatSpeed(fastestSpeed)+'. Choose a speed tier based on household use and available equipment.'},{question:'Should I choose fiber or cable?',answer:'Fiber can support high upload capacity; cable offers fast download tiers. Compare the available plan at your address.'},{question:'Do plans require contracts?',answer:partners.map(p=>p.name+': '+p.contract).join('; ')}];
+
+
+---
+<Base
+  title="Compare Internet Providers Near You"
+  description="Compare fiber, cable, wireless and satellite internet plans, advertised rates and offer terms. Find service near your ZIP and get connected."
+  marketProviders={markets}
+  supplementalProviders={supplemental}
+  schema={[
+    generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Providers', url: 'https://internet-4-all.com/providers' }]),
+    generateItemListSchema(allProviders.map(p => ({
+      name: p.name,
+      url: `https://internet-4-all.com/provider/${p.slug}`,
+      description: p.description,
+    }))),
+    generateFAQSchema(faqs),
+  ]}
+>
+  <!-- ===== HERO + SEARCH ===== -->
+  <section class="section" style="padding-top: var(--space-xl); padding-bottom: var(--space-lg);">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+
+      <div class="commerce-hero directory-hero" style="margin-bottom: var(--space-xl);">
+        
+        <div class="commerce-copy"><h1 class="reveal">Compare internet providers</h1>
+        <p class="hero-subtitle reveal" style="max-width: 640px; margin-inline:auto;">Enter your ZIP code to compare internet options near you.</p>
+        <div class="reveal commerce-search"><SearchBar exactShopping={true} size="large" placeholder="Enter 5-digit ZIP code" /></div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SEARCH RESULTS (hidden until search) ===== -->
+  <section class="section" id="results-section">
+    <div class="container">
+      <!-- Location banner (hidden until search) -->
+      <div id="location-banner" class="card results-banner" style="display:none; text-align:center; margin-bottom: var(--space-xl); padding: var(--space-lg); animation: slideInDown 0.6s ease-out;">
+        <h3 id="location-text" style="font-size: var(--text-xl);">Showing providers for <strong id="location-city" style="color: var(--brand-blue);"></strong></h3>
+        <p id="location-count" class="text-secondary text-sm mt-sm"></p>
+      </div>
+
+      <!-- Loading state -->
+      <div id="loading-state" style="display:none; margin-top: var(--space-lg);">
+        <div style="text-align: center; padding: var(--space-2xl); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="display: inline-block; margin-bottom: var(--space-lg);">
+            <div style="width: 48px; height: 48px; border: 4px solid var(--border); border-top: 4px solid var(--brand-blue); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+          </div>
+          <p style="font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-sm);">Finding Providers...</p>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm);">Finding local internet options</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div id="filters-bar" class="flex items-center justify-between flex-wrap gap-md" style="margin-bottom: var(--space-lg);">
+        <div class="filter-bar">
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+          {filters.map(type => <button type="button" class="filter-btn" data-filter={type} aria-pressed="false">{getTypeLabel(type)}</button>)}
+        </div>
+        <div class="flex gap-sm items-center">
+          <label class="text-sm text-tertiary" for="sort-select">Sort by</label>
+          <select class="sort-select" id="sort-select">
+            <option value="recommended">Recommended</option>
+            <option value="speed">Fastest Speed</option>
+            <option value="price">Lowest Price</option>
+            <option value="footprint">Reported ZIP areas</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Provider List (server-rendered, all providers) -->
+      <div id="provider-list-container">
+        <div id="results-header" style="margin-bottom: var(--space-lg); padding-bottom: var(--space-lg); border-bottom: 2px solid var(--border);">
+          <h2 style="font-size: var(--text-2xl); margin-bottom: var(--space-sm);">Compare provider plans</h2>
+          <p class="text-secondary">Browse wired, wireless and satellite plans. Search your ZIP to narrow the list. We may earn a commission on qualifying Starlink purchases.</p>
+        </div>
+        <p id="directory-count" role="status">{allProviders.length+supplemental.length} providers with published shopping guides</p>
+        <div id="provider-list" class="flex flex-col gap-md">
+          {allProviders.map((p, i) => (
+            <div class="provider-item" data-provider-id={p.id} data-types={p.types.join(',')} data-speed={getMaxSpeed(p)} data-price={getMinPrice(p)} data-footprint={markets.find(m=>m.slug===p.slug)?.zipCount} data-partner={p.isPartner ? '1' : '0'} data-has-logo={p.logo ? '1' : '0'} style={`transition-delay: ${Math.min(i * 60, 400)}ms;`}>
+              <ProviderCard marketProvider={markets.find(m=>m.slug===p.slug)} />
+            </div>
+          ))}
+          {supplemental.map(p => (
+            <div class="provider-item" data-types={p.technologies.join(',')} data-price={p.startingPrice}
+              data-speed={Math.max(0, ...p.offers.map(o => o.downloadMbps || 0))}>
+              <ProviderCard marketProvider={p}/>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div id="no-results" hidden class="card text-center" style="padding: var(--space-xl);">
+        <h3>No matching plans</h3>
+        <p style="margin-top:var(--space-sm);">Try another connection type or compare all providers.</p>
+        <button id="show-all-btn" class="btn btn-primary" style="margin-top: var(--space-md);">Show All Providers</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contextual-shopping"><div class="container"><nav class="directory-nav" aria-label="Provider directory"><a href="#results-section">Compare plans</a><a href="#directory-coverage">Coverage map</a><a href="#provider-references">Browse {references.length} provider references</a><a href="/provider/metronet/">MetroNet plans &amp; prices</a></nav><h2>Explore more options</h2><div class="contextual-links"><a href="/compare/">Compare providers <span aria-hidden="true">→</span></a><a href="/best-internet/">Compare internet plans <span aria-hidden="true">→</span></a><a href="/fastest-internet/">Fastest internet <span aria-hidden="true">→</span></a><a href="/coverage-map/">Coverage map <span aria-hidden="true">→</span></a></div></div></section>
+  <section class="section directory-evidence"><div class="container">      <!-- Trust stats bar -->
+      <div class="stats-grid" style="display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--space-md); margin-bottom: var(--space-xl); text-align: center;">
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">{partners.length}</div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">Provider partners</div>
+        </div>
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">Reported</div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">FCC Data</div>
+        </div>
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">{formatPrice(lowestPrice)}<span style="font-size: var(--text-sm); font-weight: 600;">/mo</span></div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">Listed wired rate</div>
+        </div>
+        <div style="padding: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+          <div style="font-size: var(--text-2xl); font-weight: 800; color: var(--brand-blue);">{totalStates}</div>
+          <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">States with partner reports</div>
+        </div>
+      </div>
+</div></section>
+  <!-- ===== PROVIDER LOGOS (visible immediately) ===== -->
+  <section style="padding: var(--space-lg) 0; background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-md);">
+        <p style="font-size: var(--text-sm); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em;">Explore internet provider options</p>
+      </div>
+      <div class="logos-grid">
+        {[...allProviders,...supplemental.filter(p=>p.slug!=='starlink'),...supplemental.filter(p=>p.slug==='starlink')].map((p) => (
+          <a href={`/provider/${p.slug}`} class="logo-item" title={p.name}>
+            {p.logo ? (
+              <img src={p.logo} alt={p.name} loading="lazy" />
+            ) : (
+              <span class="logo-fallback">{p.name.charAt(0)}</span>
+            )}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+
+<section id="directory-coverage" class="section" style="background:var(--bg-secondary)"><div class="container">
+    <h2>Explore reported internet service areas</h2><p class="text-secondary">Choose a wired partner and state to view its reported footprint. Then check your exact address to confirm service.</p>
+    <CoverageMap height="420px"/>
+  </div></section>
+
+  <!-- ===== FEATURED PARTNERS — always visible ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>Our Recommended Partners</h2>
+        <p class="text-secondary" style="max-width: 600px; margin-inline: auto; margin-top: var(--space-sm);">Compare these {partners.length} internet service partners by their listed plans and reported service areas. We may earn a commission when you sign up — at no extra cost to you.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-lg);">
+        {partners.map(p => (
+          <a href={`/provider/${p.slug}`} class="card reveal" style="padding: var(--space-lg); text-decoration: none; display: flex; flex-direction: column; gap: var(--space-md); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 32px rgba(0,0,0,0.12)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div style="display: flex; align-items: center; gap: var(--space-md);">
+              {p.logo && <img src={p.logo} alt={p.name} width="80" height="40" loading="lazy" style="object-fit: contain;" />}
+              <div>
+                <div style="font-weight: 700; font-size: var(--text-lg);">{p.name}</div>
+                <div style="display: flex; gap: var(--space-xs); margin-top: 4px;">
+                  {p.types.map(t => (
+                    <span class={`tag tag-${t}`} style="font-size: 11px;">{t === '5g' ? '5G' : t.charAt(0).toUpperCase() + t.slice(1)}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-top: var(--space-sm); border-top: 1px solid var(--border);">
+              <div>
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase;">From</div>
+                <div style="font-weight: 700; font-size: var(--text-lg);">{formatPrice(getMinPrice(p))}<span style="font-size: var(--text-sm); font-weight: 400;">/mo</span></div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase;">Up to</div>
+                <div style="font-weight: 700; font-size: var(--text-lg);">{formatSpeed(getMaxSpeed(p))}</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: var(--text-xs); color: var(--text-tertiary); text-transform: uppercase;">Reported ZIP areas</div>
+                <div style="font-weight: 700; font-size: var(--text-lg);">{p.zipCount?.toLocaleString()}</div>
+              </div>
+            </div>
+            {p.promo && <div style="font-size: var(--text-xs); color: var(--brand-blue-dark); background: var(--brand-blue-50); padding: 6px 10px; border-radius: var(--radius-md); line-height: 1.4;">{p.promo}</div>}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>How Internet4All Helps You Choose</h2>
+        <p class="text-secondary" style="max-width: 600px; margin-inline: auto; margin-top: var(--space-sm);">Three steps to the right internet plan — no sales pressure, no bias.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-xl);">
+        <div class="reveal" style="text-align: center;">
+          <div style="width: 64px; height: 64px; background: var(--brand-blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md); font-size: var(--text-2xl); font-weight: 800;">1</div>
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-sm);">Enter Your ZIP Code</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">Search reported wired service in your ZIP area, then select your preferred plan.</p>
+        </div>
+        <div class="reveal" style="text-align: center;">
+          <div style="width: 64px; height: 64px; background: var(--brand-blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md); font-size: var(--text-2xl); font-weight: 800;">2</div>
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-sm);">Compare Plans Side-by-Side</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">Compare advertised speeds, rates and offer conditions. Filter by technology (fiber, cable, 5G) or sort by what matters most to you.</p>
+        </div>
+        <div class="reveal" style="text-align: center;">
+          <div style="width: 64px; height: 64px; background: var(--brand-blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md); font-size: var(--text-2xl); font-weight: 800;">3</div>
+          <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-sm);">Sign Up & Save</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6;">Click through to your chosen provider for exclusive online deals, contract buyouts, and promotional pricing you won't find anywhere else.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TECHNOLOGY BREAKDOWN ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>Internet Types Explained</h2>
+        <p class="text-secondary" style="max-width: 600px; margin-inline: auto; margin-top: var(--space-sm);">Not all internet is created equal. Here's what to expect from each technology.</p>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="reveal" style="width: 100%; border-collapse: collapse; font-size: var(--text-sm);">
+          <thead>
+            <tr style="background: var(--bg-secondary); text-align: left;">
+              <th style="padding: var(--space-md); font-weight: 700;">Type</th>
+              <th style="padding: var(--space-md); font-weight: 700;">Max Speed</th>
+              <th style="padding: var(--space-md); font-weight: 700;">Latency</th>
+              <th style="padding: var(--space-md); font-weight: 700;">Data Caps</th>
+              <th style="padding: var(--space-md); font-weight: 700;">Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: var(--space-md);"><span class="tag tag-fiber">Fiber</span></td>
+              <td style="padding: var(--space-md);">Up to 8 Gbps</td>
+              <td style="padding: var(--space-md);">1–5 ms</td>
+              <td style="padding: var(--space-md);">Usually none</td>
+              <td style="padding: var(--space-md);">Gaming, 4K streaming, large households, WFH</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: var(--space-md);"><span class="tag tag-cable">Cable</span></td>
+              <td style="padding: var(--space-md);">Up to 2 Gbps</td>
+              <td style="padding: var(--space-md);">10–30 ms</td>
+              <td style="padding: var(--space-md);">Sometimes (1–1.2 TB)</td>
+              <td style="padding: var(--space-md);">Streaming, families, general use</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: var(--space-md);"><span class="tag tag-5g">5G Home</span></td>
+              <td style="padding: var(--space-md);">Up to 1 Gbps</td>
+              <td style="padding: var(--space-md);">15–40 ms</td>
+              <td style="padding: var(--space-md);">Usually none</td>
+              <td style="padding: var(--space-md);">Quick setup, renters, no-contract needs</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: var(--space-md);"><span class="tag tag-dsl">DSL</span></td>
+              <td style="padding: var(--space-md);">Up to 100 Mbps</td>
+              <td style="padding: var(--space-md);">20–50 ms</td>
+              <td style="padding: var(--space-md);">Varies</td>
+              <td style="padding: var(--space-md);">Light browsing, rural bridge option</td>
+            </tr>
+            <tr>
+              <td style="padding: var(--space-md);"><span class="tag tag-satellite">Satellite</span></td>
+              <td style="padding: var(--space-md);">Up to 500 Mbps</td>
+              <td style="padding: var(--space-md);">20–600 ms</td>
+              <td style="padding: var(--space-md);">Varies (priority data)</td>
+              <td style="padding: var(--space-md);">Rural, remote, no other options</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="reveal text-center" style="margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--text-secondary);">
+        <a href="/internet-types" style="color: var(--brand-blue); font-weight: 600;">Learn more about internet types &rarr;</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="provider-references" class="section">
+    <div class="container">
+      <h2>More internet providers by brand</h2>
+      <p>Compare published prices for specific markets and plans. Follow the provider’s listing to check current terms and service at your address.</p>
+      <nav class="directory-nav" aria-label="Restored brand guides">{originalReferences.map(r=><a href={r.path+'/'}>{r.name}</a>)}</nav>
+      <label class="reference-search">Find a provider
+        <input type="search" id="reference-query" placeholder="Provider name or market" />
+      </label>
+      <label class="reference-search">Reference connection type<select id="reference-type"><option value="all">All technologies</option>{[...new Set(references.flatMap(r=>r.types))].map(t=><option value={t}>{getTypeLabel(t.replaceAll('_','-'))}</option>)}</select></label>
+      <p id="reference-count" role="status">{references.length} provider references</p>
+      <div class="reference-grid">
+        {references.map(r => <article class="reference-card" data-types={r.types.join(',')}>
+          <h3><a href={r.url}>{r.name}</a></h3>
+          <p>{r.types.map(t => getTypeLabel(t.replaceAll('_','-'))).join(' · ')}</p>
+          <strong>{formatPrice(r.price)}/mo {r.historicalPrice?'dated example':'published example'}</strong>
+          <p><b>{r.speedEvidence.kind==='paired'?'Download tier':'Published download tiers'}:</b> {displayReferenceSpeeds(r.speedEvidence.downloadMbps)}</p>
+          {r.speedEvidence.uploadMbps.length>0&&<p>Upload: {displayReferenceSpeeds(r.speedEvidence.uploadMbps)}</p>}
+          <p>{r.scope}</p>
+          <small>Reference checked <time datetime={r.date}>{r.date}</time>{r.offerExpiration?' · Offer end '+r.offerExpiration:''}</small>
+          <details><summary>Plan and price details</summary>
+            {r.speedEvidence.kind!=='paired'&&<p>Speed and price are separate published examples, not a single plan quote.</p>}
+            <p>{r.speedEvidence.note}</p>{r.priceEvidenceNote&&<p>{r.priceEvidenceNote}</p>}
+            <a href={r.speedEvidence.url}>Speed reference</a>
+            {r.planExamples.length>0&&<ul>{r.planExamples.map(plan=><li><strong>{formatDownloadMbps(plan.downloadMbps)} — {formatPrice(plan.monthlyUsd)}/mo</strong>{plan.uploadMbps?` · ${formatDownloadMbps(plan.uploadMbps)} upload`:''}{plan.promoMonths?` · ${plan.promoMonths} months`:''}{plan.regularMonthlyBaseUsd?` · Regular base ${formatPrice(plan.regularMonthlyBaseUsd)}/mo`:''}{plan.mandatoryMonthlyFeeUsd?` · Includes ${formatPrice(plan.mandatoryMonthlyFeeUsd)} mandatory fee`:''}<p>{plan.notes}</p><small>{plan.date}</small></li>)}</ul>}
+          </details>
+        </article>)}
+      </div>
+    </div>
+  </section>
+  <!-- ===== ALL PROVIDERS QUICK REFERENCE ===== -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>Partner Providers at a Glance</h2>
+        <p class="text-secondary" style="max-width: 600px; margin-inline: auto; margin-top: var(--space-sm);">Quick reference for every provider we track — click any row for full details.</p>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="reveal" style="width: 100%; border-collapse: collapse; font-size: var(--text-sm);">
+          <thead>
+            <tr style="background: var(--bg-primary); text-align: left;">
+              <th style="padding: var(--space-sm) var(--space-md); font-weight: 700;">Provider</th>
+              <th style="padding: var(--space-sm) var(--space-md); font-weight: 700;">Type</th>
+              <th style="padding: var(--space-sm) var(--space-md); font-weight: 700;">Starting Price</th>
+              <th style="padding: var(--space-sm) var(--space-md); font-weight: 700;">Max Speed</th>
+              <th style="padding: var(--space-sm) var(--space-md); font-weight: 700;">Reported ZIP areas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allProviders.map(p => (
+              <tr style="border-bottom: 1px solid var(--border); cursor: pointer;" onclick={`window.location='/provider/${p.slug}'`}>
+                <td style="padding: var(--space-sm) var(--space-md);">
+                  <a href={`/provider/${p.slug}`} style="display: flex; align-items: center; gap: var(--space-sm); text-decoration: none; color: inherit; font-weight: 600;">
+                    {p.logo && <img src={p.logo} alt="" width="28" height="28" loading="lazy" style="object-fit: contain;" />}
+                    {p.name}
+                    {p.isPartner && <span style="font-size: 10px; background: var(--brand-blue); color: white; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Partner</span>}
+                  </a>
+                </td>
+                <td style="padding: var(--space-sm) var(--space-md);">
+                  {p.types.map(t => (
+                    <span class={`tag tag-${t}`} style="font-size: 10px; margin-right: 2px;">{t === '5g' ? '5G' : t.charAt(0).toUpperCase() + t.slice(1)}</span>
+                  ))}
+                </td>
+                <td style="padding: var(--space-sm) var(--space-md); font-weight: 600;">{formatPrice(getMinPrice(p))}/mo</td>
+                <td style="padding: var(--space-sm) var(--space-md);">{formatSpeed(getMaxSpeed(p))}</td>
+                <td style="padding: var(--space-sm) var(--space-md);">{p.zipCount?.toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="section">
+    <div class="container" style="max-width: 800px;">
+      <div class="text-center reveal" style="margin-bottom: var(--space-xl);">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      {faqs.map(faq => (
+        <details class="faq-item reveal" style="border-bottom: 1px solid var(--border); padding: var(--space-lg) 0;">
+          <summary style="cursor: pointer; font-weight: 700; font-size: var(--text-base); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);">
+            {faq.question}
+            <span class="faq-toggle" style="flex-shrink: 0; font-size: var(--text-xl); color: var(--brand-blue); transition: transform 0.3s; opacity: 0.6;">+</span>
+          </summary>
+          <p style="margin-top: var(--space-md); color: var(--text-secondary); line-height: 1.7; font-size: var(--text-sm);">{faq.answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===== RELATED PAGES ===== -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>More Ways to Find the Right Plan</h2>
+      </div>
+      <div style="margin-top: var(--space-xl); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md);">
+        <a href="/compare" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Compare Side-by-Side</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">See plans in a clear comparison table</p>
+        </a>
+        <a href="/deals" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Best Deals</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Today's lowest prices and promos</p>
+        </a>
+        <a href="/cheap-internet" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Cheap Internet</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Plans starting under $30/mo</p>
+        </a>
+        <a href="/fastest-internet" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Fastest Internet</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Gigabit and multi-gig options</p>
+        </a>
+        <a href="/speed-test" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Speed Test</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Test your current connection</p>
+        </a>
+        <a href="/coverage-map" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Coverage Map</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">See provider coverage areas</p>
+        </a>
+        <a href="/internet-types" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Internet Types</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Fiber vs Cable vs DSL vs 5G</p>
+        </a>
+        <a href="/internet-for/gaming" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Best for Gaming</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Low latency, high speed picks</p>
+        </a>
+        <a href="/internet-for/streaming" class="card text-center reveal" style="padding: var(--space-lg); text-decoration: none;">
+          <h4 style="font-size: var(--text-base);">Best for Streaming</h4>
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-xs);">Buffer-free 4K streaming plans</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <StickyCallBar />
+</Base>
+
+<style>
+  [hidden] {display:none !important}
+  .directory-nav {display:flex; justify-content:center; flex-wrap:wrap; gap:1rem; margin:1rem 0}
+  .directory-nav a, .reference-card a {color:var(--brand-blue); text-decoration:underline}
+  .reference-search {display:grid; gap:.4rem; max-width:28rem; margin:1rem 0; font-weight:700}
+  .reference-search input, .reference-search select {padding:.75rem; border:1px solid var(--border); border-radius:.5rem; font:inherit}
+  .reference-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem; margin-top:1rem}
+  .reference-card {padding:1rem; border:1px solid var(--border); border-radius:.75rem; background:var(--surface)}
+  .reference-card p, .reference-card small {color:var(--text-secondary); margin:.35rem 0}
+  #results-section, #provider-references, #directory-coverage {scroll-margin-top:6rem}
+  details[open] .faq-toggle {
+    transform: rotate(45deg) scale(1.2);
+    opacity: 1 !important;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::marker { display: none; content: ''; }
+  @media (max-width: 640px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+</style>
+
+<script>
+  import {directorySelection,referenceMatches} from '../lib/client/provider-directory.mjs';
+  import {resolveZipShoppingUrl} from '../lib/client/static-market.mjs';
+  import {bareZip} from '../lib/client/zip-routing.mjs';
+  const list = document.querySelector<HTMLElement>('#provider-list');
+  const items = Array.from(list?.querySelectorAll<HTMLElement>('.provider-item') ?? []);
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const sort = document.querySelector<HTMLSelectElement>('#sort-select');
+  const status=document.getElementById('directory-count');
+  const empty=document.getElementById('no-results');
+  let selected = 'all';
+  function updateDirectory() {
+    const sorted=directorySelection(items.map(item=>({...item.dataset,item})),{technology:selected,metric:sort?.value||'recommended'});
+    let count=0;
+    for(const row of sorted){row.row.item.hidden=!row.visible;if(row.visible)count++;list?.append(row.row.item);}
+    if(status)status.textContent=count+' matching '+(count===1?'provider':'providers');
+    if(empty)empty.hidden=count>0;
+    for(const button of filters){const active=button.dataset.filter===selected;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
+  }
+  for(const button of filters)button.addEventListener('click',()=>{selected=button.dataset.filter||'all';updateDirectory();});
+  sort?.addEventListener('change',updateDirectory);
+  document.getElementById('show-all-btn')?.addEventListener('click',()=>{selected='all';if(sort)sort.value='recommended';updateDirectory();});
+  const query=document.querySelector<HTMLInputElement>('#reference-query');
+  const type=document.querySelector<HTMLSelectElement>('#reference-type');
+  const count=document.getElementById('reference-count');
+  const cards=Array.from(document.querySelectorAll<HTMLElement>('.reference-card'));
+  function updateReferences(){let matches=0;for(const card of cards){card.hidden=!referenceMatches({text:card.textContent,types:card.dataset.types},{query:query?.value,technology:type?.value||'all'});if(!card.hidden)matches++;}if(count)count.textContent=matches?matches+' provider references':'No matching providers. Try another name, market or connection type.';}
+  query?.addEventListener('input',updateReferences);
+  type?.addEventListener('change',updateReferences);
+  const zip=bareZip(new URLSearchParams(location.search).get('zip'));
+  if(zip)void resolveZipShoppingUrl(zip).then(url=>{if(url)location.replace(url);});
+</script>

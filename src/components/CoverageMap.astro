@@ -1,0 +1,51 @@
+---
+import {getCommercialProviders} from '../lib/commercial-market.mjs';
+interface Props {preselect?:string;height?:string;showSidebar?:boolean;region?:string;initialVisible?:boolean;}
+const {preselect='',height='520px',showSidebar=true,region='',initialVisible=false}=Astro.props;
+const providers=getCommercialProviders();
+const aliases:Record<string,string>={windstream:'kinetic',charter:'spectrum',att:'att-fiber',tmobile:'tmobile-fiber',verizon:'verizon-fios',metronet:'tmobile-fiber'};
+const preferred=aliases[preselect]||preselect;
+const selected=providers.find(p=>p.slug===preferred)||providers[0];
+const states="AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ").sort();
+
+---
+<div class="cmap-outer premium-map-tool" data-map>
+ <div class="cmap-controls"><label>Internet provider <select class="cmap-provider">{providers.map(p=><option value={p.slug} selected={p.slug===selected.slug}>{p.name}</option>)}</select></label><label>Region <select class="cmap-state"><option value="" selected={!states.includes(region)}>United States</option>{states.map(st=><option value={st} selected={st===region}>{st}</option>)}</select></label><button type="button" class="btn btn-secondary cmap-load">{initialVisible ? "Update coverage map" : "Show coverage map"}</button></div>
+ <p class="text-sm text-secondary">Highlighted states have at least one ZIP area with reported wired partner service. Select a state for a closer look. Availability varies by address.</p>
+ <div class="cmap-map-wrap" style={`max-height:${height}`} hidden={!initialVisible}><img class="cmap-image" src={initialVisible ? `/maps/markets/${selected.slug}${states.includes(region)?`-${region}`:""}.svg` : undefined} alt={`${states.includes(region)?`ZIP areas in ${region}`:"States"} with reported ${selected.name} service`} width="960" height="560" /></div>
+ <div class="cmap-legend" aria-label="Map legend"><span><i class="cmap-swatch cmap-swatch-active" aria-hidden="true"></i> Reported service</span><span><i class="cmap-swatch cmap-swatch-inactive" aria-hidden="true"></i> No report in this map</span></div>
+ <p class="cmap-status" role="status" aria-live="polite"></p>
+ <a href="/check-availability" class="btn btn-primary">Check Your Address</a>
+</div>
+<script is:inline>
+ (() => {
+   document.querySelectorAll('[data-map]:not([data-map-ready])').forEach(root => {
+     root.setAttribute('data-map-ready','');
+     const select=root.querySelector('.cmap-provider'), state=root.querySelector('.cmap-state'), btn=root.querySelector('.cmap-load'), wrap=root.querySelector('.cmap-map-wrap'), img=root.querySelector('.cmap-image'), status=root.querySelector('.cmap-status');
+     if(!select || !state || !btn || !wrap || !img || !status) return;
+     let loaded=!wrap.hidden;
+     const setStatus=message=>{status.textContent=message;};
+     const show=()=>{
+       loaded=true; wrap.hidden=false;
+       const name=select.selectedOptions[0].textContent.trim();
+       const region=state.value;
+       const path='/maps/markets/'+select.value+(region?'-'+region:'')+'.svg';
+       img.alt=(region?'ZIP areas in '+region:'States')+' with reported '+name+' service';
+       btn.textContent='Update coverage map';
+       if(img.getAttribute('src')===path && img.complete && img.naturalWidth>0){setStatus('');return;}
+       setStatus('Loading coverage map…');
+       img.src=path;
+     };
+     img.addEventListener('load',()=>setStatus(''));
+     img.addEventListener('error',()=>{setStatus('Map could not load. Select another provider or region, or use Check Your Address.');});
+     btn.addEventListener('click',show);
+     select.addEventListener('change',()=>{if(loaded)show();});
+     state.addEventListener('change',()=>{if(loaded)show();});
+     if(loaded && img.complete && img.getAttribute('src') && !img.naturalWidth) setStatus('Map could not load. Select another provider or region, or use Check Your Address.');
+   });
+ })();
+</script>
+<style>
+.cmap-outer{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-md);display:grid;gap:12px}.cmap-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cmap-provider,.cmap-state{padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text-primary)}.cmap-map-wrap{overflow:auto}.cmap-map-wrap[hidden]{display:none}.cmap-image{display:block;width:100%;height:auto;object-fit:contain}.cmap-outer>a{justify-self:start}
+ .cmap-legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#101927;color:#f8fafc;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5}.cmap-legend span{display:inline-flex;align-items:center;gap:7px}.cmap-swatch{width:14px;height:14px;display:inline-block;border:1px solid #94a3b8;border-radius:3px;flex-shrink:0}.cmap-swatch-active{background:#26a8d4}.cmap-swatch-inactive{background:#334155}.cmap-status:empty{display:none}.cmap-status{margin:0;font-size:13px}
+</style>

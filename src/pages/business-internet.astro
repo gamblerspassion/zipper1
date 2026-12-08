@@ -1,0 +1,7 @@
+---
+import Base from '@layouts/Base.astro';
+import BuyerGuide from '@components/BuyerGuide.astro';
+import guides from '@data/buyer-guides.json';
+const guide=guides.static["business-internet"];
+---
+<Base title={guide.title} description={guide.intro}><BuyerGuide guide={guide}/></Base>

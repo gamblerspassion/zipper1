@@ -1,0 +1,2448 @@
+---
+/**
+ * SignUpForm — The primary conversion engine.
+ *
+ * A professional sign-up modal that is the PRIMARY conversion path.
+ * - Partner-specific branding when opened from a partner card/page
+ * - Comprehensive fields: plan, address, email, adult confirmation, install date
+ * - Contact consent disclaimer
+ * - Order and chat are primary
+ *
+ * Triggers: data-signup-modal, data-signup-provider="slug"
+ */
+import { getNationalAdvertisedMarket } from '@lib/commercial-market.mjs';
+import { toSignupCatalog } from '@lib/market-view.mjs';
+import { supplementalOffers } from '@lib/supplemental-catalog.mjs';
+
+interface Props {
+  providerSlug?: string;
+  marketProviders?: any[];
+  supplementalProviders?: any[];
+  serviceZip?: string;
+}
+const { providerSlug, marketProviders, supplementalProviders, serviceZip } = Astro.props;
+
+// Serialize partner data for client-side use
+const national=getNationalAdvertisedMarket();
+const additional=supplementalProviders??(marketProviders===undefined?supplementalOffers():[]);
+const partnerData=toSignupCatalog([...(marketProviders??national),...additional]);
+const allProviderNames:Record<string,string>=Object.fromEntries([...national,...supplementalOffers()].map(p=>[p.slug,p.name]));
+---
+
+<!-- Sign-Up Modal Overlay -->
+<a id="get-connected" aria-hidden="true" style="position:absolute;visibility:hidden;"></a>
+<div class="su-overlay" id="signup-modal" data-market-scoped={marketProviders!==undefined?"true":"false"} data-service-zip={serviceZip||""} data-partners={JSON.stringify(partnerData)} data-all-providers={JSON.stringify(allProviderNames)}>
+  <div class="su-modal" id="su-modal-inner">
+    <button class="su-close" id="su-close" aria-label="Close">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <!-- Header (dynamic via JS for partner branding) -->
+    <div class="su-header" id="su-header">
+      <div class="su-logo-row" id="su-logo-row" style="display:none;">
+        <img id="su-provider-logo" src="" alt="" width="56" height="56" style="border-radius:var(--radius-md);object-fit:contain;border:2px solid var(--border);background:var(--gray-50);padding:4px;" />
+        <div>
+          <h3 id="su-title" class="su-title">Request internet service</h3>
+          <p id="su-subtitle" class="su-subtitle">Review your selected plan and enter your service details.</p>
+        </div>
+      </div>
+      <div id="su-default-header">
+        <h3 class="su-title">Request internet service</h3>
+        <p class="su-subtitle">Select a provider and plan, then enter your service address and contact details.</p>
+      </div>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="su-steps" id="su-steps">
+      <div class="su-step active" data-step="1"><span class="su-step-num">1</span><span class="su-step-label">Provider</span></div>
+      <div class="su-step-line"></div>
+      <div class="su-step" data-step="2"><span class="su-step-num">2</span><span class="su-step-label">Your Info</span></div>
+      <div class="su-step-line"></div>
+      <div class="su-step" data-step="3"><span class="su-step-num">3</span><span class="su-step-label">Confirm</span></div>
+    </div>
+
+    <!-- FORM -->
+    <form id="su-form" class="su-form" novalidate>
+      <!-- Hidden fields for non-partner request capture -->
+      <input type="hidden" id="su-requested-provider" name="requested_provider" />
+      <input type="hidden" id="su-requested-provider-slug" name="requested_provider_slug" />
+
+      <!-- Step 1: Provider & Plan Selection -->
+      <div class="su-page" data-page="1">
+        <div class="su-field i4a-order-zip" id="su-order-zip-field" hidden><label class="su-label" for="su-order-zip">Service ZIP code</label><div class="i4a-order-zip-row"><input class="su-input" id="su-order-zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" autocomplete="postal-code" placeholder="Enter ZIP code"/><button type="button" id="su-order-zip-go" class="su-btn su-btn-primary">Find Plans</button></div><p id="su-order-zip-status" role="status" class="su-field-hint"></p></div>
+        <!-- Non-partner locked display: replaces the dropdown for non-partner slugs -->
+        <div id="su-locked-provider" class="su-locked-provider" style="display:none;"></div>
+
+        <div class="su-field" id="su-provider-field">
+          <label class="su-label" for="su-provider">Select Provider</label>
+          <div class="su-select-wrap">
+            <select id="su-provider" name="provider" class="su-select" required>
+              <option value="">Choose a provider...</option>
+              {partnerData.map(p => (
+                <option value={p.slug} selected={providerSlug === p.slug}>{p.name}</option>
+              ))}
+              <option value="other">Help me choose a plan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="su-field" id="su-plan-field" style="display:none;">
+          <label class="su-label" for="su-plan">Select Plan</label>
+          <div class="su-plan-picker" id="su-plan-picker">
+            <button type="button" class="su-plan-trigger" id="su-plan-trigger" aria-haspopup="listbox" aria-expanded="false" disabled>
+              <span id="su-plan-trigger-text">Choose a plan...</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="su-plan-menu" id="su-plan-menu" role="listbox" aria-label="Select Plan"></div>
+            <select id="su-plan" name="plan" class="su-select su-plan-native" tabindex="-1" aria-hidden="true">
+              <option value="">Choose a plan...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="su-plan-details" class="su-plan-details" style="display:none;"></div>
+
+        <div class="su-field">
+          <label class="su-label" for="su-need">What's your situation?</label>
+          <div class="su-select-wrap">
+            <select id="su-need" name="need" class="su-select" required>
+              <option value="new-service">I need internet service</option>
+              <option value="switching">Switching from another provider</option>
+              <option value="moving">Moving to a new address</option>
+              <option value="upgrading">Upgrading my current plan</option>
+              <option value="cheaper">Looking for a cheaper option</option>
+              <option value="no-service">I currently don't have internet</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="su-btn su-btn-primary" id="su-next-1" disabled>
+          Next: Your Details
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Step 2: Personal Info -->
+      <div class="su-page" data-page="2" style="display:none;">
+        <div class="su-row">
+          <div class="su-field">
+            <label class="su-label" for="su-fname">First Name</label>
+            <input id="su-fname" name="first_name" type="text" class="su-input" required placeholder="" autocomplete="given-name" />
+          </div>
+          <div class="su-field">
+            <label class="su-label" for="su-lname">Last Name</label>
+            <input id="su-lname" name="last_name" type="text" class="su-input" required placeholder="" autocomplete="family-name" />
+          </div>
+        </div>
+
+        <div class="su-field">
+          <label class="su-label" for="su-address">Service Address</label>
+          <input id="su-address" name="address" type="text" class="su-input" required placeholder="" autocomplete="address-line1" />
+          <span class="su-field-hint">Include apt, unit, or suite # if applicable</span>
+          <span id="su-search-address-hint" class="su-field-hint" hidden></span>
+        </div>
+
+        <div class="su-row su-row-3">
+          <div class="su-field">
+            <label class="su-label" for="su-city">City</label>
+            <input id="su-city" name="city" type="text" class="su-input" required placeholder="" autocomplete="address-level2" />
+          </div>
+          <div class="su-field">
+            <label class="su-label" for="su-state">State</label>
+            <div class="su-select-wrap">
+              <select id="su-state" name="state" class="su-select" required autocomplete="address-level1">
+                <option value="">State</option>
+                <option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option>
+                <option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option>
+                <option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option><option value="ID">ID</option>
+                <option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option><option value="KS">KS</option>
+                <option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option><option value="MD">MD</option>
+                <option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option><option value="MS">MS</option>
+                <option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option><option value="NV">NV</option>
+                <option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option><option value="NY">NY</option>
+                <option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option><option value="OK">OK</option>
+                <option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option><option value="SC">SC</option>
+                <option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option><option value="UT">UT</option>
+                <option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option><option value="WV">WV</option>
+                <option value="WI">WI</option><option value="WY">WY</option>
+              </select>
+            </div>
+          </div>
+          <div class="su-field">
+            <label class="su-label" for="su-zip">ZIP Code</label>
+            <input id="su-zip" name="zip" type="text" class="su-input" required placeholder="" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" />
+          </div>
+        </div>
+
+        <div class="su-row">
+          <div class="su-field">
+            <label class="su-label" for="su-phone">Phone Number</label>
+            <input id="su-phone" name="phone" type="tel" class="su-input" required placeholder="" autocomplete="tel" inputmode="tel" />
+          </div>
+          <div class="su-field">
+            <label class="su-label" for="su-email">Email Address</label>
+            <input id="su-email" name="email" type="email" class="su-input" required placeholder="" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="su-row">
+          <div class="su-field">
+            <label class="su-label" for="su-dob">Date of Birth <span class="su-required">*</span></label>
+            <input id="su-dob" name="dob" type="date" class="su-input" required autocomplete="bday" />
+            <span class="su-field-hint">You must be 18 or older to apply.</span>
+          </div>
+          <div class="su-field">
+            <label class="su-label" for="su-install-date">Preferred Install Date</label>
+            <div class="su-calendar-wrap" id="su-install-calendar-wrap">
+              <input id="su-install-date-display" type="text" class="su-input" autocomplete="off" readonly placeholder="Select a date" />
+              <input id="su-install-date" name="install_date" type="hidden" />
+              <div id="su-install-calendar" class="su-install-calendar" style="display:none;" role="dialog" aria-label="Install date calendar">
+                <div class="su-cal-header">
+                  <button type="button" class="su-cal-nav" id="su-cal-prev" aria-label="Previous month">&#8249;</button>
+                  <div class="su-cal-title" id="su-cal-title"></div>
+                  <button type="button" class="su-cal-nav" id="su-cal-next" aria-label="Next month">&#8250;</button>
+                </div>
+                <div class="su-cal-grid su-cal-weekdays">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="su-cal-grid" id="su-cal-days"></div>
+              </div>
+            </div>
+            <span class="su-date-legend">
+              <span class="su-date-dot su-date-open"></span>Available dates
+              &nbsp;&nbsp;<span class="su-date-dot su-date-closed"></span>Unavailable dates
+            </span>
+          </div>
+        </div>
+
+        <div class="su-field">
+          <label for="su-adult" class="su-label" style="display:flex;gap:10px;align-items:center;font-weight:600;"><input type="checkbox" id="su-adult" name="adult_confirmed" required style="width:18px;height:18px;flex:none;accent-color:#0052ff;" /> I am 18 or older.</label>
+          
+        </div>
+
+        <div class="su-field" id="su-identity-notice" hidden>
+          <label class="su-label">Identity Verification <span class="su-required">*</span></label>
+          <button type="button" id="su-id-trigger" class="su-id-trigger-btn" aria-haspopup="dialog" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="su-id-status">Verify Identity &rarr;</span>
+          </button>
+        </div>
+        <div class="su-nav-row">
+          <button type="button" class="su-btn su-btn-back" id="su-back-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <button type="button" class="su-btn su-btn-primary" id="su-next-2">
+            Review &amp; Confirm
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Review & Submit -->
+      <div class="su-page" data-page="3" style="display:none;">
+        <div class="su-review-card" id="su-review">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="su-consent" id="su-consent-box">
+          <div class="su-consent-hdr">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Required — Read &amp; Check to Continue
+          </div>
+          <label class="su-checkbox-wrap" id="su-consent-wrap">
+            <input type="checkbox" id="su-consent" name="consent" required />
+            <span class="su-checkbox-label">
+              By submitting this form, I authorize Internet 4 ALL and its network of licensed service partners to contact me via email, SMS/text, phone call, and in-app messaging regarding internet service availability, pricing, and offers at the address provided. I understand that: (1) submitting this form does not guarantee service availability or activation; (2) Internet 4 ALL is an independent referral service, not a direct provider; (3) final service terms are subject to provider approval and address serviceability. I may opt out at any time by emailing <a href="mailto:privacy@internet-4-all.com">privacy@internet-4-all.com</a>. By submitting, I confirm I am 18 or older and agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+            </span>
+          </label>
+          <span id="su-consent-err" class="su-field-error" style="display:none;">&#9888; You must agree to the terms and conditions before submitting your order.</span>
+        </div>
+
+        <div class="su-nav-row">
+          <button type="button" class="su-btn su-btn-back" id="su-back-3">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <button type="submit" class="su-btn su-btn-submit" id="su-submit-btn" disabled>
+            <span id="su-submit-inner">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Submit Service Request
+            </span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Success State -->
+    <div class="su-success i4a-receipt" id="su-success" style="display:none;">
+      <div class="su-success-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <h3 class="su-title" id="su-receipt-title" role="status">Order Request Received!</h3>
+      <p class="su-subtitle" id="su-success-msg">Thank you for choosing Internet 4 ALL. An agent will contact you shortly to finalize your order and coordinate installation.</p>
+      <div id="su-receipt-summary" class="i4a-receipt-summary"></div>
+      <div class="i4a-reference"><span>Order reference</span><p id="su-order-ref" class="su-order-ref"></p></div>
+      <button type="button" class="su-btn su-btn-primary i4a-receipt-done" id="su-done">Done</button>
+    </div>
+    <dialog id="su-id-overlay" class="su-id-dialog" aria-labelledby="su-id-title">
+      <div class="su-id-box">
+        <div class="su-id-hdr">
+          <div class="su-id-lock-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div><h4 class="su-id-title" id="su-id-title">Identity Verification</h4><p class="su-id-subtitle">Required by your selected provider</p></div>
+        </div>
+        <p class="su-id-desc">Enter your Social Security Number (SSN) for your service request. Check all nine digits before confirming.</p>
+        <div class="su-field">
+          <label class="su-label" for="su-idv-entry">Social Security Number (SSN)</label>
+          <input id="su-idv-entry" type="text" inputmode="numeric" maxlength="11" autocomplete="off" data-lpignore="true" placeholder="000-00-0000" class="su-input su-id-input" />
+          <span id="su-idv-entry-err" class="su-field-error" hidden role="alert">Please enter all nine digits.</span>
+        </div>
+        <div class="su-id-actions">
+          <button type="button" id="su-id-cancel" class="su-btn su-btn-back">Cancel</button>
+          <button type="button" id="su-id-confirm" class="su-btn su-btn-primary" style="flex:1">Confirm &rarr;</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</div>
+
+<style>
+  .su-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+  }
+  .su-overlay.open {
+    display: flex;
+  }
+  .su-modal {
+    background: var(--white);
+    position: relative;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.25), 0 0 1px rgba(0,0,0,0.1);
+    max-width: 660px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: var(--space-2xl);
+    position: relative;
+    animation: su-slide-up 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  @keyframes su-slide-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .su-close {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s;
+    z-index: 2;
+  }
+  .su-close:hover { color: var(--text-primary); background: var(--gray-100); }
+
+  .su-header { margin-bottom: var(--space-lg); }
+  .su-logo-row { display: flex; align-items: center; gap: var(--space-md); }
+  .su-title { font-size: var(--text-2xl); font-weight: 800; margin-bottom: var(--space-xs); color: var(--text-primary); }
+  .su-subtitle { font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.5; }
+
+  /* Steps indicator */
+  .su-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: var(--space-xl);
+    padding: var(--space-md) 0;
+  }
+  .su-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .su-step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--text-sm);
+    background: var(--gray-100);
+    color: var(--text-tertiary);
+    transition: all 0.3s;
+  }
+  .su-step.active .su-step-num {
+    background: var(--brand-blue);
+    color: white;
+  }
+  .su-step.completed .su-step-num {
+    background: var(--brand-green);
+    color: white;
+  }
+  .su-step-label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-tertiary);
+    transition: color 0.3s;
+  }
+  .su-step.active .su-step-label { color: var(--text-primary); }
+  .su-step.completed .su-step-label { color: var(--brand-green); }
+  .su-step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--gray-200);
+    margin: 0 var(--space-sm);
+  }
+
+  /* Form fields */
+  .su-form { display: flex; flex-direction: column; }
+  .su-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    /* Keep content off the modal edge, especially the right column fields */
+    padding-inline: var(--space-xs);
+  }
+  .su-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+  .su-row-3 { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+  /* Non-partner locked provider card */
+  .su-locked-provider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border: 2px solid var(--brand-blue, #1a5cff);
+    border-radius: var(--radius-md, 8px);
+    background: #eef3ff;
+    margin-bottom: 12px;
+  }
+  .su-locked-provider :global(.su-lp-avatar) {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm, 6px);
+    background: var(--brand-blue, #1a5cff);
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+  }
+  .su-locked-provider :global(.su-lp-info) { flex: 1; min-width: 0; }
+  .su-locked-provider :global(.su-lp-eyebrow) {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand-blue, #1a5cff);
+    margin-bottom: 3px;
+  }
+  .su-locked-provider :global(.su-lp-name) {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .su-locked-provider :global(.su-lp-note) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #1a5cff;
+    background: #d6e2ff;
+    padding: 3px 9px;
+    border-radius: 100px;
+  }
+  .su-locked-provider :global(.su-lp-check) {
+    width: 30px; height: 30px; flex-shrink: 0;
+    background: var(--brand-blue, #1a5cff);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1rem; font-weight: 700;
+  }
+
+  .su-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  #su-identity-notice[hidden], #su-idv-entry-err[hidden] { display: none !important; }
+  .su-id-dialog { padding: 0; border: 0; background: transparent; width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; border-radius: var(--radius-lg); }
+  .su-id-dialog::backdrop { background: rgba(0,0,0,.55); }
+  .su-id-dialog .su-id-box { box-sizing: border-box; max-width: none; padding: var(--space-lg); animation: none; }
+  .su-id-dialog .su-id-input { width: 100%; box-sizing: border-box; font-size: 18px; user-select: text; -webkit-user-select: text; }
+  .su-label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .su-input, .su-select {
+    padding: var(--space-sm) var(--space-md);
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--white);
+    transition: all 0.2s ease;
+    min-height: 48px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  /* Select wrapper — provides all visual styling cross-browser */
+  .su-select-wrap {
+    position: relative;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    display: block;
+  }
+  .su-select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230052ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 18px 18px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .su-select-wrap:focus-within {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 4px rgba(0,82,255,0.10);
+  }
+  .su-select-wrap:has(.su-select.su-error),
+  .su-select-wrap.su-error {
+    border-color: var(--brand-red);
+    background: rgba(255,45,74,0.03);
+  }
+  /* Select inside wrapper — transparent, no border, no native arrow */
+  .su-select-wrap .su-select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    padding-right: 2.75rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: var(--text-base);
+    min-height: 44px;
+    width: 100%;
+    cursor: pointer;
+  }
+  .su-select-wrap .su-select:focus {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    outline: none;
+  }
+  .su-plan-picker {
+    position: relative;
+  }
+  .su-plan-trigger {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 48px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 600;
+    padding: var(--space-sm) var(--space-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .su-plan-trigger:hover { border-color: #b6c7de; }
+  .su-plan-trigger:focus-visible {
+    outline: none;
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 4px rgba(0,82,255,0.12);
+  }
+  .su-plan-trigger[disabled] {
+    cursor: not-allowed;
+    color: var(--text-tertiary);
+    background: var(--gray-50);
+  }
+  .su-plan-picker.open .su-plan-trigger {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 4px rgba(0,82,255,0.10);
+  }
+  .su-plan-picker.open .su-plan-trigger svg { transform: rotate(180deg); }
+  .su-plan-trigger svg {
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+  }
+  .su-plan-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    background: #fff;
+    border: 1px solid #d0dfef;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 28px rgba(0,20,60,0.14);
+    max-height: 260px;
+    overflow-y: auto;
+    z-index: 30;
+    display: none;
+    padding: 6px;
+  }
+  .su-plan-picker.open .su-plan-menu { display: block; }
+  :global(.su-plan-option) {
+    width: 100%;
+    border: none;
+    background: #fff;
+    color: var(--text-primary);
+    text-align: left;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  :global(.su-plan-option:hover),
+  :global(.su-plan-option:focus-visible) {
+    background: #edf4ff;
+    color: #003bba;
+    outline: none;
+  }
+  :global(.su-plan-option.selected) {
+    background: #dcebff;
+    color: #003bba;
+    font-weight: 700;
+  }
+  .su-plan-native {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+  }
+  /* Ensure placeholder text is always light and unobtrusive */
+  .su-input::placeholder {
+    color: var(--text-tertiary, #9ca3af);
+    font-weight: 400;
+    opacity: 0.65;
+  }
+
+  .su-input:focus, .su-select:focus {
+    outline: none;
+    border-color: var(--brand-blue);
+    background: var(--white);
+    box-shadow: 0 0 0 4px rgba(0,82,255,0.12);
+  }
+  /* Inputs inside select-wrap don't need their own focus ring — wrapper handles it */
+  .su-select-wrap .su-select:focus {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .su-input.su-error, .su-select.su-error {
+    border-color: var(--brand-red);
+    background: rgba(255,45,74,0.05);
+  }
+
+  /* Buttons */
+  .su-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    font-size: var(--text-base);
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 52px;
+    white-space: nowrap;
+  }
+  .su-btn-primary {
+    background: var(--brand-blue);
+    color: white;
+    width: 100%;
+    font-size: var(--text-lg);
+  }
+  .su-btn-primary:hover { background: var(--brand-blue-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,82,255,0.3); }
+  .su-btn-primary.su-btn-ready {
+    background: var(--brand-green);
+    box-shadow: 0 4px 12px rgba(0, 213, 132, 0.28);
+  }
+  .su-btn-primary.su-btn-ready:hover {
+    background: #00bb78;
+    box-shadow: 0 6px 14px rgba(0, 213, 132, 0.34);
+  }
+  .su-btn-primary[disabled] {
+    cursor: not-allowed;
+    opacity: 0.72;
+    transform: none;
+    box-shadow: none;
+  }
+  .su-btn-primary[disabled]:hover {
+    background: var(--brand-blue);
+    transform: none;
+    box-shadow: none;
+  }
+  .su-btn-submit {
+    background: var(--brand-blue);
+    color: #fff;
+    flex: 1;
+    font-size: var(--text-xl);
+    min-height: 58px;
+    padding: var(--space-md) var(--space-lg);
+    letter-spacing: -0.01em;
+    font-weight: 900;
+    box-shadow: 0 4px 16px rgba(0,82,255,0.28);
+  }
+  .su-btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,82,255,0.38);
+    filter: brightness(1.03);
+  }
+  .su-btn-submit.su-btn-ready {
+    background: var(--brand-green);
+    box-shadow: 0 8px 32px rgba(0,213,132,0.34);
+  }
+  .su-btn-submit.su-btn-ready:hover {
+    background: #00bb78;
+    box-shadow: 0 8px 32px rgba(0,213,132,0.45);
+  }
+  .su-btn-submit:active {
+    transform: translateY(0);
+  }
+  .su-btn-submit:disabled {
+    background: var(--gray-200, #e5e7eb);
+    color: var(--text-tertiary, #6b7280);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .su-btn-submit:disabled:hover {
+    transform: none;
+    filter: none;
+    box-shadow: none;
+  }
+  #su-submit-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  @keyframes su-spin {
+    to { transform: rotate(360deg); }
+  }
+  .su-spin {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(0,0,0,0.15);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: su-spin 0.7s linear infinite;
+    vertical-align: -3px;
+    margin-right: 6px;
+  }
+  .su-btn-back {
+    background: var(--gray-100);
+    color: var(--text-secondary);
+    padding: var(--space-sm) var(--space-lg);
+  }
+  .su-btn-back:hover { background: var(--gray-200); }
+  .su-btn-secondary {
+    background: var(--white);
+    color: var(--text-primary);
+    border: 2px solid var(--border);
+    padding: var(--space-sm) var(--space-lg);
+  }
+  .su-btn-secondary:hover { border-color: var(--brand-blue); }
+
+  .su-nav-row {
+    display: flex;
+    gap: var(--space-md);
+    margin-top: var(--space-sm);
+  }
+
+  /* Review card */
+  .su-review-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: var(--space-md);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  /* Review card inner elements — must use :global() because they are injected via innerHTML */
+  .su-review-card :global(.su-rev-head) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    background: linear-gradient(135deg, #0052ff 0%, #003bba 100%);
+    color: white;
+  }
+  .su-review-card :global(.su-rev-logo-wrap) {
+    width: 52px;
+    height: 52px;
+    background: rgba(255,255,255,0.15);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .su-review-card :global(.su-rev-logo-wrap img) { width: 44px; height: 44px; object-fit: contain; }
+  .su-review-card :global(.su-rev-logo-initial) {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: white;
+  }
+  .su-review-card :global(.su-rev-head-info) { flex: 1; min-width: 0; }
+  .su-review-card :global(.su-rev-prov-name) {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: white;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .su-review-card :global(.su-rev-plan-badge) {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.2);
+    border-radius: 99px;
+    padding: 2px 10px;
+    color: rgba(255,255,255,0.95);
+    letter-spacing: 0.02em;
+  }
+  .su-review-card :global(.su-rev-price-block) { text-align: right; flex-shrink: 0; }
+  .su-review-card :global(.su-rev-price) {
+    font-size: var(--text-xl);
+    font-weight: 900;
+    color: var(--brand-yellow, #ffe500);
+    line-height: 1.1;
+  }
+  .su-review-card :global(.su-rev-price small) { font-size: 11px; font-weight: 600; opacity: 0.85; }
+  .su-review-card :global(.su-rev-order-label) {
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .su-review-card :global(.su-rev-body) { padding: var(--space-md) var(--space-lg); }
+  .su-review-card :global(.su-rev-section) { margin-bottom: var(--space-md); }
+  .su-review-card :global(.su-rev-section:last-child) { margin-bottom: 0; }
+  .su-review-card :global(.su-rev-section-title) {
+    font-size: var(--text-xs);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    margin-bottom: var(--space-xs);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .su-review-card :global(.su-rev-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    gap: var(--space-md);
+  }
+  .su-review-card :global(.su-rev-row:last-child) { border-bottom: none; }
+  .su-review-card :global(.su-rev-label) {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .su-review-card :global(.su-rev-val) {
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    font-weight: 700;
+    text-align: right;
+    word-break: break-word;
+  }
+  .su-review-card :global(.su-rev-trust) {
+    display: flex;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
+    background: rgba(0,213,132,0.06);
+    border-top: 1px solid rgba(0,213,132,0.15);
+    flex-wrap: wrap;
+  }
+  .su-review-card :global(.su-rev-trust-item) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand-green);
+    white-space: nowrap;
+  }
+
+  /* Field helpers */
+  .su-required { color: var(--brand-red); }
+  .su-field-error {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--brand-red);
+    font-weight: 600;
+    margin-top: 3px;
+  }
+  .su-field-hint {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    font-weight: 500;
+    margin-top: 3px;
+  }
+
+  /* Identity verify trigger button */
+  .su-id-trigger-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--text-base);
+    font-weight: 700;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--text-secondary);
+    cursor: pointer;
+    min-height: 48px;
+    transition: all 0.2s;
+  }
+  .su-id-trigger-btn:hover { border-color: var(--brand-blue); color: var(--brand-blue); }
+  .su-id-trigger-btn.su-id-verified {
+    border-color: var(--brand-green);
+    color: var(--brand-green);
+    background: rgba(0,213,132,0.06);
+  }
+  .su-id-trigger-btn.su-error { border-color: var(--brand-red); }
+
+  /* Identity verification overlay */
+  .su-id-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+    border-radius: var(--radius-xl);
+  }
+  .su-id-box {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: su-slide-up 0.25s ease;
+  }
+  .su-id-hdr {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+  .su-id-lock-wrap {
+    width: 46px;
+    height: 46px;
+    background: linear-gradient(135deg, #0052ff 0%, #003bba 100%);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+  }
+  .su-id-title {
+    font-size: var(--text-lg);
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  .su-id-subtitle {
+    font-size: var(--text-xs);
+    color: var(--brand-green);
+    font-weight: 700;
+    margin: 0;
+  }
+  .su-id-desc {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--space-md);
+  }
+  .su-id-input {
+    letter-spacing: 0.18em;
+    font-size: 1.15rem;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700;
+    text-align: left;
+    caret-color: var(--brand-blue);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .su-id-security {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    margin-top: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+  .su-id-actions {
+    display: flex;
+    gap: var(--space-sm);
+  }
+
+  /* Consent */
+  .su-consent {
+    margin-bottom: var(--space-md);
+    border: 2px solid #f59e0b;
+    border-radius: var(--radius-md);
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+    background: rgba(245,158,11,0.04);
+    animation: consent-attention 1.8s ease-in-out 3;
+  }
+  .su-consent.su-consent-done {
+    border-color: var(--brand-green);
+    background: rgba(0,213,132,0.04);
+    animation: none;
+  }
+  @keyframes consent-attention {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+    50% { box-shadow: 0 0 0 10px rgba(245,158,11,0); }
+  }
+  .su-consent-hdr {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #92400e;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-sm);
+  }
+  .su-consent.su-consent-done .su-consent-hdr {
+    color: var(--brand-green);
+  }
+  .su-checkbox-wrap {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .su-checkbox-wrap input[type="checkbox"] {
+    margin-top: 3px;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    accent-color: var(--brand-blue);
+    cursor: pointer;
+  }
+  .su-checkbox-label {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .su-checkbox-label a { color: var(--brand-blue); text-decoration: underline; }
+
+  /* Success */
+  .su-success {
+    text-align: center;
+    padding: var(--space-xl) 0;
+  }
+  .su-success-icon { margin-bottom: var(--space-lg); }
+  .su-success-alt { margin-top: var(--space-xl); }
+
+  /* Partner branding — dynamic via JS */
+  .su-modal.su-branded {
+    border-top: 4px solid var(--brand-blue);
+  }
+
+  /* Plan details card — premium layout */
+  .su-plan-details {
+    background: #fff;
+    border: 1px solid #d0dfef;
+    border-radius: var(--radius-lg);
+    padding: 0;
+    margin-bottom: var(--space-sm);
+    animation: su-slide-up 0.3s ease;
+    box-shadow: 0 3px 14px rgba(0,82,255,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .su-plan-details :global(.su-pd-head) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-sm) var(--space-md);
+    background: linear-gradient(135deg, #0052ff 0%, #003bba 100%);
+    color: white;
+  }
+  .su-plan-details :global(.su-pd-name) { font-weight: 700; font-size: var(--text-sm); }
+  .su-plan-details :global(.su-pd-price-tag) { font-weight: 900; font-size: var(--text-lg); }
+  .su-plan-details :global(.su-pd-price-tag small) { font-size: var(--text-xs); font-weight: 500; opacity: 0.85; }
+  .su-plan-details :global(.su-pd-savings) {
+    background: rgba(0,213,132,0.08);
+    color: var(--brand-green);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px var(--space-md);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .su-plan-details :global(.su-pd-grid) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--gray-100);
+  }
+  .su-plan-details :global(.su-pd-cell) {
+    padding: var(--space-sm) var(--space-xs);
+    background: white;
+    text-align: center;
+  }
+  .su-plan-details :global(.su-pd-cell-icon) { font-size: 0.95rem; margin-bottom: 1px; }
+  .su-plan-details :global(.su-pd-cell-label) {
+    font-size: 9px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    margin-bottom: 1px;
+  }
+  .su-plan-details :global(.su-pd-cell-val) { font-weight: 700; font-size: var(--text-sm); color: var(--text-primary); }
+  .su-plan-details :global(.su-pd-tags) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: var(--space-xs) var(--space-md) var(--space-sm);
+  }
+  .su-plan-details :global(.su-pd-tag) {
+    font-size: 10px;
+    background: rgba(0,82,255,0.05);
+    color: var(--brand-blue);
+    border: 1px solid rgba(0,82,255,0.12);
+    border-radius: 99px;
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+
+  /* Date availability legend */
+  .su-date-legend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+  .su-date-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .su-date-open { background: var(--brand-green); }
+  .su-date-closed { background: var(--brand-red); }
+
+  .su-calendar-wrap {
+    position: relative;
+  }
+  .su-install-calendar {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    top: auto;
+    right: 0;
+    left: auto;
+    z-index: 40;
+    min-width: 280px;
+    width: max(100%, 280px);
+    max-width: 320px;
+    background:
+      radial-gradient(140% 110% at 0% 0%, rgba(0, 82, 255, 0.09) 0%, rgba(0, 82, 255, 0) 52%),
+      linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+    border: 1px solid #b9d1ef;
+    border-radius: 14px;
+    box-shadow: 0 18px 38px rgba(0, 40, 100, 0.18);
+    padding: 12px;
+  }
+  .su-cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .su-cal-title {
+    font-size: var(--text-sm);
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+  .su-cal-nav {
+    border: 1px solid #bdd2ea;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--text-secondary);
+    border-radius: 10px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 34, 86, 0.08);
+  }
+  .su-cal-nav:hover {
+    border-color: #9bb7e0;
+    color: var(--brand-blue);
+  }
+  .su-cal-nav:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .su-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .su-cal-weekdays {
+    margin-bottom: 4px;
+  }
+  .su-cal-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+  }
+  /* Calendar day buttons are injected via innerHTML — must use :global() so Astro scoping doesn't strip these rules */
+  :global(.su-cal-day) {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    min-height: 36px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #fff;
+    color: #16314f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+  :global(.su-cal-day.su-cal-day-available) {
+    background: linear-gradient(160deg, #b7f0d4 0%, #80ddb0 100%);
+    border-color: #2db87a;
+    color: #095c32;
+    box-shadow: 0 2px 7px rgba(0, 150, 80, 0.22);
+  }
+  :global(.su-cal-day.su-cal-day-available:hover),
+  :global(.su-cal-day.su-cal-day-available:focus-visible) {
+    background: linear-gradient(160deg, #8ee8bb 0%, #50c990 100%);
+    box-shadow: 0 5px 14px rgba(0, 140, 70, 0.32);
+    transform: translateY(-2px);
+    outline: none;
+    border-color: #15944f;
+  }
+  :global(.su-cal-day.su-cal-day-unavailable) {
+    background: linear-gradient(160deg, #fdc5ca 0%, #f99aa2 100%);
+    border-color: #e04060;
+    color: #7a0f25;
+    cursor: not-allowed;
+    box-shadow: 0 1px 5px rgba(200, 30, 55, 0.18);
+  }
+  :global(.su-cal-day:disabled) {
+    opacity: 1;
+  }
+  :global(.su-cal-day.su-cal-day-selected) {
+    background: var(--brand-green);
+    border-color: #009955;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 145, 93, 0.42);
+    transform: scale(1.08);
+    z-index: 1;
+  }
+  :global(.su-cal-day-empty) {
+    min-height: 34px;
+  }
+
+  /* Consent error state */
+  .su-checkbox-wrap.su-consent-required {
+    outline: 2px solid var(--brand-red);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+    margin: -4px -8px;
+  }
+
+  @media (max-width: 600px) {
+    .su-modal { padding: var(--space-md) var(--space-md); max-height: 96vh; }
+    .su-page { padding-inline: 0; }
+    .su-row { grid-template-columns: 1fr; }
+    .su-step-label { display: none; }
+    .su-nav-row { flex-direction: column-reverse; gap: var(--space-sm); }
+    .su-btn { white-space: normal; text-align: center; }
+    .su-btn-submit { font-size: var(--text-lg); padding: var(--space-md); width: 100%; }
+    .su-btn-back { width: 100%; justify-content: center; }
+    .su-btn-primary { font-size: var(--text-base); }
+    .su-consent { padding: var(--space-sm) var(--space-sm) var(--space-sm); }
+    .su-consent-hdr { font-size: 10px; }
+    #su-submit-inner { gap: 6px; }
+    .su-step-dots { gap: var(--space-xs); }
+    .su-step-dot { width: 28px; height: 4px; }
+  }
+@media(max-width:600px){.su-overlay{padding:6px}.su-modal{max-height:calc(100dvh - 12px - env(safe-area-inset-bottom,0px));padding:12px;overflow-y:auto}.su-header{padding-right:38px}.su-close{min-width:44px;min-height:44px;right:4px;top:4px}.su-logo-row{gap:8px}.su-title{font-size:20px}.su-steps{margin-bottom:10px}.su-field{margin-bottom:10px}.su-label{margin-bottom:4px}.su-input,.su-select,.su-plan-trigger{min-height:44px;font-size:16px;min-width:0}.su-row{gap:8px}.su-nav-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:center}.su-nav-row .su-btn{width:100%;min-width:0;min-height:44px;font-size:14px;padding:9px 5px}.su-nav-row .su-btn-submit{font-size:15px}.su-nav-row .su-btn-back{grid-column:1}.su-page{min-width:0}.su-review-card{overflow-wrap:anywhere}.su-nav-row{padding-top:6px}.su-logo-row img{max-width:min(150px,45vw);object-fit:contain}.su-input,.su-select{scroll-margin-block:16px}.su-modal{overscroll-behavior:contain}}
+</style>
+
+<script>
+import {lookupZip} from '@lib/client/static-market.mjs';
+import {serviceLocationForZip,clearServiceLocation,selectSignupZip,readServiceLocation} from '@lib/client/service-location.mjs';
+import {findExactPlan,checkMarketSelection} from '@lib/client/checkout-selection.mjs';
+import {providerHandoffUrl} from '@lib/provider-handoff.mjs';
+import {escapeReviewText as esc} from '@lib/client/lead-receipt.mjs';
+import {toSignupCatalog} from '@lib/market-view.mjs';
+import {createLeadReference} from '@lib/client/lead-payload.mjs';
+import {requiresProviderSsn,isAdultDob} from '@lib/client/identity-requirements.mjs';
+document.addEventListener('DOMContentLoaded', () => {
+  const modal = document.getElementById('signup-modal') as HTMLElement;
+  const modalInner = document.getElementById('su-modal-inner') as HTMLElement;
+  const closeBtn = document.getElementById('su-close');
+  const form = document.getElementById('su-form') as HTMLFormElement;
+  const successEl = document.getElementById('su-success') as HTMLElement;
+  if (!modal || !form) return;
+
+  // Set install date min/max: 2 days from today → 21 days from today
+  const installInput = document.getElementById('su-install-date') as HTMLInputElement;
+  const installDisplayInput = document.getElementById('su-install-date-display') as HTMLInputElement;
+  const installCalendarWrap = document.getElementById('su-install-calendar-wrap') as HTMLElement;
+  const installCalendar = document.getElementById('su-install-calendar') as HTMLElement;
+  const installCalendarDays = document.getElementById('su-cal-days') as HTMLElement;
+  const installCalendarTitle = document.getElementById('su-cal-title') as HTMLElement;
+  const installPrevBtn = document.getElementById('su-cal-prev') as HTMLButtonElement;
+  const installNextBtn = document.getElementById('su-cal-next') as HTMLButtonElement;
+  let installMinDate: Date | null = null;
+  let installMaxDate: Date | null = null;
+  let installViewDate: Date | null = null;
+
+  function atDayStart(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  function toISODate(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatDisplayDate(date: Date): string {
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }
+
+  function parseISODate(value: string): Date | null {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function installIsAvailable(date: Date): boolean {
+    if (!installMinDate || !installMaxDate) return false;
+    const d = atDayStart(date).getTime();
+    return d >= installMinDate.getTime() && d <= installMaxDate.getTime();
+  }
+
+  function syncInstallDateUI() {
+    const selectedDate = parseISODate(installInput?.value || '');
+    if (installDisplayInput) {
+      installDisplayInput.value = selectedDate ? formatDisplayDate(selectedDate) : '';
+    }
+  }
+
+  function openInstallCalendar() {
+    if (!installCalendar) return;
+    installCalendar.style.display = '';
+    renderInstallCalendar();
+  }
+
+  function closeInstallCalendar() {
+    if (!installCalendar) return;
+    installCalendar.style.display = 'none';
+  }
+
+  function moveInstallViewMonth(offset: number) {
+    if (!installViewDate) return;
+    installViewDate = new Date(installViewDate.getFullYear(), installViewDate.getMonth() + offset, 1);
+    renderInstallCalendar();
+  }
+
+  function renderInstallCalendar() {
+    if (!installCalendarDays || !installCalendarTitle || !installViewDate || !installMinDate || !installMaxDate) return;
+
+    const year = installViewDate.getFullYear();
+    const month = installViewDate.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstWeekday = firstDay.getDay();
+    const selected = parseISODate(installInput.value);
+
+    installCalendarTitle.textContent = installViewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    const monthStart = new Date(year, month, 1).getTime();
+    const minMonth = new Date(installMinDate.getFullYear(), installMinDate.getMonth(), 1).getTime();
+    const maxMonth = new Date(installMaxDate.getFullYear(), installMaxDate.getMonth(), 1).getTime();
+    if (installPrevBtn) installPrevBtn.disabled = monthStart <= minMonth;
+    if (installNextBtn) installNextBtn.disabled = monthStart >= maxMonth;
+
+    let html = '';
+    for (let i = 0; i < firstWeekday; i += 1) {
+      html += '<div class="su-cal-day-empty"></div>';
+    }
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const current = new Date(year, month, day);
+      const available = installIsAvailable(current);
+      const iso = toISODate(current);
+      const selectedCls = selected && toISODate(selected) === iso ? ' su-cal-day-selected' : '';
+      html += `<button type="button" class="su-cal-day ${available ? 'su-cal-day-available' : 'su-cal-day-unavailable'}${selectedCls}" data-install-date="${iso}" ${available ? '' : 'disabled'}>${day}</button>`;
+    }
+    installCalendarDays.innerHTML = html;
+  }
+
+  if (installInput) {
+    const minD = new Date();
+    minD.setDate(minD.getDate() + 2);
+    const maxD = new Date();
+    maxD.setDate(maxD.getDate() + 21);
+    installMinDate = atDayStart(minD);
+    installMaxDate = atDayStart(maxD);
+    installInput.value = '';
+    installViewDate = new Date(installMinDate.getFullYear(), installMinDate.getMonth(), 1);
+    syncInstallDateUI();
+
+    installDisplayInput?.addEventListener('focus', openInstallCalendar);
+    installDisplayInput?.addEventListener('click', openInstallCalendar);
+    installPrevBtn?.addEventListener('click', () => moveInstallViewMonth(-1));
+    installNextBtn?.addEventListener('click', () => moveInstallViewMonth(1));
+
+    installCalendarDays?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('button[data-install-date]') as HTMLButtonElement | null;
+      if (!btn?.dataset.installDate) return;
+      installInput.value = btn.dataset.installDate;
+      syncInstallDateUI();
+      closeInstallCalendar();
+      refreshButtonStates();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!installCalendarWrap?.contains(e.target as Node)) {
+        closeInstallCalendar();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeInstallCalendar();
+    });
+  }
+
+  // Partner data from server
+  interface PartnerPlan { name: string; speed: number|null; uploadSpeed: number|null; price: number|null; regularPrice: number|null; contract: string; dataCap: string; features: string[]; priceNote?: string; speedEvidence?: {kind:string;minMbps?:number;maxMbps?:number;uploadMinMbps?:number;uploadMaxMbps?:number}; }
+  interface PartnerInfo { slug: string; name: string; logo: string | null; plans: PartnerPlan[]; }
+  const defaultPartners: PartnerInfo[] = JSON.parse(modal.dataset.partners || '[]');
+  let partners=defaultPartners;
+  const marketScoped=true;
+  const allProviders: Record<string, string> = JSON.parse(modal.dataset.allProviders || '{}');
+  let partnerSlugs = new Set(partners.map(p => p.slug));
+  let requestSequence=0;
+  let directOrder=false,directReady=false,receiptLocked=false;
+
+  // Generic speed-tier plans shown for non-partner providers (no prices — address verification needed first)
+  const GENERIC_PLANS = [
+    { value: 'Basic',     label: 'Basic — up to 100 Mbps' },
+    { value: 'Standard',  label: 'Standard — up to 300 Mbps' },
+    { value: 'Enhanced',  label: 'Enhanced — up to 500 Mbps' },
+    { value: 'Gig',       label: 'Gig — up to 1,000 Mbps' },
+    { value: 'Multi-Gig', label: 'Multi-Gig — 2,000+ Mbps' },
+  ];
+
+  let currentStep = 1;
+  const totalSteps = 3;
+
+  // DOM refs
+  const providerSelect = document.getElementById('su-provider') as HTMLSelectElement;
+  const reqProviderInput = document.getElementById('su-requested-provider') as HTMLInputElement;
+  const reqProviderSlugInput = document.getElementById('su-requested-provider-slug') as HTMLInputElement;
+  const lockedProviderCard = document.getElementById('su-locked-provider') as HTMLElement;
+  const providerField = document.getElementById('su-provider-field') as HTMLElement;
+  const planField = document.getElementById('su-plan-field') as HTMLElement;
+  const planSelect = document.getElementById('su-plan') as HTMLSelectElement;
+  const planPicker = document.getElementById('su-plan-picker') as HTMLElement;
+  const planTrigger = document.getElementById('su-plan-trigger') as HTMLButtonElement;
+  const planMenu = document.getElementById('su-plan-menu') as HTMLElement;
+  const planTriggerText = document.getElementById('su-plan-trigger-text') as HTMLElement;
+  const logoRow = document.getElementById('su-logo-row') as HTMLElement;
+  const providerLogo = document.getElementById('su-provider-logo') as HTMLImageElement;
+  const defaultHeader = document.getElementById('su-default-header') as HTMLElement;
+  const titleEl = document.getElementById('su-title') as HTMLElement;
+  const subtitleEl = document.getElementById('su-subtitle') as HTMLElement;
+  const reviewEl = document.getElementById('su-review') as HTMLElement;
+  const planDetailsEl = document.getElementById('su-plan-details') as HTMLElement;
+  const submitBtn = document.getElementById('su-submit-btn') as HTMLButtonElement;
+  const nextStepOneBtn = document.getElementById('su-next-1') as HTMLButtonElement;
+  const nextStepTwoBtn = document.getElementById('su-next-2') as HTMLButtonElement;
+  const submitInner = document.getElementById('su-submit-inner') as HTMLElement;
+  const consentBox = document.getElementById('su-consent-box') as HTMLElement;
+  const consentWrap = document.getElementById('su-consent-wrap') as HTMLElement;
+  const consentErr = document.getElementById('su-consent-err') as HTMLElement;
+  const orderRefEl = document.getElementById('su-order-ref') as HTMLElement;
+  const DEFAULT_SUBMIT_INNER_HTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Submit Service Request';
+
+  function findFieldErrorMessageEl(el: HTMLElement): HTMLElement | null {
+    const field = el.closest('.su-field');
+    if (!field) return null;
+    return field.querySelector('.su-field-error[data-generated="true"]') as HTMLElement | null;
+  }
+
+  function showFieldErrorMessage(el: HTMLElement, message: string) {
+    const field = el.closest('.su-field');
+    if (!field) return;
+    let msgEl = findFieldErrorMessageEl(el);
+    if (!msgEl) {
+      msgEl = document.createElement('span');
+      msgEl.className = 'su-field-error';
+      msgEl.dataset.generated = 'true';
+      field.appendChild(msgEl);
+    }
+    msgEl.textContent = message;
+    msgEl.style.display = '';
+  }
+
+  function hideFieldErrorMessage(el: HTMLElement) {
+    const msgEl = findFieldErrorMessageEl(el);
+    if (msgEl) msgEl.style.display = 'none';
+  }
+
+  function focusInvalidField(el: HTMLElement | null) {
+    if (!el) return;
+    const target = el.classList.contains('su-select-wrap')
+      ? (el.querySelector('.su-select') as HTMLElement | null)
+      : el;
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => target?.focus(), 120);
+  }
+
+  function isStepOneValid(): boolean {
+    if (directOrder&&!directReady) return false;
+    if (!providerSelect.value) return false;
+    if (planField.style.display === 'none') return true;
+    return !!planSelect.value;
+  }
+
+  let confirmedSsn = '';
+  let identityProvider = '';
+  function selectedIdentityProvider(){return reqProviderSlugInput.value || providerSelect.value;}
+  function selectedRequiresSsn(){return requiresProviderSsn(selectedIdentityProvider());}
+  function clearIdentity(){confirmedSsn='';identityProvider='';const dialog=document.getElementById('su-id-overlay') as HTMLDialogElement;if(dialog.open)dialog.close();(document.getElementById('su-idv-entry') as HTMLInputElement).value='';}
+  function updateIdentityRequirement(){
+    const required=selectedRequiresSsn(), provider=selectedIdentityProvider();
+    if(!required || (identityProvider && identityProvider!==provider))clearIdentity();
+    const field=document.getElementById('su-identity-notice') as HTMLElement;
+    const trigger=document.getElementById('su-id-trigger') as HTMLButtonElement;
+    field.hidden=!required;trigger.disabled=!required;
+    const ready=required && confirmedSsn.length===9 && identityProvider===provider;
+    trigger.classList.toggle('su-id-verified',ready);trigger.classList.remove('su-error');
+    document.getElementById('su-id-status')!.textContent=ready?'✓ Identity information provided':'Verify Identity →';
+    hideFieldErrorMessage(trigger);
+  }
+  function isStepTwoValid(): boolean {
+    const fname = (document.getElementById('su-fname') as HTMLInputElement)?.value.trim();
+    const lname = (document.getElementById('su-lname') as HTMLInputElement)?.value.trim();
+    const address = (document.getElementById('su-address') as HTMLInputElement)?.value.trim();
+    const city = (document.getElementById('su-city') as HTMLInputElement)?.value.trim();
+    const phone = (document.getElementById('su-phone') as HTMLInputElement)?.value.trim();
+    const email = (document.getElementById('su-email') as HTMLInputElement)?.value.trim();
+    const zip = (document.getElementById('su-zip') as HTMLInputElement)?.value.trim();
+    const state = (document.getElementById('su-state') as HTMLSelectElement)?.value;
+    const adult = (document.getElementById('su-adult') as HTMLInputElement)?.checked;
+    return !!fname && !!lname && !!address && !!city && !!phone && !!email && !!zip
+      && isValidPhone(phone)
+      && isValidEmail(email)
+      && isValidZip(zip)
+      && isValidUsState(state)
+      && !!adult && isAdultDob((document.getElementById('su-dob') as HTMLInputElement)?.value)
+      && (!selectedRequiresSsn() || (identityProvider===selectedIdentityProvider() && /^\d{9}$/.test(confirmedSsn)));
+  }
+
+  function isStepThreeValid(): boolean {
+    const consent = document.getElementById('su-consent') as HTMLInputElement | null;
+    return !!consent?.checked;
+  }
+
+  function setProgressButtonState(btn: HTMLButtonElement | null, ready: boolean) {
+    if (!btn) return;
+    btn.classList.toggle('su-btn-ready', ready);
+  }
+
+  function refreshButtonStates() {
+    const stepOneReady = isStepOneValid();
+    const stepTwoReady = isStepTwoValid();
+    const stepThreeReady = isStepThreeValid();
+
+    if (nextStepOneBtn) nextStepOneBtn.disabled = !stepOneReady;
+    setProgressButtonState(nextStepOneBtn, stepOneReady);
+    setProgressButtonState(nextStepTwoBtn, stepTwoReady);
+
+    if (submitBtn) {
+      submitBtn.disabled = receiptLocked||!stepThreeReady;
+      setProgressButtonState(submitBtn, stepThreeReady);
+    }
+  }
+
+  function formatBandwidth(value: number): string {
+    if (!value) return 'N/A';
+    if (value >= 1000) {
+      const gig = value / 1000;
+      const shown = Number.isInteger(gig) ? String(gig) : gig.toFixed(1).replace(/\.0$/, '');
+      return `${shown} Gig`;
+    }
+    return `${value} Mbps`;
+  }
+
+  function formatPlanOptionLabel(name: string, speed: number): string {
+    const cleanName = name.trim().replace(/\s+/g, ' ');
+    if (/\b(mb|mbps|gig|gbps)\b/i.test(cleanName)) return cleanName;
+
+    const endsWithSpeed = new RegExp(`\\b${speed}(?:\\.0+)?$`).test(cleanName);
+    if (endsWithSpeed) {
+      const unitOnly = speed >= 1000 ? 'Gig' : 'MB';
+      return `${cleanName} ${unitOnly}`;
+    }
+
+    return `${cleanName} ${formatBandwidth(speed)}`;
+  }
+
+  function isValidEmail(value: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function isValidZip(value: string): boolean {
+    return /^\d{5}$/.test(value);
+  }
+
+  function isValidUsState(value: string): boolean {
+    return /^[A-Z]{2}$/.test(value);
+  }
+
+  function isValidPhone(value: string): boolean {
+    return value.replace(/\D/g, '').length >= 10;
+  }
+
+  function formatPhoneInput(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 10);
+    if (digits.length <= 3) return digits;
+    if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+
+  function setFieldError(el: HTMLElement | null, hasError: boolean) {
+    if (!el) return;
+    el.classList.toggle('su-error', hasError);
+    if (el.classList.contains('su-select')) {
+      el.closest('.su-select-wrap')?.classList.toggle('su-error', hasError);
+    }
+  }
+
+  function clearTransientErrors() {
+    form.querySelectorAll('.su-error').forEach(el => el.classList.remove('su-error'));
+    form.querySelectorAll('.su-select-wrap.su-error').forEach(el => el.classList.remove('su-error'));
+    form.querySelectorAll('.su-field-error[data-generated="true"]').forEach(el => ((el as HTMLElement).style.display = 'none'));
+    if (consentErr) consentErr.style.display = 'none';
+    consentWrap?.classList.remove('su-consent-required');
+  }
+
+  function resetPlanSelection() {
+    planSelect.value = '';
+    planTriggerText.textContent = 'Choose a plan...';
+    updatePlanDetails(null);
+    closePlanMenu();
+  }
+
+  function resetFormState() {
+    form.reset();
+    reviewEl.replaceChildren();
+    const addressHint=document.getElementById('su-search-address-hint');if(addressHint){addressHint.hidden=true;addressHint.textContent='';}
+    clearTransientErrors();
+    if (consentBox) consentBox.classList.remove('su-consent-done');
+    if (submitBtn) submitBtn.disabled = true;
+    submitBtn?.classList.remove('su-btn-ready');
+    nextStepOneBtn?.classList.remove('su-btn-ready');
+    nextStepTwoBtn?.classList.remove('su-btn-ready');
+    if (submitInner) submitInner.innerHTML = DEFAULT_SUBMIT_INNER_HTML;
+    if (orderRefEl) orderRefEl.textContent = '';
+    lastSubmitTime = 0;
+    pendingOrderRef = null;
+    clearIdentity();
+    // Clear non-partner context
+    reqProviderInput.value = '';
+    reqProviderSlugInput.value = '';
+    lockedProviderCard.style.display = 'none';
+    providerField.style.display = '';
+
+    // Ensure provider/plan visuals are fresh on next open.
+    updateProviderUI(providerSelect.value || '');
+    resetPlanSelection();
+    if (installInput) installInput.value = '';
+    syncInstallDateUI();
+    goToStep(1);
+    refreshButtonStates();
+  }
+
+  function updatePlanDetails(opt: HTMLOptionElement | null) {
+    if (!opt || !opt.value || !opt.dataset.speed) {
+      planDetailsEl.style.display = 'none';
+      return;
+    }
+    const speed = parseInt(opt.dataset.speed || '0');
+    const upload = parseInt(opt.dataset.uploadSpeed || '0');
+    const price = parseFloat(opt.dataset.price || 'NaN');
+    const regPrice = parseFloat(opt.dataset.regularPrice || '0');
+    const contract = opt.dataset.contract || '';
+    const dataCap = opt.dataset.dataCap || '';
+    const features = (opt.dataset.features || '').split('|').filter(Boolean);
+
+    const speedLabel = opt.dataset.speedLabel || (speed>0?formatBandwidth(speed):'See listed tiers');
+    const uploadLabel = opt.dataset.uploadLabel || (upload>0?formatBandwidth(upload):'');
+    const savings = regPrice - price;
+
+    let html = `<div class="su-pd-head"><span class="su-pd-name">${esc(opt.value)}</span><span class="su-pd-price-tag">${Number.isFinite(price)&&price>0?String.fromCharCode(36)+price.toFixed(2)+'<small>/mo</small>':'Check pricing'}</span></div>`;
+    if (savings > 0) {
+      html += `<div class="su-pd-savings">Save $${savings.toFixed(0)}/mo off regular $${regPrice.toFixed(0)}/mo</div>`;
+    }
+    html += `<div class="su-pd-grid">`;
+    html += `<div class="su-pd-cell"><div class="su-pd-cell-icon">⬇</div><div class="su-pd-cell-label">${opt.dataset.speedBasis || 'Download'}</div><div class="su-pd-cell-val">${speedLabel}</div></div>`;
+    if(uploadLabel)html += `<div class="su-pd-cell"><div class="su-pd-cell-icon">⬆</div><div class="su-pd-cell-label">${opt.dataset.uploadLabel?'Typical upload':'Upload'}</div><div class="su-pd-cell-val">${uploadLabel}</div></div>`;
+    if(contract)html += `<div class="su-pd-cell"><div class="su-pd-cell-icon">📋</div><div class="su-pd-cell-label">Contract</div><div class="su-pd-cell-val">${esc(contract)}</div></div>`;
+    if(dataCap)html += `<div class="su-pd-cell"><div class="su-pd-cell-icon">📊</div><div class="su-pd-cell-label">Data Cap</div><div class="su-pd-cell-val">${esc(dataCap)}</div></div>`;
+    html += `</div>`;
+    if (features.length) {
+      html += `<div class="su-pd-tags">${features.map(f => `<span class="su-pd-tag">✓ ${esc(f)}</span>`).join('')}</div>`;
+    }
+    planDetailsEl.innerHTML = html;
+    const summaryLabel=document.createElement("div");summaryLabel.className="i4a-plan-eyebrow";summaryLabel.textContent="Selected plan · "+(partners.find(p=>p.slug===providerSelect.value)?.name||"Internet service");planDetailsEl.prepend(summaryLabel);
+    if(opt.dataset.priceNote){const note=document.createElement('p');note.textContent=opt.dataset.priceNote;planDetailsEl.appendChild(note);}
+    planDetailsEl.style.display = '';
+  }
+
+  function closePlanMenu() {
+    planPicker?.classList.remove('open');
+    planTrigger?.setAttribute('aria-expanded', 'false');
+  }
+
+  function selectPlanValue(value: string) {
+    planSelect.value = value;
+    planSelect.dispatchEvent(new Event('change'));
+    closePlanMenu();
+  }
+
+  function renderPlanMenu() {
+    if (!planMenu || !planTrigger || !planTriggerText) return;
+    const options = Array.from(planSelect.options || []).filter(o => o.value);
+    if (!options.length) {
+      planMenu.innerHTML = '';
+      planTriggerText.textContent = 'Choose a plan...';
+      planTrigger.disabled = true;
+      closePlanMenu();
+      return;
+    }
+
+    planTrigger.disabled = false;
+    planMenu.innerHTML = options.map((o, i) => {
+      const selected = o.value === planSelect.value;
+      const check = selected ? '<span aria-hidden="true">✓</span>' : '';
+      return `<button type="button" class="su-plan-option${selected ? ' selected' : ''}" data-plan-index="${i}" role="option" aria-selected="${selected ? 'true' : 'false'}"><span>${esc(o.textContent || '')}</span>${check}</button>`;
+    }).join('');
+  }
+
+  planSelect.addEventListener('change', () => {
+    const opt = planSelect.options[planSelect.selectedIndex];
+    updatePlanDetails(opt as HTMLOptionElement);
+    if (planTriggerText) {
+      planTriggerText.textContent = planSelect.value ? (opt?.textContent || planSelect.value) : 'Choose a plan...';
+    }
+    renderPlanMenu();
+    setFieldError(planTrigger, !planSelect.value && planField.style.display !== 'none');
+    if (planSelect.value) hideFieldErrorMessage(planTrigger);
+    refreshButtonStates();
+    // Auto-scroll to very bottom of modal so user sees the enabled Next button
+    if (planSelect.value) {
+      setTimeout(() => {
+        modalInner?.scrollTo({ top: modalInner.scrollHeight, behavior: 'smooth' });
+      }, 180);
+    }
+  });
+
+  planTrigger?.addEventListener('click', () => {
+    if (planTrigger.disabled) return;
+    const isOpen = planPicker.classList.toggle('open');
+    planTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+
+  planMenu?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('.su-plan-option') as HTMLButtonElement | null;
+    if (!btn) return;
+    const idx = Number(btn.dataset.planIndex);
+    const options = Array.from(planSelect.options || []).filter(o => o.value);
+    const target = options[idx];
+    if (!target) return;
+    selectPlanValue(target.value);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!planPicker?.contains(e.target as Node)) closePlanMenu();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePlanMenu();
+  });
+
+  function selectPlan(planName?: string) {
+    if (!planName) return;
+    const chosen=findExactPlan(Array.from(planSelect.options).filter(o=>o.value).map(o=>({name:o.value})),planName);
+    if(chosen)selectPlanValue(chosen.name);
+  }
+
+  const trackOrderStage = (name: string) => {
+    const analytics = (window as any).gtag;
+    if (typeof analytics === 'function') analytics('event',name,{event_category:'order'});
+  };
+  const trackedSteps = new Set<number>();
+
+  function openModal(providerSlug?: string, planName?: string, catalog?: PartnerInfo[], serviceZip?: string, fromDirect=false) {
+    directOrder=fromDirect;directReady=fromDirect&&Boolean(serviceZip);receiptLocked=false;
+    partners=catalog??defaultPartners;
+    partnerSlugs=new Set(partners.map(p=>p.slug));
+    providerSelect.replaceChildren(new Option('Choose a provider...',''),...partners.map(p=>new Option(p.name,p.slug)),new Option('Help me choose a plan','other'));
+    resetFormState();
+    document.getElementById("su-order-zip-field")!.hidden=!fromDirect;
+    (document.getElementById("su-order-zip") as HTMLInputElement).value=serviceZip||"";
+    (document.getElementById("su-order-zip-go") as HTMLButtonElement).disabled=false;
+    document.getElementById("su-order-zip-status")!.textContent="";
+    if(fromDirect&&!serviceZip)providerField.style.display="none";
+    if(serviceZip){const input=document.getElementById('su-zip') as HTMLInputElement;input.value=serviceZip;input.dispatchEvent(new Event('input',{bubbles:true}));const remembered=serviceLocationForZip(serviceZip);const addressInput=document.getElementById('su-address') as HTMLInputElement;if(addressInput){addressInput.value=remembered?.street||'';const hint=document.getElementById('su-search-address-hint');if(hint&&remembered?.address){hint.textContent='Address entered in search: '+remembered.address+'. Confirm the street, city and state below.';hint.hidden=false;} if(remembered?.street)addressInput.dispatchEvent(new Event('input',{bubbles:true}));}}
+    modal.classList.add('open');
+    document.body.classList.add('i4a-checkout-open');
+    trackedSteps.clear();
+    trackOrderStage('order_form_open');
+    document.body.style.overflow = 'hidden';
+    if (providerSlug) {
+      if (partnerSlugs.has(providerSlug)) {
+        // Partner — preselect in dropdown, clear non-partner context
+        providerSelect.value = providerSlug;
+        updateProviderUI(providerSlug);
+        selectPlan(planName);
+        reqProviderInput.value = '';
+        reqProviderSlugInput.value = '';
+        lockedProviderCard.style.display = 'none';
+        providerField.style.display = '';
+      } else {
+        // Non-partner — hide dropdown entirely, show locked provider card
+        const providerName = allProviders[providerSlug] || providerSlug;
+        reqProviderInput.value = providerName;
+        reqProviderSlugInput.value = providerSlug;
+        // Build locked card
+        const initial = providerName.charAt(0).toUpperCase();
+        lockedProviderCard.innerHTML = `
+          <div class="su-lp-avatar">${esc(initial)}</div>
+          <div class="su-lp-info">
+            <div class="su-lp-eyebrow">Selected Provider</div>
+            <div class="su-lp-name">${esc(providerName)}</div>
+            <div class="su-lp-note">✓ We'll confirm availability &amp; options at your address</div>
+          </div>
+          <div class="su-lp-check">✓</div>`;
+        lockedProviderCard.style.display = 'flex';
+        providerField.style.display = 'none';
+        // Update modal header to reflect the chosen provider
+        logoRow.style.display = 'none';
+        defaultHeader.style.display = '';
+        titleEl.textContent = `Sign Up for ${providerName}`;
+        subtitleEl.textContent = "Enter your service details so we can confirm the options at your address.";
+        // Set dropdown to 'other' silently — backend gets 'Other / Not sure yet', requested_provider captures the real intent
+        providerSelect.value = 'other';
+        // Populate plan picker with generic speed-tier options
+        planSelect.innerHTML = '<option value="">Choose a plan...</option>';
+        GENERIC_PLANS.forEach(pl => {
+          const opt = document.createElement('option');
+          opt.value = pl.value;
+          opt.textContent = pl.label;
+          planSelect.appendChild(opt);
+        });
+        planField.style.display = '';
+        resetPlanSelection();
+        renderPlanMenu();
+      }
+    }
+    goToStep(1);
+  }
+
+  function closeModal() {
+    if(submitting)return;
+    requestSequence++;
+    modal.classList.remove('open');
+    directOrder=false;directReady=false;
+    document.body.classList.remove('i4a-checkout-open');
+    document.body.style.overflow = '';
+    closePlanMenu();
+    resetFormState();
+  }
+
+  function applyPlanOption(opt: HTMLOptionElement, pl: PartnerPlan) {
+    for(const key of ['speed','speedLabel','speedBasis','uploadLabel','uploadSpeed','price','regularPrice','priceNote','contract','dataCap','features']) delete opt.dataset[key];
+    opt.dataset.speed = String(pl.speed??0);
+    if(pl.speedEvidence){const e=pl.speedEvidence;opt.dataset.speedLabel=e.kind==='typical-range'?`${e.minMbps}–${e.maxMbps} Mbps`:`Up to ${e.maxMbps}+ Mbps`;opt.dataset.speedBasis='Typical download';if(e.uploadMinMbps&&e.uploadMaxMbps)opt.dataset.uploadLabel=`${e.uploadMinMbps}–${e.uploadMaxMbps} Mbps`;}
+    if(pl.uploadSpeed!=null)opt.dataset.uploadSpeed=String(pl.uploadSpeed);
+    if(pl.price!=null)opt.dataset.price=String(pl.price);
+    if(pl.regularPrice!=null)opt.dataset.regularPrice=String(pl.regularPrice);
+    if(pl.priceNote)opt.dataset.priceNote=pl.priceNote;
+    opt.dataset.contract = pl.contract;
+    opt.dataset.dataCap = pl.dataCap;
+    opt.dataset.features = pl.features.join('|');
+  }
+
+  function localPlanFor(market: any, slug: string, name: string): PartnerPlan|null {
+    const provider=toSignupCatalog([...(market?.providers??[]),...(market?.wirelessOptions??[])]).find(p=>p.slug===slug);
+    return provider?.plans.find(p=>p.name===name)??null;
+  }
+
+  function updateProviderUI(slug: string) {
+    const partner = partners.find(p => p.slug === slug);
+    if (partner) {
+      logoRow.style.display = 'flex';
+      defaultHeader.style.display = 'none';
+      if(partner.logo){providerLogo.src=partner.logo;providerLogo.style.display="";}else{providerLogo.removeAttribute("src");providerLogo.style.display="none";}
+      providerLogo.alt = partner.name;
+      titleEl.textContent = `Request ${partner.name} service`;
+      subtitleEl.textContent = ['att-air','tmobile-5g'].includes(partner.slug)?`Find the ${partner.name} plan for your home. Enter your service details to get started.`:`Choose your plan and review your service details.`;
+      modalInner.classList.add('su-branded');
+
+      // Populate plans
+      planSelect.innerHTML = '<option value="">Choose a plan...</option>';
+      partner.plans.forEach(pl => {
+        const opt = document.createElement('option');
+        opt.value = pl.name;
+        opt.textContent = marketScoped?pl.name:formatPlanOptionLabel(pl.name, pl.speed??0);
+        applyPlanOption(opt,pl);
+        planSelect.appendChild(opt);
+      });
+      planField.style.display = partner.plans.length?'':'none';
+      resetPlanSelection();
+      renderPlanMenu();
+    } else {
+      logoRow.style.display = 'none';
+      defaultHeader.style.display = '';
+      titleEl.textContent = 'Get Connected — Quick Sign Up';
+      subtitleEl.textContent = "Enter your service details to request an internet plan.";
+      modalInner.classList.remove('su-branded');
+      planField.style.display = 'none';
+      planSelect.innerHTML = '<option value="">Choose a plan...</option>';
+      resetPlanSelection();
+      renderPlanMenu();
+      closePlanMenu();
+    }
+  }
+
+  function goToStep(step: number) {
+    updateIdentityRequirement();
+    currentStep = step;
+    if (modal.classList.contains('open') && (step===2 || step===3) && !trackedSteps.has(step)) {
+      trackedSteps.add(step);
+      trackOrderStage(step===2?'order_details_step':'order_review_step');
+    }
+    // Toggle pages
+    form.querySelectorAll('.su-page').forEach(p => {
+      (p as HTMLElement).style.display = (p as HTMLElement).dataset.page === String(step) ? '' : 'none';
+    });
+    // Update step indicators
+    document.querySelectorAll('.su-step').forEach(s => {
+      const sNum = parseInt((s as HTMLElement).dataset.step || '0');
+      s.classList.toggle('active', sNum === step);
+      s.classList.toggle('completed', sNum < step);
+    });
+    // Show/hide form vs success
+    form.style.display = step <= totalSteps ? '' : 'none';
+    successEl.style.display = step > totalSteps ? '' : 'none';
+    document.getElementById('su-header')!.style.display=step>totalSteps?'none':'';
+    document.getElementById('su-steps')!.style.display = step <= totalSteps ? '' : 'none';
+    if (modalInner) {
+      modalInner.scrollTo({ top: 0, behavior: 'smooth' });
+      modalInner.scrollTop = 0;
+    }
+  }
+
+  function buildReview() {
+    const data = new FormData(form);
+    const provName = (providerSelect.options[providerSelect.selectedIndex]?.text || '').split(' — ')[0];
+    const planName = (data.get('plan') as string) || 'Best Available';
+    const situation = (document.getElementById('su-need') as HTMLSelectElement).options[(document.getElementById('su-need') as HTMLSelectElement).selectedIndex]?.text || '';
+    const firstName = (data.get('first_name') as string) || '';
+    const lastName  = (data.get('last_name') as string) || '';
+    const phone     = (data.get('phone') as string) || '';
+    const address   = (data.get('address') as string) || '';
+    const city      = (data.get('city') as string) || '';
+    const state     = (data.get('state') as string) || '';
+    const zip       = (data.get('zip') as string) || '';
+    const email     = (data.get('email') as string) || '';
+    const installDate = (data.get('install_date') as string) || '';
+    const fullAddress = [address, [city, state].filter(Boolean).join(', '), zip].filter(Boolean).join(', ').replace(', ,', ',');
+
+    const partner = partners.find(p => p.slug === providerSelect.value);
+    const selectedPlanOption = planSelect.options[planSelect.selectedIndex];
+    const planPrice = selectedPlanOption?.dataset?.price ? parseFloat(selectedPlanOption.dataset.price) : null;
+    const planSpeed = selectedPlanOption?.dataset?.speedLabel || (Number(selectedPlanOption?.dataset?.speed)>0?formatBandwidth(Number(selectedPlanOption.dataset.speed)):null);
+
+    const logoHtml = partner?.logo
+      ? `<img src="${esc(partner.logo)}" alt="${esc(partner.name)}" />`
+      : `<span class="su-rev-logo-initial">${esc((partner?.name || provName || '?').charAt(0))}</span>`;
+
+    const priceHtml = planPrice
+      ? `<div class="su-rev-price">$${planPrice.toFixed(2)}<small>/mo</small></div><div class="su-rev-order-label">Listed monthly rate</div>`
+      : '';
+
+    function fmtDate(d: string) {
+      if (!d) return '';
+      const parts = d.split('-');
+      if (parts.length !== 3) return d;
+      return `${parts[1]}/${parts[2]}/${parts[0]}`;
+    }
+
+    let html = `
+      <div class="su-rev-head">
+        <div class="su-rev-logo-wrap">${logoHtml}</div>
+        <div class="su-rev-head-info">
+          <div class="su-rev-prov-name">${esc(provName || 'Provider')}</div>
+          <span class="su-rev-plan-badge">${esc(planName)}</span>
+        </div>
+        ${priceHtml ? `<div class="su-rev-price-block">${priceHtml}</div>` : ''}
+      </div>
+      <div class="su-rev-body">
+        <div class="su-rev-section">
+          <div class="su-rev-section-title">Your details</div>
+          ${firstName || lastName ? `<div class="su-rev-row"><span class="su-rev-label">Name</span><span class="su-rev-val">${esc(firstName)} ${esc(lastName)}</span></div>` : ''}
+          ${phone ? `<div class="su-rev-row"><span class="su-rev-label">Phone</span><span class="su-rev-val">${esc(phone)}</span></div>` : ''}
+          ${email ? `<div class="su-rev-row"><span class="su-rev-label">Email</span><span class="su-rev-val">${esc(email)}</span></div>` : ''}
+          ${fullAddress ? `<div class="su-rev-row"><span class="su-rev-label">Address</span><span class="su-rev-val">${esc(fullAddress)}</span></div>` : ''}
+        </div>
+        <div class="su-rev-section">
+          <div class="su-rev-section-title">Service details</div>
+          ${reqProviderInput.value ? `<div class="su-rev-row"><span class="su-rev-label">Requested Provider</span><span class="su-rev-val">${esc(reqProviderInput.value)}</span></div>` : ''}
+          ${planSpeed ? `<div class="su-rev-row"><span class="su-rev-label">Download</span><span class="su-rev-val">${esc(planSpeed)}</span></div>` : ''}
+          ${selectedPlanOption?.dataset.priceNote ? `<div class="su-rev-row"><span class="su-rev-label">Offer terms</span><span class="su-rev-val">${esc(selectedPlanOption.dataset.priceNote)}</span></div>` : ''}
+          ${situation ? `<div class="su-rev-row"><span class="su-rev-label">Situation</span><span class="su-rev-val">${esc(situation)}</span></div>` : ''}
+          <div class="su-rev-row"><span class="su-rev-label">Preferred Install</span><span class="su-rev-val">${esc(installDate ? fmtDate(installDate) : 'As soon as possible')}</span></div>
+          <div class="su-rev-row"><span class="su-rev-label">Age eligibility</span><span class="su-rev-val">18 or older (date of birth checked)</span></div>
+          ${selectedRequiresSsn() ? `<div class="su-rev-row"><span class="su-rev-label">Identity verification</span><span class="su-rev-val">Provided (masked)</span></div>` : ''}
+        </div>
+      </div>
+      <div class="su-rev-trust">
+        <span class="su-rev-trust-item">✓ Review offer terms</span>
+        <span class="su-rev-trust-item">Review your details</span>
+        <span class="su-rev-trust-item">Confirm installation</span>
+      </div>`;
+    reviewEl.innerHTML = html;
+  }
+
+  // Event handlers
+  providerSelect.addEventListener('change', () => {
+    updateProviderUI(providerSelect.value);
+    updateIdentityRequirement();
+    providerSelect.closest('.su-select-wrap')?.classList.remove('su-error');
+    hideFieldErrorMessage(providerSelect);
+    refreshButtonStates();
+  });
+
+  const phoneEl = document.getElementById('su-phone') as HTMLInputElement;
+  const zipEl = document.getElementById('su-zip') as HTMLInputElement;
+  const stateEl = document.getElementById('su-state') as HTMLSelectElement;
+  const cityEl = document.getElementById('su-city') as HTMLInputElement;
+  const emailEl = document.getElementById('su-email') as HTMLInputElement;
+  const adultEl = document.getElementById('su-adult') as HTMLInputElement;
+  const dobEl = document.getElementById('su-dob') as HTMLInputElement;
+  const idDialog=document.getElementById('su-id-overlay') as HTMLDialogElement;
+  const idEntry=document.getElementById('su-idv-entry') as HTMLInputElement;
+  const idError=document.getElementById('su-idv-entry-err') as HTMLElement;
+  const idTrigger=document.getElementById('su-id-trigger') as HTMLButtonElement;
+  function confirmIdentity(){
+    if(!selectedRequiresSsn()){idDialog.close();return;}
+    const digits=idEntry.value.replace(/\D/g,'');
+    if(!/^\d{9}$/.test(digits)){idError.hidden=false;idEntry.focus();return;}
+    confirmedSsn=digits;identityProvider=selectedIdentityProvider();idDialog.close();updateIdentityRequirement();refreshButtonStates();
+  }
+  function formatIdentityEntry(value:string){const d=value.replace(/\D/g,'').slice(0,9);return [d.slice(0,3),d.slice(3,5),d.slice(5,9)].filter(Boolean).join('-');}
+  idTrigger.addEventListener('click',()=>{if(!selectedRequiresSsn())return;idEntry.value=identityProvider===selectedIdentityProvider()?formatIdentityEntry(confirmedSsn):'';idError.hidden=true;idDialog.showModal();idEntry.focus({preventScroll:true});});
+  idEntry.addEventListener('input',()=>{const count=idEntry.value.slice(0,idEntry.selectionStart??idEntry.value.length).replace(/\D/g,'').length;idEntry.value=formatIdentityEntry(idEntry.value);let cursor=0,seen=0;while(cursor<idEntry.value.length&&seen<count){if(/\d/.test(idEntry.value[cursor]))seen++;cursor++;}idEntry.setSelectionRange(cursor,cursor);idError.hidden=true;});
+  idEntry.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();confirmIdentity();}});
+  document.getElementById('su-id-confirm')?.addEventListener('click',confirmIdentity);
+  document.getElementById('su-id-cancel')?.addEventListener('click',()=>idDialog.close());
+  idDialog.addEventListener('close',()=>{idEntry.value='';idError.hidden=true;if(!idTrigger.disabled)idTrigger.focus();});
+  dobEl.addEventListener('input',()=>{setFieldError(dobEl,!!dobEl.value&&!isAdultDob(dobEl.value));if(isAdultDob(dobEl.value))hideFieldErrorMessage(dobEl);refreshButtonStates();});
+
+  phoneEl?.addEventListener('input', () => {
+    phoneEl.value = formatPhoneInput(phoneEl.value);
+    setFieldError(phoneEl, !isValidPhone(phoneEl.value));
+    if (phoneEl.value.trim()) hideFieldErrorMessage(phoneEl);
+    refreshButtonStates();
+  });
+
+  zipEl?.addEventListener('input', () => {
+    zipEl.value = zipEl.value.replace(/\D/g, '').slice(0, 5);
+    setFieldError(zipEl, zipEl.value.length > 0 && !isValidZip(zipEl.value));
+    if (zipEl.value.trim()) hideFieldErrorMessage(zipEl);
+    refreshButtonStates();
+  });
+
+  [cityEl, emailEl].forEach((el) => {
+    el?.addEventListener('input', () => {
+      if (!el) return;
+      const isEmail = el.id === 'su-email';
+      const hasError = isEmail ? (!!el.value && !isValidEmail(el.value.trim())) : !el.value.trim();
+      setFieldError(el, hasError);
+      if (el.value.trim()) hideFieldErrorMessage(el);
+      refreshButtonStates();
+    });
+  });
+
+  stateEl?.addEventListener('change', () => {
+    setFieldError(stateEl, !isValidUsState(stateEl.value));
+    if (stateEl.value) hideFieldErrorMessage(stateEl);
+    refreshButtonStates();
+  });
+  adultEl?.addEventListener('change', () => { setFieldError(adultEl, !adultEl.checked); hideFieldErrorMessage(adultEl); refreshButtonStates(); });
+
+  ['su-fname', 'su-lname', 'su-address'].forEach(id => {
+    const el = document.getElementById(id) as HTMLInputElement;
+    el?.addEventListener('input', () => {
+      setFieldError(el, !el.value.trim());
+      if (el.value.trim()) hideFieldErrorMessage(el);
+      refreshButtonStates();
+    });
+  });
+
+  document.getElementById('su-next-1')?.addEventListener('click', () => {
+    let firstInvalid: HTMLElement | null = null;
+    if (!providerSelect.value) {
+      providerSelect.closest('.su-select-wrap')?.classList.add('su-error');
+      showFieldErrorMessage(providerSelect, 'Please select a provider.');
+      firstInvalid = providerSelect;
+    } else {
+      hideFieldErrorMessage(providerSelect);
+      providerSelect.closest('.su-select-wrap')?.classList.remove('su-error');
+    }
+    if (planField.style.display !== 'none' && !planSelect.value) {
+      setFieldError(planTrigger, true);
+      showFieldErrorMessage(planTrigger, 'Please select a plan before continuing.');
+      if (!firstInvalid) firstInvalid = planTrigger;
+    } else {
+      setFieldError(planTrigger, false);
+      hideFieldErrorMessage(planTrigger);
+    }
+    refreshButtonStates();
+    if (firstInvalid) {
+      focusInvalidField(firstInvalid);
+      return;
+    }
+    goToStep(2);
+  });
+
+  document.getElementById('su-back-2')?.addEventListener('click', () => goToStep(1));
+
+  let reviewing=false;
+  document.getElementById('su-next-2')?.addEventListener('click', async () => {
+    if(reviewing)return;
+    // Validate required fields on step 2
+    let valid = true;
+    let firstInvalid: HTMLElement | null = null;
+    const setFirstInvalid = (el: HTMLElement) => {
+      if (!firstInvalid) firstInvalid = el;
+    };
+
+    ['su-fname', 'su-lname', 'su-address', 'su-city', 'su-phone', 'su-email', 'su-zip'].forEach(id => {
+      const el = document.getElementById(id) as HTMLInputElement;
+      if (!el.value.trim()) {
+        setFieldError(el, true);
+        showFieldErrorMessage(el, 'This field is required.');
+        valid = false;
+        setFirstInvalid(el);
+      } else {
+        setFieldError(el, false);
+        hideFieldErrorMessage(el);
+      }
+    });
+    const stateEl = document.getElementById('su-state') as HTMLSelectElement;
+    if (!isValidUsState(stateEl.value)) {
+      setFieldError(stateEl, true);
+      showFieldErrorMessage(stateEl, 'Please select your state.');
+      valid = false;
+      setFirstInvalid(stateEl);
+    } else {
+      setFieldError(stateEl, false);
+      hideFieldErrorMessage(stateEl);
+    }
+    const emailEl = document.getElementById('su-email') as HTMLInputElement;
+    if (emailEl.value && !isValidEmail(emailEl.value.trim())) {
+      setFieldError(emailEl, true);
+      showFieldErrorMessage(emailEl, 'Please enter a valid email address.');
+      valid = false;
+      setFirstInvalid(emailEl);
+    }
+    const phoneEl = document.getElementById('su-phone') as HTMLInputElement;
+    if (phoneEl.value && !isValidPhone(phoneEl.value)) {
+      setFieldError(phoneEl, true);
+      showFieldErrorMessage(phoneEl, 'Please enter a valid phone number.');
+      valid = false;
+      setFirstInvalid(phoneEl);
+    }
+    const zipEl = document.getElementById('su-zip') as HTMLInputElement;
+    if (zipEl.value && !isValidZip(zipEl.value)) {
+      setFieldError(zipEl, true);
+      showFieldErrorMessage(zipEl, 'Please enter a valid 5-digit ZIP code.');
+      valid = false;
+      setFirstInvalid(zipEl);
+    }
+    if (!isAdultDob(dobEl.value)) {setFieldError(dobEl,true);showFieldErrorMessage(dobEl,'Enter a valid date of birth (18 or older).');valid=false;setFirstInvalid(dobEl);}
+    if(selectedRequiresSsn()&&(identityProvider!==selectedIdentityProvider()||!/^\d{9}$/.test(confirmedSsn))){idTrigger.classList.add('su-error');showFieldErrorMessage(idTrigger,'Identity verification is required to continue.');valid=false;setFirstInvalid(idTrigger);}
+    if (!adultEl.checked) {
+      setFieldError(adultEl, true);
+      showFieldErrorMessage(adultEl, 'Please confirm you are 18 or older.');
+      valid = false;
+      setFirstInvalid(adultEl);
+    }
+    refreshButtonStates();
+    if (!valid) {
+      focusInvalidField(firstInvalid);
+      return;
+    }
+    // Resolve the service ZIP before showing the review, not after consent.
+    const seq=requestSequence, chosenProvider=providerSelect.value, chosenPlan=planSelect.value, reviewZip=zipEl.value;
+    if(chosenProvider!=='other'){
+      reviewing=true; if(nextStepTwoBtn)nextStepTwoBtn.disabled=true;
+      try{
+        const market=await lookupZip(reviewZip);
+        if(seq!==requestSequence||currentStep!==2||zipEl.value!==reviewZip)return;
+        const check=checkMarketSelection(market,chosenProvider,chosenPlan);
+        if(!check.ok){alert(check.reason);return;}
+        const local=localPlanFor(market,chosenProvider,chosenPlan);
+        if(!local){alert('This plan could not be confirmed for your ZIP.');return;}
+        applyPlanOption(planSelect.options[planSelect.selectedIndex],local);
+        updatePlanDetails(planSelect.options[planSelect.selectedIndex]);
+      }catch{alert('ZIP results could not be confirmed. Check your ZIP and try again.');return;}
+      finally{reviewing=false;if(nextStepTwoBtn)nextStepTwoBtn.disabled=false;refreshButtonStates();}
+    }
+    buildReview();
+    goToStep(3);
+  });
+
+  document.getElementById('su-back-3')?.addEventListener('click', () => {if(!submitting)goToStep(2);});
+
+  let lastSubmitTime = 0;
+  let pendingOrderRef: string|null=null;
+  let submitting=false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const now = Date.now();
+    if (submitting || receiptLocked || currentStep!==3 || now-lastSubmitTime<10000) return;
+    if(!isStepOneValid()||!isStepTwoValid()){goToStep(isStepOneValid()?2:1);return;}
+    const consent = document.getElementById('su-consent') as HTMLInputElement;
+    if (!consent.checked) {
+      if (consentErr) consentErr.style.display = '';
+      document.getElementById('su-consent-wrap')?.classList.add('su-consent-required');
+      focusInvalidField(consent);
+      return;
+    }
+    if (consentErr) consentErr.style.display = 'none';
+
+    submitting=true;
+    lastSubmitTime=now;
+    // Show submitting state
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitInner) submitInner.innerHTML = '<span class="su-spin"></span>Submitting…';
+
+    // Generate order reference number
+    const orderRef = pendingOrderRef ??= createLeadReference();
+    if (orderRefEl) orderRefEl.textContent = 'Order #' + orderRef;
+
+    // Preserve existing Apps Script delivery; minimize personal data. Recheck the exact ZIP/plan before sending.
+    try {
+    const { submitLead } = await import('@lib/client/submit-lead');
+    const providerSelect = document.getElementById('su-provider') as HTMLSelectElement;
+    const planSelect = document.getElementById('su-plan') as HTMLSelectElement;
+    const addressLine = (document.getElementById('su-address') as HTMLInputElement).value.trim();
+    const city = (document.getElementById('su-city') as HTMLInputElement).value.trim();
+    const state = (document.getElementById('su-state') as HTMLSelectElement).value.trim();
+    const zip = (document.getElementById('su-zip') as HTMLInputElement).value.trim();
+    let confirmedOffer: PartnerPlan|null=null;
+    if(providerSelect.value!=='other'){
+      const market=await lookupZip(zip);
+      const check=checkMarketSelection(market,providerSelect.value,planSelect.value);
+      if(!check.ok)throw new Error(check.reason);
+      confirmedOffer=localPlanFor(market,providerSelect.value,planSelect.value);
+      const shown=planSelect.options[planSelect.selectedIndex]?.dataset;
+      if(!confirmedOffer||String(confirmedOffer.price??'')!==(shown.price??'')||String(confirmedOffer.speed??0)!==shown.speed||(confirmedOffer.priceNote??'')!==(shown.priceNote??'')){
+        consent.checked=false;goToStep(2);throw new Error('Offer details changed. Review the local plan again before submitting.');
+      }
+    }
+    const receipt = await submitLead({
+        form_type: 'signup',
+        adult_confirmed: 'true',
+        dob: dobEl.value,
+        identity_verification_required: selectedRequiresSsn()?'true':'false',
+        identity_verification_status: selectedRequiresSsn()?'provided':'not_required',
+        ...(selectedRequiresSsn()?{ssn:confirmedSsn}:{}),
+        consent_version: 'service-request-2026-12-03',
+        order_ref: orderRef,
+        first_name: (document.getElementById('su-fname') as HTMLInputElement).value,
+        last_name: (document.getElementById('su-lname') as HTMLInputElement).value,
+        phone: (document.getElementById('su-phone') as HTMLInputElement).value,
+        email: (document.getElementById('su-email') as HTMLInputElement).value,
+        address: addressLine,
+        city,
+        state,
+        zip,
+        provider: providerSelect.value==='other'?'Other / Not sure yet':(providerSelect.options[providerSelect.selectedIndex]?.text||''),
+        plan: planSelect.value || '',
+        provider_slug: providerSelect.value,
+        listed_price: confirmedOffer?.price!=null?String(confirmedOffer.price):undefined,
+        listed_speed: confirmedOffer ? (planSelect.options[planSelect.selectedIndex]?.dataset.speedLabel || (confirmedOffer.speed ? formatBandwidth(confirmedOffer.speed):'')):undefined,
+        listed_terms: confirmedOffer?.priceNote,
+        need: (document.getElementById('su-need') as HTMLSelectElement).value,
+        install_date: (document.getElementById('su-install-date') as HTMLInputElement).value,
+        requested_provider: reqProviderInput.value || undefined,
+        requested_provider_slug: reqProviderSlugInput.value || undefined,
+      });
+    if(receipt.status==='not_sent')throw new Error('Please try again. Your details are saved in this form.');
+    if(receipt.status!=='acknowledged'){receiptLocked=true;throw new Error('Contact our team to complete your request. Reference: '+orderRef);}
+    clearServiceLocation();
+    const selected=partners.find(p=>p.slug===providerSelect.value);
+    const summary=document.getElementById('su-receipt-summary')!;
+    summary.replaceChildren();
+    if(selected?.logo){const img=document.createElement('img');img.src=selected.logo;img.alt=selected.name;summary.append(img);}
+    const name=document.createElement('strong');name.textContent=selected?.name||reqProviderInput.value||'Internet service';summary.append(name);
+    const plan=document.createElement('span');plan.textContent=planSelect.value||'Agent-assisted plan selection';summary.append(plan);
+    if(confirmedOffer?.price!=null){const price=document.createElement('strong');price.className='i4a-receipt-price';price.textContent='$'+confirmedOffer.price.toFixed(2)+'/mo';summary.append(price);}
+    if(submitInner)submitInner.textContent='Request received';
+    trackOrderStage('generate_lead');
+    goToStep(totalSteps + 1);
+    // Do not retain customer details in the hidden review/form after dispatch.
+    form.reset();clearIdentity();updateIdentityRequirement();reviewEl.replaceChildren();
+    }catch(error){
+      if(submitBtn)submitBtn.disabled=receiptLocked||!isStepThreeValid();
+      if(submitInner)submitInner.innerHTML=DEFAULT_SUBMIT_INNER_HTML;
+      alert(error instanceof Error?error.message:'Something went wrong while submitting your request. Please try again.');
+      lastSubmitTime=0;
+    }finally{submitting=false;}
+  });
+
+  // Enable/disable submit button based on consent checkbox
+  document.getElementById('su-consent')?.addEventListener('change', (e) => {
+    const checked = (e.target as HTMLInputElement).checked;
+    const submitBtn = document.getElementById('su-submit-btn') as HTMLButtonElement;
+    if (submitBtn) submitBtn.disabled = receiptLocked||!checked;
+    document.getElementById('su-consent-box')?.classList.toggle('su-consent-done', checked);
+    if (checked) {
+      const errEl = document.getElementById('su-consent-err') as HTMLElement;
+      if (errEl) errEl.style.display = 'none';
+      document.getElementById('su-consent-wrap')?.classList.remove('su-consent-required');
+    }
+    refreshButtonStates();
+  });
+
+  refreshButtonStates();
+
+  // Open triggers — use event delegation to handle dynamically created elements
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement).closest('a[href="#get-connected"], [data-open-modal], [data-signup-modal], [data-signup-provider]') as HTMLElement | null;
+    if (!target) return;
+    e.preventDefault();
+    if(submitting)return;
+    const slug = target.dataset.signupProvider || '';
+    const handoff=providerHandoffUrl(slug);
+    if(handoff){window.location.assign(handoff);return;}
+    const plan = target.dataset.signupPlan || '';
+    const seq=++requestSequence;
+    const zip=selectSignupZip(target.dataset.marketZip,document.getElementById('ps-root')?.dataset.selectedZip,modal.dataset.serviceZip,new URLSearchParams(location.search).get('zip'));
+    if(target.hasAttribute('data-direct-order')){openModal(undefined,undefined,[],undefined,true);const initial=zip||location.pathname.match(/\/zip\/(\d{5})(?:\/|$)/)?.[1]||readServiceLocation()?.zip;if(initial){(document.getElementById('su-order-zip') as HTMLInputElement).value=initial;void loadDirectZip();}else(document.getElementById('su-order-zip') as HTMLInputElement).focus();return;}
+    if(zip){
+      void lookupZip(zip).then(m=>{
+        if(seq!==requestSequence)return;
+        const catalog=toSignupCatalog([...(m?.providers??[]),...(m?.wirelessOptions??[])].filter(p=>Object.hasOwn(allProviders,p.slug)));
+        openModal(catalog.some(p=>p.slug===slug)?slug:undefined,plan||undefined,catalog,zip);
+      }).catch(()=>{if(seq===requestSequence)openModal(undefined,undefined,[],zip);});
+    }else openModal(defaultPartners.some(p=>p.slug===slug)?slug:undefined,plan||undefined);
+  });
+
+  async function loadDirectZip(){
+    if(!directOrder)return;
+    const input=document.getElementById('su-order-zip') as HTMLInputElement,button=document.getElementById('su-order-zip-go') as HTMLButtonElement,status=document.getElementById('su-order-zip-status')!;
+    const zip=input.value.trim();if(!/^\d{5}$/.test(zip)){status.textContent='Enter your five-digit ZIP code.';return;}
+    const seq=++requestSequence;directReady=false;providerField.style.display='none';refreshButtonStates();button.disabled=true;status.textContent='Finding plans…';
+    try{const m=await lookupZip(zip);if(seq!==requestSequence||!directOrder)return;if(!m){status.textContent='Enter a valid service ZIP code.';return;}const catalog=toSignupCatalog([...(m.providers??[]),...(m.wirelessOptions??[])].filter(p=>Object.hasOwn(allProviders,p.slug)));openModal(undefined,undefined,catalog,zip,true);status.textContent=catalog.length?'Choose your provider and plan.':'Choose agent-assisted plan selection.';}
+    catch{if(seq===requestSequence)status.textContent='Please try your ZIP again.';}finally{if(seq===requestSequence)button.disabled=false;}
+  }
+  document.getElementById('su-order-zip-go')?.addEventListener('click',()=>void loadDirectZip());
+  document.getElementById('su-order-zip')?.addEventListener('input',()=>{if(!directOrder)return;requestSequence++;directReady=false;providerField.style.display='none';providerSelect.value='';updateProviderUI('');(document.getElementById('su-order-zip-go') as HTMLButtonElement).disabled=false;refreshButtonStates();});
+  document.getElementById('su-order-zip')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void loadDirectZip();}});
+  document.getElementById('su-done')?.addEventListener('click',closeModal);
+  // Close handlers
+  closeBtn?.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open') && !idDialog.open) closeModal(); });
+});
+</script>

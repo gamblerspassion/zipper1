@@ -1,0 +1,231 @@
+---
+import PartnerOfferNotice from '@components/PartnerOfferNotice.astro';
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getTypeLabel, stateNames } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+import type { Provider } from '@lib/providers';
+
+export function getStaticPaths() {
+  const partners = getPartnerProviders();
+  return partners.map(p => ({
+    params: { slug: p.slug },
+    props: { provider: p },
+  }));
+}
+
+interface Props { provider: Provider; }
+const { provider } = Astro.props;
+
+const minPrice = getMinPrice(provider);
+const maxSpeed = getMaxSpeed(provider);
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+import {nationalProvider,comparisonDirectory} from '@lib/national-market.mjs';
+const market=nationalProvider(provider.slug);const related=comparisonDirectory().filter(c=>c.name.split(' vs. ').includes(provider.name));
+
+const faqs=[{"question":"How do I compare internet plans?","answer":"Search your ZIP, compare the advertised prices, speed tiers and promotion conditions, and select your preferred plan to get connected."},{"question":"How do I choose a speed?","answer":"Consider simultaneous streaming, video calls and downloads. Compare a plan that fits your household rather than paying for capacity you will not use."},{"question":"What is included in the price?","answer":"Review the offer conditions, discounts, equipment, installation and ongoing rate for the selected plan."},{"question":"How do I get connected?","answer":"Choose your preferred provider and plan and complete our service request. Our team can help arrange service at your address."}];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'Deals', url: 'https://internet-4-all.com/deals' },
+    { name: `${provider.name} Deals`, url: `https://internet-4-all.com/deals/${provider.slug}` },
+  ]),
+  generateFAQSchema(faqs),
+];
+---
+<Base
+  title={`${provider.name} Deals — ${month} ${year} Promotions`}
+  description={`${provider.name} plans from ${formatPrice(minPrice)}/mo. Compare advertised rates, promotions and contract terms.`}
+  schema={schemas} marketProviders={[market]}
+>
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[
+        { name: 'Deals', url: '/deals' },
+        { name: `${provider.name} Deals` },
+      ]} />
+
+      <!-- Hero -->
+      <div class="card reveal deal-conversion-hero premium-deal-profile finish-deal-hero" style="margin-bottom: var(--space-2xl); padding: var(--space-2xl); background: linear-gradient(135deg, var(--gray-900), var(--gray-800)); border: 1px solid var(--border);">
+        
+        <div class="deal-hero-layout flex items-center gap-lg flex-wrap">
+          <div class="deal-brand-logo" style="width:72px;height:72px;border-radius:var(--radius-lg);background:var(--gray-50);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            {provider.logo ? (
+              <img src={provider.logo} alt={provider.name} width="72" height="72" style="padding:8px;object-fit:contain;" />
+            ) : (
+              <span style="font-weight:800;font-size:var(--text-2xl);color:var(--text-tertiary);">{provider.name.charAt(0)}</span>
+            )}
+          </div>
+          <div class="deal-hero-copy" style="flex:1;">
+            <div class="badge badge-green" style="margin-bottom: var(--space-sm);">Published offers</div>
+            <h1 style="font-size: var(--text-3xl); margin-bottom: var(--space-xs); color: white;">
+              {provider.name} Deals & Promotions
+            </h1>
+            <p style="color: rgba(255,255,255,0.75); font-size: var(--text-lg);">
+              Plans from {formatPrice(minPrice)}/mo. {provider.startingPriceNote}
+            </p>
+          </div>
+          <div>
+            <a href="#deal-plans" class="btn btn-cta" style="font-size: var(--text-lg); padding: var(--space-md) var(--space-xl);">
+              View Plans
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offer eligibility -->
+      <div class="reveal finish-deal-eligibility" style="background: var(--brand-green); color: white; border-radius: var(--radius-lg); padding: var(--space-md) var(--space-xl); margin-bottom: var(--space-2xl); text-align: center; font-weight: 600;">
+        Compare current listed {provider.name} offers and select a plan to check your address.
+      </div>
+
+      <PartnerOfferNotice slug={provider.slug}/>
+      <!-- Featured Deals / Plans -->
+      <div id="deal-plans" class="reveal finish-deal-plans" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Plans & Current Pricing</h2>
+        <div class="grid grid-3">
+          {provider.plans.map((plan, i) => {
+            const savings = plan.price!=null&&plan.promoPrice!=null?plan.price-plan.promoPrice:0;
+            const isFeatured = false;
+            return (
+              <div class={`plan-card ${isFeatured ? 'plan-card--featured' : ''}`}>
+                {isFeatured && (
+                  <div style="display:flex;justify-content:center;margin-bottom:var(--space-sm);">
+                    <span class="badge badge-blue">Best Deal</span>
+                  </div>
+                )}
+                <div class="plan-name">{plan.name}</div>
+                <div class="plan-speed-block"><div class="plan-speed">{formatSpeed(plan.speed)}</div>
+                <div class="plan-speed-unit">download speed</div></div>
+                <div class="plan-rate-block"><div class="plan-price" style="margin-top: var(--space-md);">
+                  {formatPrice(plan.promoPrice)} <span>/mo</span>
+                </div>
+                {savings > 0 && (
+                  <div style="font-size:var(--text-xs);color:var(--brand-green);font-weight:600;margin-top:var(--space-xs);">
+                    Save ${savings}/mo · ${savings * 12}/yr
+                  </div>
+                )}
+                {savings > 0 && (
+                  <div class="plan-original-price">Reg. {formatPrice(plan.price)}/mo</div>
+                )}</div>
+                <div style="margin-top: var(--space-sm); font-size: var(--text-xs); color: var(--text-tertiary);">
+                  {plan.priceNote}<br/>{plan.contract} {plan.dataCap&&<>· {plan.dataCap}</>}
+                </div>
+                <ul class="plan-features">
+                  {plan.features.map(f => <li>{f}</li>)}
+                </ul>
+                <a href="#get-connected" class="btn btn-cta w-full" data-signup-provider={provider.slug} data-signup-plan={plan.name} style="margin-top: var(--space-lg);">
+                  Order Now
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Why Choose Us -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Why Get {provider.name} Through Us?</h2>
+        <div class="grid grid-3">
+          <div class="card text-center" style="padding: var(--space-xl);">
+            <div style="font-size:2rem;margin-bottom:var(--space-sm);">💵</div>
+            <h4>Advertised Promotions</h4>
+            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--text-secondary);">Compare the advertised monthly price, payment requirements and promotional terms.</p>
+          </div>
+          <div class="card text-center" style="padding: var(--space-xl);">
+            <div style="font-size:2rem;margin-bottom:var(--space-sm);">🎯</div>
+            <h4>Expert Guidance</h4>
+            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--text-secondary);">Our specialists know every {provider.name} plan inside out. We'll match you with the right plan for your household needs and budget.</p>
+          </div>
+          <div class="card text-center" style="padding: var(--space-xl);">
+            <div style="font-size:2rem;margin-bottom:var(--space-sm);">🚀</div>
+            <h4>Fast Setup</h4>
+            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--text-secondary);">We handle everything — from ordering to scheduling installation. Choose an installation date that works for your home.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pros & Cons -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Pros & Cons</h2>
+        <div class="pros-cons">
+          <div class="card">
+            <h4 style="color: var(--brand-green); margin-bottom: var(--space-md);">✓ Pros</h4>
+            <ul class="pros-list">
+              {provider.pros.map(p => <li>{p}</li>)}
+            </ul>
+          </div>
+          <div class="card">
+            <h4 style="color: var(--brand-red); margin-bottom: var(--space-md);">✕ Cons</h4>
+            <ul class="cons-list">
+              {provider.cons.map(c => <li>{c}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compare with Others -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Compare {provider.name} with Other Providers</h2>
+        <div class="grid grid-3 gap-md">
+          {related.map(c=><a href={c.path} class="card" style="padding:var(--space-md);text-decoration:none;"><strong>{c.name}</strong><p>Compare prices and plans →</p></a>)}
+        </div>
+      </div>
+
+      <!-- Related Resources -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Helpful Internet Resources</h2>
+        <div class="grid grid-3 gap-md">
+          <a href="/cheap-internet" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">💰</div>
+            <span style="font-weight:700;color:var(--text-primary);display:block;">Cheap Internet Plans</span>
+            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Find the most affordable internet options in your area</span>
+          </a>
+          <a href="/best-internet" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">🏆</div>
+            <span style="font-weight:700;color:var(--text-primary);display:block;">Best Internet Providers</span>
+            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Top-rated providers ranked by speed, price & reliability</span>
+          </a>
+          <a href="/affordable-internet" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">🤝</div>
+            <span style="font-weight:700;color:var(--text-primary);display:block;">Affordable Internet Programs</span>
+            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Government assistance and low-income internet options</span>
+          </a>
+          <a href="/no-contract-internet" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">🔓</div>
+            <span style="font-weight:700;color:var(--text-primary);display:block;">No-Contract Internet</span>
+            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Plans with zero commitments or early termination fees</span>
+          </a>
+          <a href="/bundles" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">📦</div>
+            <span style="font-weight:700;color:var(--text-primary);display:block;">Internet Bundles</span>
+            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Save more by bundling internet with TV and phone</span>
+          </a>
+          <a href="/speed-test" class="card" style="padding: var(--space-lg); text-decoration: none;">
+            <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">⚡</div>
+            <span style="font-weight:700;color:var(--text-primary);display:block;">Speed Test</span>
+            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Test your current internet speed and compare results</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">{provider.name} Deals FAQ</h2>
+        {faqs.map(faq => (
+          <div class="faq-item">
+            <button class="faq-question">{faq.question}</button>
+            <div class="faq-answer">
+              <div class="faq-answer-inner">{faq.answer}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </section>
+
+  <StickyCallBar text={`Get connected with ${provider.name}`} />
+</Base>

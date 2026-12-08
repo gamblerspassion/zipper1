@@ -1,0 +1,58 @@
+{
+  "source_commit": "9f8308c400151e32c6117f188a7eb5ef7cb981d0",
+  "routes": 30439,
+  "families": {
+    "city": 6125,
+    "neighborhood": 13742,
+    "zip": 2392,
+    "provider-city": 7947,
+    "provider-state": 158,
+    "state": 44,
+    "provider": 9,
+    "comparison": 22
+  },
+  "status": {
+    "REVIEW": 12086,
+    "STAGED": 18353
+  },
+  "holds": {
+    "COVERAGE_DISAGREEMENT": 2033,
+    "GIG_THRESHOLD_NOT_CORROBORATED": 1327,
+    "NEIGHBORHOOD_EVIDENCE_HOLD": 980,
+    "POLYGON_SCOPE_NOT_VALIDATED": 8418,
+    "PARENT_IDENTITY_REVIEW": 1313,
+    "CROSS_STATE_ZIP_REVIEW": 8,
+    "NO_POSITIVE_ZIP_EVIDENCE": 67
+  },
+  "legacy": 69803,
+  "legacy_dispositions": {
+    "PRESERVE_LEGACY_GEOGRAPHY_REVIEW": 20240,
+    "RETAIN_EXISTING_PATH_STAGED": 9708,
+    "RETAIN_EXISTING_PATH_REVIEW": 2829,
+    "PRESERVE_ZIP_LOOKUP_REVIEW": 28730,
+    "PRESERVE_TARGET_NEIGHBORHOOD_IDENTITY_REVIEW": 8037,
+    "PRESERVE_SUPPORTING_CONTENT_REVIEW": 259
+  },
+  "legacy_positive_clicks": 295,
+  "postal_records": 41209,
+  "postal_roles": {
+    "POSTAL_LOOKUP_ONLY": 7795,
+    "CITY_SECTION_OR_ZIP_LOOKUP": 2795,
+    "INDEPENDENT_ZIP_DETAIL": 3645,
+    "CITY_CONTENT_AND_ZIP_LOOKUP": 24056,
+    "NAMED_GEOGRAPHY_REVIEW_AND_ZIP_LOOKUP": 2918
+  },
+  "postal_destinations": 10891,
+  "named_conversion_qualified": 2096,
+  "named_conversion_qualified_with_area": 1359,
+  "legacy_unmatched_qualifying_neighborhoods": 2773,
+  "original_templates": 58,
+  "static_template_paths": 44,
+  "automatic_redirects": 0,
+  "release_authorized": false,
+  "sha256": {
+    "legacy-dispositions.json.gz": "6646203658da2e4a11830fc1fcabb18db327efce4913ca9fddcf9ad979919cf6",
+    "postal-roles.json.gz": "e3448635c36f5d61cf998443407faf477f14c406b944d3a3f67ff89b80e3c606",
+    "route-manifest.json.gz": "e0009d9be11e3de95c35a5e09d13a1ae0f3faf72eac501f351a0ca2d560e7aff"
+  }
+}

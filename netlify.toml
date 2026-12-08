@@ -1,21 +1,10 @@
 [build]
-  command = "bash .release-transfer/build.sh"
-  publish = "release/dist"
+  command = "npm run build"
+  publish = "dist"
   functions = "netlify/functions"
-  [build.environment]
-    NODE_VERSION = "22"
-    NODE_OPTIONS = "--max-old-space-size=4096"
-
-
-# Do not add a self-redirect catchall: unknown routes must return the normal 404.
-# The release build generates the approved historical redirects separately.
-
-# Production uses the approved publication ledger automatically; previews stay noindex.
-[context.production.environment]
-  I4A_RELEASE_AUTHORIZED = "true"
-
-[context.deploy-preview.environment]
+[build.environment]
+  NODE_VERSION = "22"
+  NODE_OPTIONS = "--max-old-space-size=4096"
   I4A_RELEASE_AUTHORIZED = "false"
-
-[context.branch-deploy.environment]
-  I4A_RELEASE_AUTHORIZED = "false"
+  HIM_RELEASE_AUTHORIZED = "false"
+  HIM_ORDER_SUBMISSION_ENABLED = "false"

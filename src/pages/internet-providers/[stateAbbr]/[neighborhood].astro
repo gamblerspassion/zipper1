@@ -1,0 +1,264 @@
+---
+import Base from '@layouts/Base.astro';
+import AreaBroadbandReport from '@components/AreaBroadbandReport.astro';
+import GeographicZipOffers from '@components/GeographicZipOffers.astro';
+import LocalShoppingHero from '@components/LocalShoppingHero.astro';
+import LocalBroadbandSnapshot from '@components/LocalBroadbandSnapshot.astro';
+import SupplementalShopping from '@components/SupplementalShopping.astro';
+import {getSupplementalMarket} from '@lib/supplemental-market.mjs';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ProviderCard from '@components/ProviderCard.astro';
+import AdditionalProviderCards from '@components/AdditionalProviderCards.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import HouseholdSpeedGuide from '@components/HouseholdSpeedGuide.astro';
+import SearchBar from '@components/SearchBar.astro';
+import GeographicMarketComparison from '@components/GeographicMarketComparison.astro';
+import GeographicMarketGuide from '@components/GeographicMarketGuide.astro';
+import {listTemplatePaths} from '@lib/template-market.mjs';
+import {marketContext} from '@lib/market-context.mjs';
+import {formatMarketPrice as price,formatMarketSpeed as speed} from '@lib/market-view.mjs';
+import {generateBreadcrumbSchema,generateFAQSchema} from '@lib/utils';
+export function getStaticPaths(){return listTemplatePaths('neighborhood').map(path=>{const parts=path.split('/');return {params:{stateAbbr:parts.at(-2),neighborhood:parts.at(-1)},props:{path}};});}
+const {path}=Astro.props;
+const context=marketContext(path);
+if(!context)throw Error('Missing reconciled market: '+path);
+const {m:market,summary,stateName,name,label,zips,faqs,cityParent,statePath}=context;
+const supplemental=getSupplementalMarket(market.zipCodes);
+const meta={h1Prefix:'Internet Providers in',title:'Internet Providers in '+label+' | Compare Plans',description:'Compare '+market.providers.map((p:any)=>p.name).join(', ')+' internet options in '+label+'. Check ZIP-area service, plan terms and address availability.'};
+const crumbs=[{name:'Internet Providers',url:'/providers'},...(market.family!=='state'?[{name:stateName,url:statePath}]:[]),...(cityParent?[{name:cityParent.label,url:cityParent.path}]:[]),{name:label}];
+const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com'},...crumbs.map((c:any)=>({name:c.name,url:'https://internet-4-all.com'+(c.url||path)}))]),generateFAQSchema(faqs)];
+---
+<Base
+  noSuffix
+  title={meta.title}
+  description={meta.description}
+  schema={schemas}
+  marketProviders={market.providers}
+  supplementalProviders={supplemental}
+>
+<StickyCallBar text={"Compare internet options in "+name}/>
+
+<section class="section local-landing" style="padding-top:var(--space-xl);">
+<div class="container">
+
+  
+
+  <Breadcrumb items={crumbs} />
+
+  <LocalShoppingHero path={path} providers={market.providers} location={label} count={market.providers.length+supplemental.length} scope={"Explore providers in nearby ZIP areas. Confirm service at your street address."}/>
+
+  <GeographicZipOffers zips={market.zipCodes} name={name} state={market.state} stateName={stateName}>
+  <div id="static-providers" class="reveal" style="margin-bottom:var(--space-2xl)"><div class="local-offers-heading"><h2>Compare internet plans</h2><span>{market.providers.length} wired partner options</span></div><p class="local-offers-note">{context.scope} Offers vary by address.</p><div class="flex flex-col gap-md">{market.providers.map((p:any)=><ProviderCard anchorId={`local-provider-${p.slug}`} marketProvider={p} />)}</div>{market.providers.length===0&&<div class="card"><p>No matching partner options appear in these records. Other providers may serve this address.</p><a href="#get-connected" class="btn btn-cta">Request help</a></div>}</div>
+  <SupplementalShopping options={supplemental}/>
+  <AdditionalProviderCards zips={market.zipCodes} location={label} active={[...market.providers,...supplemental].map(p=>p.slug)}/>
+  </GeographicZipOffers>
+  <LocalBroadbandSnapshot path={path} providers={market.providers}/>
+  <nav class="local-guide-nav" aria-label="On this page"><a href="#local-offer-entry">Providers</a><a href="#compare">Compare</a><a href="#plans">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
+  <div class="card reveal" style="margin-bottom:var(--space-2xl);padding:var(--space-xl)"><div class="stats-bar"><div class="stat-item"><div class="stat-value">{market.providers.length}</div><div class="stat-label">Wired partner options</div></div><div class="stat-item"><div class="stat-value">{speed(summary.highest)}</div><div class="stat-label">Highest listed tier</div></div><div class="stat-item"><div class="stat-value">{price(summary.lowest)}</div><div class="stat-label">Lowest listed rate</div></div><div class="stat-item"><div class="stat-value">{context.fiber.length}</div><div class="stat-label">Fiber options</div></div></div></div>
+  <GeographicMarketComparison context={context}/>
+  <HouseholdSpeedGuide name={name}/>
+<div class="grid grid-2" style="gap:var(--space-lg);margin-bottom:var(--space-2xl)"><div class="card"><h2>Budget guide for {name}</h2><p>Compare the listed monthly rate to the total ongoing cost. {summary.cheapest?`${summary.cheapest.name} has a listed rate of ${price(summary.lowest)} where eligible.`:'Check the actual address for a price.'} Ask about equipment, installation and any discount requirements.</p><p>Choose an appropriate speed rather than the most expensive tier. If the price is a promotion, ask when it changes and what the regular charge will be.</p></div><div class="card"><h2>Moving to {name}? Internet checklist</h2><ol><li>Confirm your service ZIP and full address.</li><li>Ask your landlord or property manager about wiring.</li><li>Compare provider plans and equipment.</li><li>Schedule installation around your move.</li><li>Test your new connection before canceling an existing plan.</li></ol></div></div>
+  <AreaBroadbandReport path={path} statePath={statePath} stateName={stateName}/>
+  <GeographicMarketGuide context={context}/>
+  <!-- Broadband Glossary -->
+  <div class="reveal" style="margin-bottom:var(--space-2xl);">
+    <details style="border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-secondary);padding:var(--space-lg);">
+      <summary style="font-weight:700;font-size:var(--text-md);cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--space-sm);">
+        <span>📖</span> Broadband Glossary — Key Terms Explained
+      </summary>
+      <dl style="margin-top:var(--space-md);display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-sm) var(--space-xl);">
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Mbps</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Megabits per second — the standard unit for measuring internet speed. 100 Mbps handles HD streaming on 3–4 devices.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Gbps</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Gigabits per second — 1 Gbps = 1,000 Mbps. Gig-speed plans are ideal for large households or home offices with heavy upload needs.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Fiber Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Uses light pulses through glass cables. Can support high download and upload speeds; actual plan specifications vary.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Cable Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Delivered over coaxial TV lines. Fast downloads, widely available — upload speeds are slower than fiber.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">DSL</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Digital Subscriber Line — uses existing phone lines. Reliable and widely available but slower than fiber/cable.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">5G Home Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Fixed wireless access using 5G towers. No line required — quick self-install. Speeds vary by distance from tower.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Satellite Internet</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Delivered from satellites in orbit. Availability and latency vary by satellite system and location.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Latency</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">The delay in ms before data transfer begins. Low latency (&lt;20ms) is critical for gaming and video calls; high latency (&gt;100ms) causes lag.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Bandwidth</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">The maximum data capacity of your connection. Higher bandwidth = more devices streaming simultaneously without slowdowns.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Data Cap</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">A monthly limit on how much data you can use. Exceeding it may slow your speeds or result in overage charges.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">Symmetric Speeds</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">When upload and download speeds are equal. Some fiber plans offer symmetric speeds — important for video calls and cloud backup.</dd></div>
+        <div><dt style="font-weight:700;font-size:var(--text-sm);">ISP</dt><dd style="font-size:var(--text-sm);color:var(--text-secondary);margin:0;">Internet Service Provider — the company that sells your internet connection (e.g., Xfinity, AT&amp;T, Spectrum).</dd></div>
+      </dl>
+    </details>
+  </div>
+
+  <div id="faq" class="reveal" style="margin-bottom:var(--space-2xl)"><h2>Frequently asked questions — internet in {label}</h2>{faqs.map((faq:any)=><details class="faq-item"><summary class="faq-question">{faq.question}</summary><div class="faq-answer"><div class="faq-answer-inner">{faq.answer}</div></div></details>)}</div>
+  <div class="reveal" style="margin-bottom:var(--space-2xl)"><div class="card" style="padding:var(--space-xl)"><h2>Ready to get connected in {name}?</h2><p>Request help confirming service at your address, plan conditions and installation timing.</p><a href="#get-connected" class="btn btn-cta btn-lg">Get connected</a> <a href="/check-availability" class="btn btn-secondary">Check another ZIP</a></div></div>
+  <div class="reveal" style="margin-bottom:var(--space-2xl)"><p class="text-sm"><strong>About these listings:</strong> We show wired internet partners with reported ZIP-area service and additional wireless or satellite options for address checks. We may receive compensation when customers order through us. Other providers may serve your home. Prices and service vary by address. <a href="/methodology">Learn how we compare options</a>.</p></div>
+</div></section>
+<style>
+  .nh-hero-wrap {
+    position: relative;
+    border-radius: calc(var(--radius-lg) + 8px);
+    overflow: hidden;
+    border: 1px solid rgba(0, 82, 255, 0.16);
+    background:
+      radial-gradient(120% 120% at 0% 0%, rgba(0, 82, 255, 0.12) 0%, rgba(0, 82, 255, 0.04) 32%, rgba(0, 82, 255, 0) 70%),
+      radial-gradient(100% 90% at 100% 0%, rgba(0, 213, 132, 0.12) 0%, rgba(0, 213, 132, 0.04) 35%, rgba(0, 213, 132, 0) 74%),
+      var(--surface-primary);
+    box-shadow: 0 12px 40px rgba(7, 18, 38, 0.08);
+  }
+
+  .nh-hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.9fr;
+    gap: var(--space-xl);
+    padding: var(--space-xl);
+  }
+
+  .nh-hero-main {
+    position: relative;
+    z-index: 1;
+  }
+
+  .nh-hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+  }
+
+  .nh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.85);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-secondary);
+    backdrop-filter: blur(4px);
+  }
+
+  .nh-pill-confirmed {
+    border-color: rgba(0, 213, 132, 0.32);
+    color: var(--text-primary);
+    background: rgba(0, 213, 132, 0.1);
+  }
+
+  .nh-hero-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.08;
+    margin-bottom: var(--space-md);
+    letter-spacing: -0.01em;
+  }
+
+  .nh-hero-brief {
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    color: var(--text-secondary);
+    max-width: 760px;
+    line-height: 1.75;
+    margin-bottom: var(--space-md);
+  }
+
+  .nh-key-takeaway {
+    margin-top: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(0, 82, 255, 0.2);
+    background: linear-gradient(135deg, rgba(0, 82, 255, 0.06), rgba(0, 213, 132, 0.03));
+    font-size: var(--text-sm);
+    line-height: 1.8;
+    color: var(--text-primary);
+  }
+
+  .nh-hero-side {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(0, 82, 255, 0.2);
+    background: rgba(255, 255, 255, 0.86);
+    padding: var(--space-lg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .nh-side-title {
+    margin: 0 0 var(--space-md) 0;
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+  }
+
+  .nh-snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .nh-kpi {
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-primary);
+    opacity: 0;
+    transform: translateY(8px);
+    animation: nhKpiIn 520ms ease forwards;
+  }
+
+  .nh-kpi:nth-child(1) { animation-delay: 80ms; }
+  .nh-kpi:nth-child(2) { animation-delay: 140ms; }
+  .nh-kpi:nth-child(3) { animation-delay: 200ms; }
+  .nh-kpi:nth-child(4) { animation-delay: 260ms; }
+
+  @keyframes nhKpiIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .nh-kpi-label {
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .nh-kpi-value {
+    font-size: var(--text-base);
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .nh-side-note {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.75;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 1024px) {
+    .nh-hero-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-lg);
+    }
+
+    .nh-hero-side {
+      max-width: 680px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .nh-hero-grid {
+      padding: var(--space-lg);
+    }
+
+    .nh-snapshot-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .nh-hero-title {
+      line-height: 1.12;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nh-kpi {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+</Base>

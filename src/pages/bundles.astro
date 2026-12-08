@@ -1,0 +1,187 @@
+---
+import SearchBar from "@components/SearchBar.astro";
+import CommerceGraphic from "@components/CommerceGraphic.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getAllProviders, getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed } from '@lib/providers';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+import type { Provider } from '@lib/providers';
+
+const year = new Date().getFullYear();
+const month = new Date().toLocaleString('en-US', { month: 'long' });
+
+
+import {nationalProviders} from '@lib/national-market.mjs';
+const markets=nationalProviders();
+const bundleProviders=getAllProviders().filter(p=>markets.find(m=>m.slug===p.slug)?.bundles.length);
+const bundleDeals=markets.flatMap(p=>p.bundles.map(b=>({provider:p.name,slug:p.slug,bundle:b.headline,price:formatPrice(p.startingPrice)+'/mo internet',conditions:b.conditions,speed:formatSpeed(Math.max(...p.offers.map(o=>o.downloadMbps)))})));
+const faqs=[{"question":"What bundle offers can I compare?","answer":"Compare published internet and mobile or other service promotions from the providers below. The individual offer conditions explain eligibility and discounts."},{"question":"How do I compare internet plans?","answer":"Search your ZIP, compare the advertised prices, speed tiers and promotion conditions, and select your preferred plan to get connected."},{"question":"How do I choose a speed?","answer":"Consider simultaneous streaming, video calls and downloads. Compare a plan that fits your household rather than paying for capacity you will not use."},{"question":"What is included in the price?","answer":"Review the offer conditions, discounts, equipment, installation and ongoing rate for the selected plan."},{"question":"How do I get connected?","answer":"Choose your preferred provider and plan and complete our service request. Our team can help arrange service at your address."}];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'Internet & TV Bundles', url: 'https://internet-4-all.com/bundles' },
+  ]),
+  generateFAQSchema(faqs),
+];
+---
+<Base
+  title={`Cable & Internet Bundle Plans — TV + Internet Deals (${year})`}
+  description="Compare published internet bundle offers, mobile discounts and provider conditions. Choose an internet plan and request service."
+  schema={schemas} marketProviders={markets}
+>
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'Internet & TV Bundles' }]} />
+
+      <!-- Hero -->
+      <div class="commerce-hero budget-hero reveal" style="margin-bottom:var(--space-2xl)"><div class="commerce-copy">
+        
+        <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
+          Cable & Internet <span class="gradient-text">Bundle Deals</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 680px; margin-inline: auto;">
+          Explore {bundleDeals.length} published bundle offers from our wired partner providers, including internet and mobile discounts. Compare the conditions before choosing.
+          Compare the full monthly cost of bundled and separate services.
+        </p>
+        <a href="#get-connected" class="btn btn-cta mt-xl" style="font-size: var(--text-lg);">
+          Request Bundle Information
+        </a>
+      <div class="commerce-search"><SearchBar placeholder="Enter service ZIP" actionLabel="Search Plans" exactShopping/></div></div><CommerceGraphic kind="price"/></div>
+
+      <!-- Bundle Comparison Table -->
+      <div class="card reveal" style="margin-bottom: var(--space-3xl); overflow: hidden;">
+        <div style="padding: var(--space-xl) var(--space-xl) var(--space-md);">
+          <h2>Best Internet & TV Bundles</h2>
+          <p class="text-secondary">Top bundle deals sorted by value. Pricing is promotional and may increase after the first year.</p>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="comparison-table" style="width:100%;">
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Bundle</th>
+                <th>Price</th>
+                <th>Offer conditions</th>
+                <th>Speed</th>
+                <th>Provider guide</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {bundleDeals.map(deal => (
+                <tr>
+                  <td style="font-weight:600;">{deal.provider}</td>
+                  <td>{deal.bundle}</td>
+                  <td style="font-weight:700;color:var(--brand-green);">{deal.price}</td>
+                  <td style="color:var(--brand-green);">{deal.conditions}</td>
+                  <td>{deal.speed}</td>
+                  <td><a href={`/provider/${deal.slug}`}>Offer details</a></td>
+                  <td>
+                    <a href="#get-connected" class="btn btn-cta" data-signup-provider={deal.slug} style="font-size:var(--text-xs);padding:var(--space-xs) var(--space-sm);">Order Now</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bundle vs Cord Cutting -->
+      <div class="card reveal" style="margin-bottom: var(--space-3xl); padding: var(--space-2xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Bundle vs. Cord Cutting: Illustrative Cost Comparison</h2>
+        <div class="grid grid-2" style="gap: var(--space-2xl);">
+          <div>
+            <h3 style="color: var(--brand-blue); margin-bottom: var(--space-md);">Traditional Bundle</h3>
+            <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:var(--space-sm);">
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>Internet (300 Mbps)</span><span style="font-weight:600;">$50/mo</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>Cable TV (125+ channels)</span><span style="font-weight:600;">$65/mo</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>DVR + Equipment</span><span style="font-weight:600;">$15/mo</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>Bundle discount</span><span style="font-weight:600;color:var(--brand-green);">-$20/mo</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-md);background:var(--brand-blue);color:white;border-radius:var(--radius-sm);font-weight:700;">
+                <span>Total</span><span>$110/mo</span>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="color: var(--brand-green); margin-bottom: var(--space-md);">Cord Cutting</h3>
+            <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:var(--space-sm);">
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>Internet (300 Mbps)</span><span style="font-weight:600;">$50/mo</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>Netflix (Standard)</span><span style="font-weight:600;">$15/mo</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>YouTube TV (live sports)</span><span style="font-weight:600;">$73/mo</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-sm);background:var(--gray-50);border-radius:var(--radius-sm);">
+                <span>No equipment fees</span><span style="font-weight:600;color:var(--brand-green);">$0</span>
+              </li>
+              <li style="display:flex;justify-content:space-between;padding:var(--space-md);background:var(--brand-green);color:white;border-radius:var(--radius-sm);font-weight:700;">
+                <span>Total (with live TV)</span><span>$138/mo</span>
+              </li>
+            </ul>
+            <p style="font-size:var(--text-xs);color:var(--text-tertiary);margin-top:var(--space-sm);">Illustrative arithmetic only, not current provider or streaming service quotes. Compare your actual bills and available offers.</p>
+          </div>
+        </div>
+        <div class="text-center mt-xl">
+          <p style="font-weight:600;margin-bottom:var(--space-md);">Not sure which is right for you?</p>
+          <a href="#get-connected" class="btn btn-cta">
+            Get Personalized Bundle Advice
+          </a>
+        </div>
+      </div>
+
+      <!-- Bundle Provider Details -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Bundle-Friendly Providers</h2>
+        <div class="grid grid-2">
+          {bundleProviders.slice(0, 8).map(p => (
+            <div class="card" style={`padding: var(--space-xl); ${!p.isPartner ? 'opacity:0.85;' : ''}`}>
+              <div class="flex items-center gap-md" style="margin-bottom: var(--space-md);">
+                <div style="width:48px;height:48px;border-radius:var(--radius-md);background:var(--gray-100);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                  {p.logo ? <img src={p.logo} alt={p.name} width="48" height="48" style="padding:4px;object-fit:contain;" /> : <span style="font-weight:800;color:var(--text-tertiary);">{p.name.charAt(0)}</span>}
+                </div>
+                <div style="flex:1;">
+                  <h3 style="margin-bottom:0;font-size:var(--text-lg);">
+                    {p.name}
+                    {p.isPartner && <span class="badge badge-green" style="font-size:0.65rem;margin-left:var(--space-xs);">RECOMMENDED</span>}
+                  </h3>
+                  <span class="text-secondary" style="font-size:var(--text-sm);">{p.types.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(', ')} • From {formatPrice(getMinPrice(p))}/mo</span>
+                </div>
+              </div>
+              <p class="text-secondary" style="font-size:var(--text-sm);margin-bottom:var(--space-md);">{p.description}</p>
+              <div class="flex gap-sm">
+                <a href="#get-connected" class="btn btn-cta" style="flex:1;font-size:var(--text-sm);">Ask About Bundles</a>
+                <a href={`/provider/${p.slug}`} class="btn btn-secondary" style="font-size:var(--text-sm);">Details</a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-xl);">Frequently Asked Questions</h2>
+        {faqs.map(faq => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+
+    </div>
+  </section>
+  <StickyCallBar text="Save on internet & TV bundles — sign up for free help" />
+</Base>

@@ -1,0 +1,220 @@
+---
+import '@styles/global.css';
+import '@styles/conversion-refinement.css';
+import '@styles/premium-shell.css';
+import '@styles/premium-shopping.css';
+import '@styles/premium-commerce.css';
+import '@styles/marketplace-redesign.css';
+import '@styles/final-conversion.css';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import ConversionBoost from '@components/ConversionBoost.astro';
+import SignUpForm from '@components/SignUpForm.astro';
+import { generateWebsiteSchema, generateOrganizationSchema } from '@lib/utils';
+import { internet4AllMetadata } from '@lib/i4a-metadata.mjs';
+import { canonicalFor, isIndexable, SITE } from '@lib/seo-publication.mjs';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  noSuffix?: boolean;
+  schema?: Record<string, any> | Record<string, any>[];
+  marketProviders?: any[];
+  supplementalProviders?: any[];
+  serviceZip?: string;
+}
+
+const {
+  title: originalTitle,
+  description: originalDescription = 'Compare home internet partner plans in your ZIP. Check advertised pricing, speeds, offer terms and service at your address.',
+  canonical,
+  ogImage = '/OG-Image.png',
+  noindex = false,
+  noSuffix = true,
+  schema,
+  marketProviders,
+  supplementalProviders,
+  serviceZip,
+} = Astro.props;
+
+const {title,description}=internet4AllMetadata(Astro.url.pathname,{title:originalTitle,description:originalDescription});
+const designPath = Astro.url.pathname.replace(/\/$/,'') || '/';
+const specializedDesign = /^\/(compare)(\/|$)/.test(designPath) ? 'compare' : /^\/deals(\/|$)/.test(designPath) ? 'deals' : /^\/coverage-map(\/|$)/.test(designPath) ? 'coverage' : /^\/speed-test(\/|$)/.test(designPath) ? 'speed' : /^\/bill-analyzer(\/|$)/.test(designPath) ? 'bill' : /^\/quiz(\/|$)/.test(designPath) ? 'quiz' : /^\/(blog|resources|methodology|internet-monopoly-report|internet-affordability-index|about|privacy|terms|contact|why-us)(\/|$)/.test(designPath) ? 'editorial' : /^\/(cheap-internet|affordable-internet|low-income-internet)(\/|$)/.test(designPath) ? 'budget' : /^\/(internet-types|internet-for|switch|best-internet|home-internet|business-internet|broadband-internet|fastest-internet|high-speed-internet|no-contract-internet|wireless-internet|bundles|cable-tv|internet-and-phone|movers|bill-shock|disconnected-internet)(\/|$)/.test(designPath) ? 'guide' : undefined;
+const siteName = 'Internet 4 ALL';
+const fullTitle = noSuffix || title === siteName ? title : `${title} | ${siteName}`;
+const canonicalUrl = canonicalFor(Astro.url.pathname);
+if(canonical && new URL(canonical,SITE).href!==canonicalUrl) throw Error('Conflicting canonical for '+Astro.url.pathname);
+const releaseAuthorized=process.env.I4A_RELEASE_AUTHORIZED==='true';
+const indexable=!noindex&&isIndexable(Astro.url.pathname);
+const robots=releaseAuthorized?(indexable?'index, follow':'noindex, follow'):'noindex, nofollow';
+const schemas = schema
+  ? (Array.isArray(schema) ? [generateWebsiteSchema(), generateOrganizationSchema(), ...schema] : [generateWebsiteSchema(), generateOrganizationSchema(), schema])
+  : [generateWebsiteSchema(), generateOrganizationSchema()];
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content={description} />
+  <title>{fullTitle}</title>
+
+  <link rel="canonical" href={canonicalUrl} />
+
+  <!-- Favicons / App Icons -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta name="robots" content={robots} />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:site_name" content={siteName} />
+  <meta property="og:image" content={new URL(ogImage, Astro.site).toString()} />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+
+  <!-- Preload fonts — non-blocking to avoid render-blocking LCP penalty -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
+
+  <!-- Analytics disabled until independent Home Internet Match configuration is approved. -->
+
+  <script>
+    import { installProviderLogoFallback } from '@lib/client/provider-logo-fallback.mjs';
+    import { LOGO_DEV_PUBLISHABLE_KEY } from '@lib/provider-branding.mjs';
+    installProviderLogoFallback(document, LOGO_DEV_PUBLISHABLE_KEY);
+  </script>
+
+  <!-- JSON-LD Schema -->
+  {schemas.map(s => (
+    <script type="application/ld+json" set:html={JSON.stringify(s).replace(/<\//g, '<\/')} />
+  ))}
+</head>
+<body id="i4a-marketplace" data-specialized-design={specializedDesign} data-conversion-rebuild={["/compare","/deals","/coverage-map","/bill-analyzer","/quiz","/blog","/cheap-internet","/home-internet"].includes(designPath) ? designPath.slice(1) : undefined}>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <!-- Page transition loader -->
+  <div id="page-loader" class="pl-overlay" aria-hidden="true">
+    <div class="pl-content">
+      <div class="pl-spinner">
+        <div class="pl-ring"></div>
+        <div class="pl-ring pl-ring-2"></div>
+        <div class="pl-dot"></div>
+      </div>
+      <p class="pl-text" id="pl-text">Finding providers…</p>
+    </div>
+  </div>
+  <style>
+    .skip-link{position:absolute;top:-100%;left:var(--space-md);z-index:100000;padding:var(--space-sm) var(--space-md);background:var(--brand-blue);color:#fff;border-radius:var(--radius-md);font-weight:700;text-decoration:none}
+    .skip-link:focus{top:var(--space-md)}
+    .pl-overlay{position:fixed;inset:0;z-index:99999;background:rgba(10,15,30,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease}
+    .pl-overlay.active{opacity:1;pointer-events:auto}
+    .pl-content{display:flex;flex-direction:column;align-items:center;gap:20px}
+    .pl-spinner{position:relative;width:72px;height:72px}
+    .pl-ring{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--primary,#0052ff);animation:plSpin 1s cubic-bezier(.6,.15,.35,.85) infinite}
+    .pl-ring-2{inset:8px;border-top-color:var(--accent,#00c2ff);animation-duration:1.4s;animation-direction:reverse}
+    .pl-dot{position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--primary,#0052ff);border-radius:50%;animation:plPulse 1s ease-in-out infinite}
+    .pl-text{color:#e0e4ee;font-family:var(--font-body,'Inter',sans-serif);font-size:.95rem;font-weight:500;letter-spacing:.02em;margin:0}
+    @keyframes plSpin{to{transform:rotate(360deg)}}
+    @keyframes plPulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  </style>
+
+  <Header />
+  <main id="main-content">
+    <slot />
+  </main>
+  <Footer />
+  <ConversionBoost />
+  <SignUpForm marketProviders={marketProviders} supplementalProviders={supplementalProviders} serviceZip={serviceZip} />
+
+  <!-- Sticky CTA bar logic -->
+  <script>
+    const stickyCta = document.querySelector('.sticky-cta');
+    if (stickyCta) {
+      const updateSticky = () => {
+        const visible = (window.scrollY > 400 || Boolean(document.getElementById('ps-root')?.dataset.selectedZip)) && !document.getElementById('signup-modal')?.classList.contains('open');
+        stickyCta.classList.toggle('visible', visible);
+        document.body.classList.toggle('has-sticky-shopping-bar', visible);
+      };
+      window.addEventListener('scroll', updateSticky, { passive: true });
+      const modal = document.getElementById('signup-modal');
+      if(modal)new MutationObserver(updateSticky).observe(modal,{attributes:true,attributeFilter:['class']});
+      window.addEventListener('ps:results',updateSticky);
+      updateSticky();
+    }
+  </script>
+
+  <!-- FAQ accordion -->
+  <script>
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        if (item) item.classList.toggle('open');
+      });
+    });
+  </script>
+
+  <!-- Analytics Event Tracking -->
+  <script>
+    // Track CTA clicks with data-event attributes
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-event]');
+      if (target) {
+        const eventName = target.getAttribute('data-event');
+        const eventCategory = target.getAttribute('data-event-category') || 'engagement';
+        const eventLabel = target.getAttribute('data-event-label') || '';
+
+        // Send to Google Analytics (if gtag is available)
+        if (typeof gtag !== 'undefined') {
+          gtag('event', eventName, {
+            'event_category': eventCategory,
+            'event_label': eventLabel
+          });
+        }
+
+      }
+    });
+
+    // Completed order events are emitted only by the receiver-aware form handler.
+  </script>
+
+  <!-- Page transition loader logic -->
+  <script>
+    window.showPageLoader = function(msg) {
+      const el = document.getElementById('page-loader');
+      const txt = document.getElementById('pl-text');
+      if (!el) return;
+      if (txt && msg) txt.textContent = msg;
+      el.classList.add('active');
+      el.setAttribute('aria-hidden', 'false');
+    };
+    // Auto-hide on page load (back/forward cache)
+    window.addEventListener('pageshow', () => {
+      const el = document.getElementById('page-loader');
+      if (el) { el.classList.remove('active'); el.setAttribute('aria-hidden', 'true'); }
+    });
+  </script>
+  <script>
+    const mobileDisclosures = window.matchMedia('(max-width: 600px)');
+    const syncDisclosures = () => document.querySelectorAll<HTMLDetailsElement>('details[data-mobile-collapse]').forEach(el => { el.open = !mobileDisclosures.matches; });
+    syncDisclosures(); mobileDisclosures.addEventListener('change', syncDisclosures);
+  </script>
+</body>
+</html>

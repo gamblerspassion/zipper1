@@ -1,0 +1,69 @@
+---
+import {postalShoppingUrl} from '@lib/geographic-scope.mjs';
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import SearchBar from '@components/SearchBar.astro';
+import choiceReport from '@data/research/reported-network-choices.json';
+import {homeStateDirectory} from '@lib/homepage-shopping.mjs';
+import {stateNames} from '@lib/providers';
+import {generateBreadcrumbSchema,generateFAQSchema} from '@lib/utils';
+import {listZipCodes,getZipMarket} from '@lib/commercial-market.mjs';
+import {summarizeZipChoices} from '@lib/local-editorial.mjs';
+const {national,states}=summarizeZipChoices(listZipCodes().map(getZipMarket));
+const statePaths=new Map(homeStateDirectory().map(r=>[r.abbr,r.path]));
+const study=choiceReport.national;
+const monthYear=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const fmt=n=>n.toLocaleString('en-US');
+const faqs=[
+ {question:'Does one partner in a ZIP mean there is an internet monopoly?',answer:'No. Our data covers participating wired shopping programs. Other wired, wireless and satellite providers may also serve your home, and ZIP-level reports do not establish service at an individual address.'},
+ {question:'How can I find all available internet providers?',answer:'Use the FCC National Broadband Map to research reported fixed internet providers at your service address, then confirm actual order availability and plan terms directly.'},
+ {question:'What if there is no partner listed in my ZIP?',answer:'A missing partner report is not evidence that your address lacks broadband. Check the FCC map and contact providers directly.'}
+];
+const schema=[generateBreadcrumbSchema([{name:'Home',url:'https://internet-4-all.com/'},{name:'Internet Monopoly Report',url:'https://internet-4-all.com/internet-monopoly-report'}]),generateFAQSchema(faqs)];
+---
+import {postalShoppingUrl} from '@lib/geographic-scope.mjs';
+<Base title="Internet Provider Choice Report | ZIP-area Network Options" description="Explore reported wired partner choices by ZIP area and state, learn how to identify genuine internet monopolies, and verify options at your address." schema={schema}>
+<StickyCallBar text="Compare internet options at your service address"/>
+<section class="section finish-report"><div class="container">
+<Breadcrumb items={[{name:'Internet Monopoly Report'}]}/>
+<div class="research-title finish-report-lead"><div class="report-intro"><span class="badge">Network choice research</span><h1>The Internet Monopoly Report</h1>
+<p class="text-secondary">Where internet shopping choices are limited — {monthYear} edition</p>
+<p>Having only one broadband option can make it difficult to compare prices, upload speeds and service terms. This report distinguishes the reported network footprint from the choices in our wired partner shopping inventory. Neither dataset is a census of options at a specific home or a finding of monopoly power.</p><a class="btn btn-primary" href="/check-availability/">Compare internet at your home</a></div><aside class="report-feature"><span class="report-kicker">December 2025 network research</span><strong>{fmt(study.multiple)}</strong><p>ZIP areas with two or more qualifying fiber or cable reporting identities</p><div class="report-meter report-meter-multi" aria-hidden="true"><i style={`width:${study.multiple/study.direct*100}%`}></i><i style={`width:${study.one/study.direct*100}%`}></i><i style={`width:${study.none/study.direct*100}%`}></i></div><div class="report-legend"><span>2+ identities</span><span>1 identity</span><span>None meeting threshold</span></div></aside></div>
+<div class="grid grid-3 report-stat-row" style="margin:var(--space-lg) 0;">
+{[{n:national.none,label:'ZIP areas with no listed partner'},{n:national.one,label:'ZIP areas with one listed partner'},{n:national.multiple,label:'ZIP areas with multiple listed partners'}].map(s=><div class="card" style="padding:var(--space-lg);"><h2>{fmt(s.n)}</h2><p>{s.label}</p></div>)}
+</div>
+<p>Inventory: {fmt(national.total)} ZIP records. A network reporting service in a ZIP area may not serve every address. Multiple networks in one ZIP need not overlap at the same home.</p>
+<SearchBar exactShopping placeholder="Enter your service ZIP"/><p><a href="/check-availability/">Check availability at your street address</a></p>
+</div></section>
+<section class="section finish-report"><div class="container">
+<h2>Reported network choices beyond our partner inventory</h2>
+<p>December 2025 FCC-derived research: a qualifying fiber or cable reporting identity has reports for at least 25% of the ZIP-area source locations. We count distinct reporting identities, not retail brands or corporate groups, and never add separate footprints together.</p>
+<div class="choice-stats report-stat-row">{[{n:study.none,label:'No qualifying fiber or cable identity'},{n:study.one,label:'One qualifying fiber or cable identity'},{n:study.multiple,label:'Two or more qualifying fiber or cable identities'}].map(row=><article class="card"><strong>{fmt(row.n)}</strong><p>{row.label}</p></article>)}</div>
+<p>{fmt(study.direct)} ZIP areas have direct observations; {fmt(study.unknown)} other ZIP records do not. Among areas with one qualifying wired reporting identity, {fmt(study.oneWithWireless)} have a separate fixed-wireless reporting identity meeting the same 25% threshold. These observations do not establish that two networks serve the same home or that a ZIP with no qualifying report lacks service.</p>
+<h3>State network reporting comparison</h3>
+<div class="choice-table"><table class="compare-table"><thead><tr><th>State</th><th>Direct ZIPs</th><th>None meeting threshold</th><th>One identity</th><th>Two or more</th><th>No direct observations</th></tr></thead><tbody>{choiceReport.states.map(row=><tr><td data-label="State"><a href={statePaths.get(row.state)}>{stateNames[row.state]||row.state}</a></td><td data-label="Direct ZIPs">{fmt(row.direct)}</td><td data-label="None meeting threshold">{fmt(row.none)}</td><td data-label="One identity">{fmt(row.one)}</td><td data-label="Two or more">{fmt(row.multiple)}</td><td data-label="No direct observations">{fmt(row.unknown)}</td></tr>)}</tbody></table></div>
+<h3>Examples: one qualifying wired reporter with a reported wireless alternative</h3><p>These ten ZIP areas illustrate how the wired network count alone can miss wireless alternatives. They are examples from different states, not a ranking of the worst places or proof of household choice.</p><div class="choice-table"><table class="compare-table"><thead><tr><th>ZIP area</th><th>Qualifying wired reporter</th><th>Separate fixed-wireless reporting identities</th><th>Explore</th></tr></thead><tbody>{choiceReport.examples.map(row=><tr><td data-label="ZIP area">{row.name}, {row.state} {row.zip}</td><td data-label="Qualifying wired reporter">{row.reporter}</td><td data-label="Separate wireless identities">{row.wirelessIdentities}</td><td data-label="Explore"><a href={postalShoppingUrl(row.zip)}>Compare ZIP</a></td></tr>)}</tbody></table></div>
+<h2>Reported partner choices by state</h2>
+<p>These are counts of ZIP records, not households or percentages of residents. A zero in the partner inventory does not establish a lack of broadband.</p>
+<div class="card" style="overflow-x:auto;"><table style="width:100%;text-align:left;"><thead><tr><th>State</th><th>ZIP records</th><th>No partner</th><th>One partner</th><th>Two or more</th></tr></thead><tbody>
+{states.map(s=><tr><td>{stateNames[s.state]||s.state}</td><td>{fmt(s.total)}</td><td>{fmt(s.none)}</td><td>{fmt(s.one)}</td><td>{fmt(s.multiple)}</td></tr>)}
+</tbody></table></div>
+</div></section>
+<section class="section finish-report"><div class="container">
+<h2>Why limited internet choice matters</h2>
+<div class="grid grid-3">
+<div class="card" style="padding:var(--space-lg);"><h3>Monthly cost</h3><p>Compare the total monthly bill, installation, equipment, contract and promotional expiration. Even when there is only one network, lower-speed plans or assistance programs may help.</p></div>
+<div class="card" style="padding:var(--space-lg);"><h3>Connection quality</h3><p>Ask about upload speeds, latency, equipment and the service tier your specific address can receive.</p></div>
+<div class="card" style="padding:var(--space-lg);"><h3>Other networks</h3><p>Look at the FCC map, local broadband offices and alternative technologies before assuming one provider is the only option.</p></div>
+</div>
+<h2 style="margin-top:var(--space-xl);">How this report is calculated</h2>
+<p>The network study uses the recovered December 31, 2025 source rows on a 2020 Census ZCTA basis. The 25% threshold uses exact location counts, and the reporting-entity identifier is deduplicated across fiber and cable. The partner comparison separately counts each ZIP once by distinct wired partner programs in our shopping catalog. State totals are sums of ZIP records. This is not a census of all ISPs or serviceable addresses. We do not estimate market shares, population affected or monopoly pricing premiums from this inventory.</p>
+<p>For independent address-level availability research, consult the <a href="https://broadbandmap.fcc.gov/">FCC National Broadband Map</a>. Learn more about our approach on the <a href="/methodology">methodology page</a>.</p>
+<h2>Frequently asked questions</h2>
+{faqs.map(f=><details class="card" style="padding:var(--space-md);margin-bottom:var(--space-sm);"><summary>{f.question}</summary><p>{f.answer}</p></details>)}
+<p><a href="/cheap-internet">Compare lower-cost internet</a> · <a href="/low-income-internet">Internet assistance programs</a> · <a href="/check-availability">Check availability</a></p>
+</div></section>
+</Base>
+
+<style>.choice-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem;margin-block:1rem}.choice-stats article{padding:1rem}.choice-stats strong{font-size:1.7rem;color:var(--brand-blue)}.choice-table{overflow-x:auto;margin-block:1rem 2rem}.choice-table table{min-width:620px}@media(max-width:600px){.choice-table table{min-width:0;display:block}.choice-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.choice-table tbody{display:grid;gap:.75rem}.choice-table tr{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;border:1px solid var(--border);padding:.75rem;border-radius:.5rem}.choice-table td{display:block;min-width:0;padding:0;overflow-wrap:anywhere}.choice-table td::before{display:block;content:attr(data-label);font-size:.75rem;color:var(--text-secondary)}} </style>

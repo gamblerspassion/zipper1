@@ -1,0 +1,82 @@
+---
+import SearchBar from "@components/SearchBar.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { generateBreadcrumbSchema } from '@lib/utils';
+
+const year = new Date().getFullYear();
+
+const guides = [
+  { slug: 'seniors', title: 'Best Internet for Seniors', description: 'Compare straightforward plans, support and contract terms.', speed: '25–100 Mbps', budget: 'Compare local prices' },
+  { slug: 'low-income', title: 'Internet for Low-Income Households', description: 'Explore Lifeline and qualifying provider assistance; free service is not guaranteed.', speed: '25–100 Mbps', budget: 'Compare local prices' },
+  { slug: 'rural', title: 'Best Internet for Rural Areas', description: 'Satellite, fixed wireless, 5G, and DSL options for remote and underserved areas.', speed: '25–300 Mbps', budget: 'Compare local prices' },
+  { slug: 'gaming', title: 'Best Internet for Gaming', description: 'Compare latency, upload speeds and data terms for gaming.', speed: '100–1000 Mbps', budget: 'Compare local prices' },
+  { slug: 'streaming', title: 'Best Internet for Streaming', description: 'Choose enough bandwidth for simultaneous streaming and check data terms.', speed: '25–300 Mbps', budget: 'Compare local prices' },
+  { slug: 'apartments', title: 'Best Internet for Apartments', description: 'Check building access, installation options and contract terms for renters.', speed: '100–500 Mbps', budget: 'Compare local prices' },
+  { slug: 'students', title: 'Best Internet for Students', description: 'Compare monthly costs and contract flexibility for campus or off-campus living.', speed: '50–300 Mbps', budget: 'Compare local prices' },
+  { slug: 'work-from-home', title: 'Best Internet for Working from Home', description: 'Fast upload speeds, low latency, and reliable connections for remote workers.', speed: '100–500 Mbps', budget: 'Compare local prices' },
+  { slug: 'small-business', title: 'Best Internet for Small Business', description: 'Learn about service agreements, static IPs and business support.', speed: '200–1000 Mbps', budget: 'Compare local prices' },
+  { slug: 'large-households', title: 'Best Internet for Large Households', description: 'Compare bandwidth, data limits and Wi-Fi equipment for many devices.', speed: '300–1000+ Mbps', budget: 'Compare local prices' },
+  { slug: 'smart-home', title: 'Best Internet for Smart Homes', description: 'Reliable always-on connectivity for cameras, locks, thermostats, and IoT devices.', speed: '200–500 Mbps', budget: 'Compare local prices' },
+];
+
+const schemas = [
+  generateBreadcrumbSchema([
+    { name: 'Home', url: 'https://internet-4-all.com' },
+    { name: 'Internet Guides by Need', url: 'https://internet-4-all.com/internet-for' },
+  ]),
+];
+---
+<Base
+  title="Home Internet for Every Household — Find Your Options"
+  description="Internet plans for every household — apartments, rural homes, renters, seniors, gamers, and students. Find providers available at your address right now."
+  schema={schemas}
+>
+  <section class="section" style="padding-top: var(--space-xl);">
+    <div class="container">
+      <Breadcrumb items={[{ name: 'Internet Guides' }]} />
+
+      <div class="commerce-hero needs-hero reveal finish-hero" style="margin-bottom:var(--space-2xl)"><div class="commerce-copy">
+        <h1 style="font-size: var(--text-4xl); margin-bottom: var(--space-md);">
+          Find Internet for <span class="gradient-text">Your Needs</span>
+        </h1>
+        <p class="hero-subtitle" style="max-width: 660px; margin-inline: auto;">
+          Choose your household needs below to compare suitable speed tiers and plan considerations.
+        </p>
+      <a href="/zip-results/" class="btn btn-cta" data-shop-internet>Shop Internet</a></div><aside class="finish-hero-aside"><strong>Not sure which speed?</strong><p>Answer five questions about your household.</p><a href="/quiz/">Find your speed →</a></aside></div>
+
+      <div class="grid grid-3" style="gap: var(--space-lg); margin-bottom: var(--space-3xl);">
+        {guides.map(guide => (
+          <a href={`/internet-for/${guide.slug}`} class="card reveal" style="padding: var(--space-xl); text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+            <h2 style="font-size: var(--text-lg); margin-bottom: var(--space-sm);">{guide.title}</h2>
+            <p class="text-secondary" style="font-size: var(--text-sm); margin-bottom: var(--space-md);">{guide.description}</p>
+            <div class="flex gap-lg" style="font-size: var(--text-xs); color: var(--text-tertiary);">
+              <span>Suggested: {guide.speed}</span>
+              <span>{guide.budget}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="text-center reveal" style="margin-bottom: var(--space-3xl);">
+        <p style="font-size: var(--text-lg); margin-bottom: var(--space-md);">Not sure what you need?</p>
+        <a href="#get-connected" class="btn btn-cta" style="font-size: var(--text-lg);">
+          Get Help Choosing
+        </a>
+      </div>
+
+      <!-- Related -->
+      <div class="reveal" style="margin-bottom: var(--space-3xl);">
+        <h2 style="margin-bottom: var(--space-lg);">More Guides</h2>
+        <div class="grid grid-4" style="gap: var(--space-sm);">
+          <a href="/best-internet" class="card" style="padding:var(--space-md);text-decoration:none;font-weight:500;font-size:var(--text-sm);">Best Providers</a>
+          <a href="/fastest-internet" class="card" style="padding:var(--space-md);text-decoration:none;font-weight:500;font-size:var(--text-sm);">Fastest Internet</a>
+          <a href="/cheap-internet" class="card" style="padding:var(--space-md);text-decoration:none;font-weight:500;font-size:var(--text-sm);">Cheapest Plans</a>
+          <a href="/no-contract-internet" class="card" style="padding:var(--space-md);text-decoration:none;font-weight:500;font-size:var(--text-sm);">No-Contract</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <StickyCallBar text="Personalized advice — sign up for free help" />
+</Base>

@@ -1,0 +1,301 @@
+---
+import CommerceGraphic from "@components/CommerceGraphic.astro";
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { getPartnerProviders, formatSpeed, formatPrice } from '@lib/providers';
+import { generateBreadcrumbSchema } from '@lib/utils';
+
+const partners = getPartnerProviders();
+---
+<Base
+  title="Internet Bill Analyzer — See Where You're Overpaying"
+  description="Compare your current internet bill with advertised partner plan rates in your ZIP. Review offer conditions and choose a plan."
+  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Bill Analyzer', url: 'https://internet-4-all.com/bill-analyzer' }])]}
+>
+  <section class="section" style="padding-top:var(--space-xl);">
+    <div class="container tool-container">
+      <Breadcrumb items={[{ name: 'Bill Analyzer' }]} />
+
+      <div class="tool-workspace bill-workspace"><div class="tool-intro bill-intro"><h1>Compare your internet bill</h1><p>See how your current monthly cost and speed compare with published plans in your ZIP.</p><div class="rebuild-tool-feature"><span class="rebuild-kicker">Your bill, in perspective</span><strong>Monthly cost <span>↔</span> Local offers</strong></div><div class="tool-explain"><strong>What you'll compare</strong><span>Monthly cost and advertised speed</span><span>Local offers and plan conditions</span><span>Potential differences before fees</span></div></div>
+      <!-- Analyzer Form -->
+      <div id="bill-form" data-partners={JSON.stringify(partners.map(p=>({name:p.name,slug:p.slug,logo:p.logo,plans:p.plans})))} class="card reveal tool-form">
+        <h3 style="margin-bottom:var(--space-lg);">Your Current Internet Plan</h3>
+        <div class="grid grid-2" style="display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--space-md);">
+          <div>
+            <label class="form-label" for="current-provider">Current Provider</label>
+            <select id="current-provider" class="form-input">
+              <option value="">Select provider...</option>
+              <option value="att">AT&T</option>
+              <option value="spectrum">Spectrum</option>
+              <option value="xfinity">Xfinity / Comcast</option>
+              <option value="tmobile">T-Mobile</option>
+              <option value="frontier">Frontier</option>
+              <option value="cox">Cox</option>
+              <option value="optimum">Optimum</option>
+              <option value="kinetic">Kinetic</option>
+              <option value="centurylink">CenturyLink</option>
+              <option value="hughesnet">HughesNet</option>
+              <option value="viasat">Viasat</option>
+              <option value="starlink">Starlink</option>
+              <option value="earthlink">EarthLink</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="current-speed">Download Speed (Mbps)</label>
+            <input type="number" id="current-speed" class="form-input" placeholder="e.g. 200" min="1" max="10000" required />
+          </div>
+          <div>
+            <label class="form-label" for="current-price">Monthly Bill ($)</label>
+            <input type="number" id="current-price" class="form-input" placeholder="e.g. 79.99" min="1" max="500" step="0.01" required />
+          </div>
+          <div>
+            <label class="form-label" for="current-zip">ZIP Code</label>
+            <input type="text" id="current-zip" class="form-input" placeholder="e.g. 90210" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" />
+          </div>
+        </div>
+
+        <div style="margin-top:var(--space-lg);">
+          <label class="form-label">Are you under contract?</label>
+          <div class="flex" style="gap:var(--space-sm);">
+            <button class="contract-opt btn btn-secondary" data-value="yes" type="button">Yes</button>
+            <button class="contract-opt btn btn-secondary" data-value="no" type="button">No</button>
+            <button class="contract-opt btn btn-secondary" data-value="unsure" type="button">Not sure</button>
+          </div>
+        </div>
+
+        <button id="analyze-btn" class="btn btn-cta" style="width:100%;margin-top:var(--space-xl);font-size:var(--text-lg);">
+          Compare My Bill
+        </button>
+      </div>
+
+      </div>
+      <!-- Results -->
+      <div id="bill-results" class="finish-tool-results" aria-live="polite" style="display:none;margin-top:var(--space-xl);"></div>
+
+    </div>
+  </section>
+
+  <StickyCallBar text="Overpaying? Let's fix that." />
+
+<script>
+import {lookupZip} from "@lib/client/static-market.mjs";
+(function() {
+  const providerEl = document.getElementById('current-provider');
+  const speedEl = document.getElementById('current-speed');
+  const priceEl = document.getElementById('current-price');
+  const zipEl = document.getElementById('current-zip');
+  const analyzeBtn = document.getElementById('analyze-btn');
+  const billFormEl = document.getElementById('bill-form');
+  const resultsEl = document.getElementById('bill-results');
+
+  if (!providerEl || !speedEl || !priceEl || !zipEl || !analyzeBtn || !billFormEl || !resultsEl) return;
+
+  const partners=JSON.parse(billFormEl.dataset.partners||'[]');
+  let contract = 'unsure';
+
+  zipEl.addEventListener('input', () => {
+    zipEl.value = zipEl.value.replace(/\D/g, '').slice(0, 5);
+  });
+
+  [speedEl, priceEl, zipEl].forEach((el) => {
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        analyzeBtn.click();
+      }
+    });
+  });
+  
+  document.querySelectorAll('.contract-opt').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.contract-opt').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-secondary'); });
+      this.classList.remove('btn-secondary');
+      this.classList.add('btn-primary');
+      contract = this.dataset.value;
+    });
+  });
+
+  analyzeBtn.addEventListener('click', async () => {
+    if (analyzeBtn.disabled) return;
+    if (!speedEl.reportValidity() || !priceEl.reportValidity()) return;
+    const provider = providerEl.value;
+    const speed = parseInt(speedEl.value, 10) || 0;
+    const price = parseFloat(priceEl.value) || 0;
+    const zip = zipEl.value.trim();
+
+    if (!Number.isFinite(speed) || speed <= 0 || !Number.isFinite(price) || price <= 0) {
+      alert('Please enter your current speed and monthly bill.');
+      return;
+    }
+
+    if (zip && !/^\d{5}$/.test(zip)) {
+      alert('Please enter a valid 5-digit ZIP code.');
+      zipEl.focus();
+      return;
+    }
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.setAttribute('aria-busy', 'true');
+    try {
+      await analyze(provider, speed, price, zip, contract);
+    } finally {
+      analyzeBtn.disabled = false;
+      analyzeBtn.removeAttribute('aria-busy');
+    }
+  });
+
+  async function analyze(currentProvider, speed, price, zip, contract) {
+    // Cost per Mbps
+    const costPerMbps = price / speed;
+    let candidates=partners;
+    if(zip){try{const market=await lookupZip(zip);if(!market){alert('Please check your ZIP code and try again.');return;}candidates=market.providers.map(p=>({name:p.name,slug:p.slug,logo:p.logo,plans:p.offers.map(o=>({name:o.name,speed:o.downloadMbps,promoPrice:o.monthlyPrice,priceNote:o.priceNote}))}));}catch{alert('Could not load local offers. Please try again.');return;}}
+    const comparable=candidates.flatMap(p=>p.plans).filter(o=>o.promoPrice>0&&o.speed>=speed);
+    const avgCostPerMbps=comparable.length?comparable.reduce((a,o)=>a+o.promoPrice/o.speed,0)/comparable.length:0;
+    
+    // Find better deals from partners
+    const betterDeals = [];
+    candidates.forEach(p => {
+      p.plans.forEach(plan => {
+        const planPrice = plan.promoPrice; if(planPrice==null)return;
+        if (plan.speed >= speed && planPrice < price) {
+          betterDeals.push({
+            provider: p.name,
+            logo: p.logo,
+            slug: p.slug,
+            phone: p.phone,
+            plan: plan.name,
+            speed: plan.speed,
+            price: planPrice,
+            terms: plan.priceNote||'',
+            savings: price - planPrice,
+            annualSavings: (price - planPrice) * 12,
+          });
+        }
+      });
+    });
+    betterDeals.sort((a, b) => b.annualSavings - a.annualSavings);
+
+    // Calculate verdict
+    let verdict, verdictColor;
+    if(!avgCostPerMbps){verdict='Compare your internet options';verdictColor='var(--brand-blue)';}else if (costPerMbps > avgCostPerMbps * 2) {
+      verdict = 'Above listed comparable rates';
+      verdictColor = 'var(--brand-red)';
+    } else if (costPerMbps > avgCostPerMbps * 1.3) {
+      verdict = 'Above listed comparable rates';
+      verdictColor = '#f59e0b';
+    } else if (costPerMbps > avgCostPerMbps * 0.8) {
+      verdict = 'Similar cost per Mbps';
+      verdictColor = 'var(--brand-blue-light)';
+    } else {
+      verdict = 'Below listed comparable rates';
+      verdictColor = 'var(--brand-green)';
+    }
+
+    const topDeal = betterDeals[0];
+    const maxSave = topDeal ? topDeal.annualSavings : 0;
+
+    let html = `
+      <section class="finish-result-summary result-analysis" aria-label="Your bill analysis">
+        <div class="result-lead">
+          <span class="result-kicker"><span class="result-dot" aria-hidden="true"></span> YOUR BILL ANALYSIS</span>
+          ${maxSave > 0 ? `<div class="result-speed-line"><svg class="result-symbol" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M10 14v40h44" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".4"/><path d="m16 23 14 12 10-8 13 15m0 0H42m11 0V31" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 class="result-number">$${(maxSave/12).toFixed(2)}<span>/mo</span></h2></div><div class="result-caption"><strong>Potential monthly rate difference</strong><p>Before fees and offer conditions</p></div>` : `<h2 class="result-verdict">${verdict}</h2><div class="result-caption"><p>Compare your current bill with advertised rates.</p></div>`}
+        </div>
+        <div class="result-profile">
+          <h3>${maxSave > 0 ? verdict : 'Your current plan'}</h3>
+          <dl class="result-facts">
+            <div><dt>Current bill</dt><dd>$${price.toFixed(2)}/mo</dd></div>
+            <div><dt>Current speed</dt><dd>${speed >= 1000 ? (speed/1000).toFixed(1) + ' Gig' : speed + ' Mbps'}</dd></div>
+            <div><dt>Your cost/Mbps</dt><dd>$${costPerMbps.toFixed(2)}</dd></div>
+            <div><dt>Comparable offer average/Mbps</dt><dd>${comparable.length ? "$"+avgCostPerMbps.toFixed(2) : "—"}</dd></div>
+          </dl>
+          <p class="result-disclaimer">Compare advertised rates and terms. Not guaranteed ongoing savings.</p>
+        </div>
+      </section>
+    `;
+
+    if (betterDeals.length > 0) {
+      html += `<h3 style="margin:var(--space-xl) 0 var(--space-lg);">${betterDeals.length} Lower-priced advertised ${betterDeals.length === 1 ? 'plan' : 'plans'}</h3>`;
+      betterDeals.slice(0, 5).forEach((d, i) => {
+        html += `
+          <div class="card finish-result-offer" style="margin-bottom:var(--space-md);${i === 0 ? 'border-left:3px solid var(--brand-green);' : ''}">
+            <div class="finish-offer-layout">
+              <div class="finish-offer-brand">
+                ${d.logo ? `<img src="${d.logo}" alt="" width="100" height="36" loading="lazy">` : ''}
+                <h4>${d.provider}</h4>
+                <div class="finish-offer-speed">${d.plan} · <strong>${d.speed >= 1000 ? (d.speed/1000) + ' Gbps' : d.speed + ' Mbps'}</strong></div>
+              </div>
+              <div class="finish-offer-price">$${d.price.toFixed(2)}<small>/mo</small></div>
+              <p class="finish-offer-terms">${d.terms}</p>
+              <div class="finish-offer-bottom"><span class="finish-rate-difference">$${d.savings.toFixed(2)}/mo less <small>before fees</small></span>
+                <a href="#get-connected" class="btn btn-cta" data-signup-provider="${d.slug}" data-signup-plan="${d.plan.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" data-market-zip="${zip}">Order Now</a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    } else {
+      html += `
+        <div class="card text-center" style="margin-top:var(--space-lg);padding:var(--space-xl);">
+          <p>No lower-priced comparable plan was found in these listings. Compare other plans or ask for help finding an option.</p>
+          <a href="#get-connected" class="btn btn-cta" style="margin-top:var(--space-md);">Get Connected</a>
+        </div>
+      `;
+    }
+
+    html += `
+      ${contract === 'yes' ? '<div class="card" style="margin-top:var(--space-lg);background:rgba(245,158,11,0.08);border-left:3px solid #f59e0b;"><p style="font-size:var(--text-sm);"><strong>You mentioned you\'re under contract.</strong> Check your early termination fee. Some new providers will buy out your contract — ask when you call.</p></div>' : ''}
+      <div class="text-center" style="margin-top:var(--space-xl);">
+        <button id="analyze-again" class="btn btn-secondary">↩ Analyze Another Bill</button>
+      </div>
+    `;
+
+    resultsEl.innerHTML = html;
+    resultsEl.style.display = 'block';
+    billFormEl.style.display = 'none';
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    document.getElementById('analyze-again')?.addEventListener('click', () => {
+      resultsEl.style.display = 'none';
+      billFormEl.style.display = 'block';
+      billFormEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      contract = 'unsure';
+      document.querySelectorAll('.contract-opt').forEach((b) => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-secondary');
+      });
+    });
+  }
+})();
+</script>
+
+<style>
+  @media (max-width: 640px) {
+    #bill-form .grid-2 {
+      grid-template-columns: 1fr !important;
+    }
+
+    #bill-form .contract-opt {
+      flex: 1;
+      min-width: 0;
+      font-size: var(--text-sm);
+      padding-inline: 0.5rem;
+    }
+
+    #bill-results .ba-deal-row {
+      flex-direction: column;
+      align-items: flex-start !important;
+    }
+
+    #bill-results .ba-deal-price {
+      text-align: left !important;
+      width: 100%;
+    }
+
+    #bill-results .btn {
+      width: 100%;
+    }
+  }
+</style>
+</Base>

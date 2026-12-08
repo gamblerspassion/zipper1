@@ -1,0 +1,7 @@
+---
+import {partnerPromotion} from '@lib/partner-promotion-refresh.mjs';
+const {slug}=Astro.props;
+const offer=partnerPromotion(slug);
+---
+{offer&&<aside class="partner-promo card" aria-label="Eligibility-dependent promotion"><div><b>{offer.headline}</b><p>Published in the {offer.guideDate} partner offer guide; confirm at your address. The listed recurring rate does not assume this credit.</p><details><summary>Offer eligibility and terms</summary><p>{offer.conditions}</p><a href={offer.sourceUrl}>Provider offer information ↗</a><p>Last reviewed {offer.reviewedOn}; next review by {offer.reviewBy}.</p></details></div></aside>}
+<style>.partner-promo{padding:1rem;margin-bottom:1rem;border-left:4px solid var(--brand-green);background:var(--surface);font-size:.92rem}.partner-promo b{font-size:1.1rem;color:var(--text-primary)}.partner-promo p{margin:.4rem 0}.partner-promo summary{cursor:pointer;min-height:44px;display:list-item;padding:.6rem 0;color:var(--brand-blue);font-weight:700}.partner-promo a{color:var(--brand-blue);text-decoration:underline}</style>

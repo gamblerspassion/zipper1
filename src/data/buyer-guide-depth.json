@@ -1,0 +1,650 @@
+{
+  "Internet for Seniors": {
+    "slug": "seniors",
+    "sections": [
+      {
+        "heading": "Set up for everyday use",
+        "body": "If the household mostly uses email, video calls and a television, compare entry-level speeds first. Ask whether a technician can connect existing devices and explain the equipment."
+      },
+      {
+        "heading": "Make the bill easy to manage",
+        "body": "Compare the total recurring rate and accepted payment methods. Write down the promotion end date, and ask whether telephone support and paper billing are available."
+      },
+      {
+        "heading": "Keep familiar services working",
+        "body": "Before switching a home phone or monitored device, ask the device provider about compatibility and backup power. Test the new connection before cancelling the old one."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do I need gigabit internet for video calls?",
+        "answer": "Not necessarily. A lower tier can be adequate for calls and ordinary browsing. Check upload capacity, Wi-Fi coverage and the number of people using the connection simultaneously."
+      }
+    ]
+  },
+  "Internet for Low-Income Households": {
+    "slug": "low-income",
+    "sections": [
+      {
+        "heading": "Separate the plan from the benefit",
+        "body": "Compare the ordinary monthly price, then check the household’s eligibility for Lifeline and provider-specific discount programs. A low advertised price is not the same as an assistance benefit."
+      },
+      {
+        "heading": "Calculate the first bill",
+        "body": "Ask about activation, installation, gateway rental and deposits as well as the regular monthly charge. Compare an internet-only plan with any bundle you actually need."
+      },
+      {
+        "heading": "Avoid losing connectivity",
+        "body": "Check installation timing before cancelling service. If there is a gap, ask your library, school or local community organization about temporary connectivity resources."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is an advertised low-cost plan the same as Lifeline?",
+        "answer": "No. Lifeline is an eligibility-based benefit, while a provider discount may have different rules. Confirm both with the provider and the official program before counting on savings."
+      }
+    ]
+  },
+  "Internet for Rural Homes": {
+    "slug": "rural",
+    "sections": [
+      {
+        "heading": "Start with the actual driveway",
+        "body": "A ZIP can contain both connected and unconnected roads. Confirm the exact service address and ask whether construction, a long drop or a site survey is needed."
+      },
+      {
+        "heading": "Compare fixed wireless with satellite",
+        "body": "Ask about line of sight, gateway or dish placement, equipment charges, latency, and data management. Check whether the installation site has a suitable view or reception."
+      },
+      {
+        "heading": "Plan for interruptions",
+        "body": "If internet is critical to work or calling, ask about restoration practices and whether a second connection uses a different network. Test any backup before relying on it."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Should I choose fixed wireless or satellite if wired service is unavailable?",
+        "answer": "Compare signal or sky visibility, installation requirements, data policies, latency and the full bill. Confirm the actual service address before purchasing equipment."
+      }
+    ]
+  },
+  "Internet for Gaming": {
+    "slug": "gaming",
+    "sections": [
+      {
+        "heading": "Measure the connection you play on",
+        "body": "Test latency, jitter and packet loss during your usual gaming hours. An advertised download ceiling alone cannot establish a smooth multiplayer experience."
+      },
+      {
+        "heading": "Compare uploads as well as downloads",
+        "body": "If you stream your gameplay or share large clips, check upload capacity. A faster download plan does not necessarily improve the upstream connection."
+      },
+      {
+        "heading": "Rule out local Wi-Fi problems",
+        "body": "Use Ethernet when possible, test close to the router and pause competing downloads. Compare a wired test with the normal gaming setup before paying for a faster tier."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Will gigabit service eliminate lag?",
+        "answer": "Not necessarily. Latency, jitter, packet loss, the game server and your home network all matter. Test with a wired connection where possible before paying for more download speed."
+      }
+    ]
+  },
+  "Internet for Streaming": {
+    "slug": "streaming",
+    "sections": [
+      {
+        "heading": "Count the streams you watch together",
+        "body": "Add simultaneous TVs, tablets and other activities rather than shopping for the largest speed label. A household streaming on several devices needs more headroom than one television."
+      },
+      {
+        "heading": "Check data and video terms",
+        "body": "Review data allowances and whether video quality depends on the plan or connection. Confirm equipment costs and check the streaming subscriptions separately."
+      },
+      {
+        "heading": "Fix coverage inside the home",
+        "body": "Test the connection near the television. If the router is far away, compare wired connections or Wi-Fi placement before upgrading the internet tier."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Will a faster plan fix every buffering problem?",
+        "answer": "No. A weak Wi-Fi signal, congested connection or streaming service problem can also cause buffering. Check simultaneous streams and test near the router."
+      }
+    ]
+  },
+  "Internet for Apartments": {
+    "slug": "apartments",
+    "sections": [
+      {
+        "heading": "Confirm your exact unit",
+        "body": "Ask which providers can install service in your building and unit, including any included building-wide internet. A network report elsewhere in the ZIP does not establish access to your unit."
+      },
+      {
+        "heading": "Coordinate installation with management",
+        "body": "Ask whether new wiring, wall drilling or access to a utility room requires permission. Check the move-in date and self-install options before placing an order."
+      },
+      {
+        "heading": "Compare the lease and service terms",
+        "body": "Check whether an internet charge is already included in rent. Compare equipment, cancellation, and transfer requirements with the length of your lease."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I install a new connection in a rental?",
+        "answer": "Ask the landlord or building manager about existing wiring, access and permission for new installations. Confirm whether service is included in the lease."
+      }
+    ]
+  },
+  "Internet for Students": {
+    "slug": "students",
+    "sections": [
+      {
+        "heading": "Choose around your class schedule",
+        "body": "Prioritize video calls, assignment uploads and reliable Wi-Fi at the desk. Compare a lower-cost tier before buying more speed for occasional large downloads."
+      },
+      {
+        "heading": "Check housing and semester commitments",
+        "body": "Ask whether dorm or apartment internet is included, whether a separate account is allowed, and whether service can be paused or cancelled when moving."
+      },
+      {
+        "heading": "Have a deadline backup",
+        "body": "Know where you can connect if service drops before an exam or assignment deadline. Check campus or library resources and keep essential work available offline."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What if I need internet only during the school year?",
+        "answer": "Compare cancellation rules, equipment returns and moving options before ordering. A low introductory price may be less useful if the agreement extends beyond your lease."
+      }
+    ]
+  },
+  "Internet for Remote Work": {
+    "slug": "work-from-home",
+    "sections": [
+      {
+        "heading": "Start with work applications",
+        "body": "Consider concurrent video meetings, remote desktops, cloud backups and file uploads. Ask for the actual available upload tier, not just the download headline."
+      },
+      {
+        "heading": "Test where you work",
+        "body": "Compare Ethernet and Wi-Fi results at your workspace and during normal meeting hours. Identify router coverage issues before upgrading an otherwise adequate line."
+      },
+      {
+        "heading": "Design a backup for important meetings",
+        "body": "Check mobile or independent network reception, equipment power needs and the employer’s security requirements. Test failover before relying on it for critical work."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What should I check besides download speed?",
+        "answer": "Verify upload capacity for calls and file transfers, Wi-Fi coverage in your work area, and any employer VPN requirements. Consider a backup connection if outages prevent you from working."
+      }
+    ]
+  },
+  "Internet for Small Businesses": {
+    "slug": "small-business",
+    "sections": [
+      {
+        "heading": "Distinguish a home plan from a business contract",
+        "body": "Ask whether the provider allows your intended use and which support commitments apply. A residential quote is not a verified business offer."
+      },
+      {
+        "heading": "Prioritize your critical systems",
+        "body": "List payment terminals, cloud software, cameras, and voice or video systems. Ask about upstream capacity, router compatibility, static IP and network security."
+      },
+      {
+        "heading": "Budget for downtime",
+        "body": "Estimate the cost of a service interruption and assess a separate backup connection. Confirm installation and restoration commitments in writing before switching."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I use a residential offer for my business?",
+        "answer": "Do not assume that residential terms permit your intended use. Ask about business service, support commitments, static IP needs and whether the terms permit your operations."
+      }
+    ]
+  },
+  "Internet for Large Households": {
+    "slug": "large-households",
+    "sections": [
+      {
+        "heading": "Shop for simultaneous activity",
+        "body": "Consider multiple video calls, streaming TVs, consoles and large downloads at the same time. Compare a tier with sufficient headroom rather than adding device speed labels."
+      },
+      {
+        "heading": "Plan the home network",
+        "body": "Large or multi-floor homes may need better access-point placement, wired backhaul or mesh coverage. A higher internet tier does not automatically fix weak Wi-Fi."
+      },
+      {
+        "heading": "Compare upstream and equipment",
+        "body": "Ask about upload speed, data allowance and the gateway’s wired and wireless capabilities. Check whether existing devices can use the higher tier you are considering."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I choose a tier for multiple users?",
+        "answer": "List simultaneous high-demand activities rather than counting devices alone. Compare upload as well as download, and check whether router placement is the bottleneck."
+      }
+    ]
+  },
+  "Internet for Smart Homes": {
+    "slug": "smart-home",
+    "sections": [
+      {
+        "heading": "Check the equipment that matters",
+        "body": "List cameras, doorbells, hubs and devices that need a reliable connection. Cameras uploading video may place more demand on the upstream link than small sensors."
+      },
+      {
+        "heading": "Verify local wireless compatibility",
+        "body": "Check the router’s bands, security settings and the devices’ supported standards. Place access points so devices can connect consistently."
+      },
+      {
+        "heading": "Plan for a connection change",
+        "body": "Save important configuration details before replacing a router, and test alarms, cameras and remote access after installation. Ask about backup power where relevant."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Will changing internet providers disconnect my smart devices?",
+        "answer": "Devices may require new Wi-Fi credentials or setup after a router change. Review compatibility and backup power for critical devices before cancelling the old service."
+      }
+    ]
+  },
+  "Fiber Internet Plans": {
+    "slug": "fiber",
+    "sections": [
+      {
+        "heading": "Compare download and upload tiers",
+        "body": "Fiber can support high upstream capacity, but each provider sets its own offered tiers. Confirm the actual download and upload rates in the address-specific quote."
+      },
+      {
+        "heading": "Check installation and equipment",
+        "body": "Ask where the fiber line enters the home, where the optical terminal and router will sit, and whether technician work is needed. Confirm equipment fees and power requirements."
+      },
+      {
+        "heading": "Choose the tier you can use",
+        "body": "Compare entry, gigabit and multi-gigabit offers against household use and equipment limits. Faster advertised tiers may require compatible Ethernet ports and routers."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is every fiber plan symmetrical?",
+        "answer": "No. Compare the actual advertised upload and download tiers, equipment and address-specific installation. A fiber network report alone does not confirm a particular plan."
+      }
+    ]
+  },
+  "Cable Internet Plans": {
+    "slug": "cable",
+    "sections": [
+      {
+        "heading": "Look beyond download speed",
+        "body": "Cable plans may have different upstream and downstream capacities. Ask for upload speed if video meetings, cameras or cloud backups are important."
+      },
+      {
+        "heading": "Confirm your modem and coax connection",
+        "body": "Check whether the existing outlet is active and which modems the provider approves. Ask whether a gateway rental or technician installation is necessary."
+      },
+      {
+        "heading": "Compare the regular monthly rate",
+        "body": "Check the promotional period, data policy and equipment fees. Compare with any fiber or fixed wireless option actually available at your address."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does cable service offer the same upload as download speed?",
+        "answer": "Not always. Published tiers differ by network and market. Review the provider’s upload specification at your address, especially for video calls or large backups."
+      }
+    ]
+  },
+  "DSL Internet and Alternatives": {
+    "slug": "dsl",
+    "sections": [
+      {
+        "heading": "Ask what the existing line supports",
+        "body": "DSL service depends on the network and physical line. Ask the provider for the address-specific attainable rate rather than relying on the highest advertised tier."
+      },
+      {
+        "heading": "Check faster alternatives before renewing",
+        "body": "Look for cable, fiber, fixed wireless or satellite at the same service address. Some parts of a ZIP have alternatives while others do not."
+      },
+      {
+        "heading": "Evaluate the actual household workload",
+        "body": "If several people use video calls or stream together, test the existing connection and compare upload performance. Plan installation before disconnecting an older line."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How can I compare DSL with newer alternatives?",
+        "answer": "Check the address-specific DSL speed, then compare verified wired, fixed-wireless and satellite options. Ask about installation, data policies and actual recurring charges."
+      }
+    ]
+  },
+  "Satellite Internet Plans": {
+    "slug": "satellite",
+    "sections": [
+      {
+        "heading": "Check the installation site",
+        "body": "Ask about sky visibility, obstructions, mount placement, power, and required equipment. Apartment or rental installations may need permission."
+      },
+      {
+        "heading": "Compare service conditions",
+        "body": "Review equipment, delivery, installation, speed, data management and any address-specific plan restrictions. Latency and performance may differ from terrestrial connections."
+      },
+      {
+        "heading": "Compare an alternative at the same address",
+        "body": "Check wired and fixed wireless first where they are offered. If satellite is the better fit, confirm the current residential plan through the provider’s official checkout."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does satellite internet work at any address?",
+        "answer": "Service eligibility, installation location, sky visibility and available capacity vary. Check the provider’s address-specific offer and equipment costs before ordering."
+      }
+    ]
+  },
+  "5G Home Internet Plans": {
+    "slug": "5g",
+    "sections": [
+      {
+        "heading": "Check capacity for your address",
+        "body": "A mobile coverage map does not establish 5G home internet eligibility. Ask the home-internet provider to verify capacity and the specific gateway available at your address."
+      },
+      {
+        "heading": "Test placement in your home",
+        "body": "Try the recommended gateway location, often near a suitable window. Test during busy hours and compare results with the wired options you can actually order."
+      },
+      {
+        "heading": "Confirm equipment and terms",
+        "body": "Ask about included gateway equipment, voice-line discounts, data policies and returns. Compare the ordinary home-internet bill without assuming you qualify for a mobile bundle."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Does a mobile 5G signal guarantee home internet eligibility?",
+        "answer": "No. Home service capacity and qualification can differ from mobile coverage. Confirm the service address and gateway requirements with the provider."
+      }
+    ]
+  },
+  "Fixed Wireless Internet": {
+    "slug": "fixed-wireless",
+    "sections": [
+      {
+        "heading": "Find the right fixed connection",
+        "body": "Fixed wireless can use different radio technologies and installation models. Ask whether your address needs an indoor gateway, external antenna or site survey."
+      },
+      {
+        "heading": "Evaluate reception and demand",
+        "body": "Check expected signal, obstacles, and possible changes during busy periods. Confirm actual speed tiers and upload performance before ordering."
+      },
+      {
+        "heading": "Compare with the other networks at home",
+        "body": "If a wired line or satellite is also available, compare the complete bill, equipment placement and support. Do not add separate network footprints to estimate household coverage."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is all fixed wireless internet 5G?",
+        "answer": "No. Fixed wireless includes several network technologies. Check the actual provider, equipment, installation and service terms rather than assuming every fixed-wireless report is a retail 5G offer."
+      }
+    ]
+  },
+  "Alternatives to Spectrum": {
+    "slug": "spectrum-alternatives",
+    "sections": [
+      {
+        "heading": "Use the current Spectrum bill as your baseline",
+        "body": "Write down the internet-only rate, modem or router charges, and any bundle discounts you would lose. Check the regular rate of each alternative."
+      },
+      {
+        "heading": "Compare connection technologies",
+        "body": "Ask whether a fiber or wireless alternative serves your exact address. Review upload speeds and gateway or installation requirements before switching."
+      },
+      {
+        "heading": "Keep the transition orderly",
+        "body": "Schedule the new installation before cancelling Spectrum, then test the new service. Confirm account closure, equipment return and the final bill."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What should I compare before leaving Spectrum?",
+        "answer": "Compare your current total bill with the replacement offer, including installation, equipment and promotion expiration. Confirm whether existing mobile or TV discounts would change."
+      }
+    ]
+  },
+  "Alternatives to Xfinity": {
+    "slug": "xfinity-alternatives",
+    "sections": [
+      {
+        "heading": "Review your Xfinity plan and extras",
+        "body": "Separate internet from TV, voice, gateway rental and any data-related charges. Include bundle changes when comparing another provider."
+      },
+      {
+        "heading": "Compare fiber and wireless at your address",
+        "body": "Check whether an alternative has an address-specific offer and compare upload speed, data terms, installation and the ongoing rate."
+      },
+      {
+        "heading": "Avoid overlapping obligations",
+        "body": "Confirm any remaining contract or promotional commitments, then arrange installation and test your replacement service before returning Xfinity equipment."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What if my Xfinity service is bundled?",
+        "answer": "Ask how cancelling internet changes other services and discounts. Check equipment return obligations and confirm that a replacement can be installed first."
+      }
+    ]
+  },
+  "Alternatives to Comcast / Xfinity": {
+    "slug": "comcast-alternatives",
+    "sections": [
+      {
+        "heading": "Recognize the retail brand",
+        "body": "Comcast residential internet is sold under the Xfinity brand. Do not count Comcast and Xfinity as two independent choices when reviewing your current bill."
+      },
+      {
+        "heading": "Compare the full cost of a different network",
+        "body": "Check which fiber, cable or wireless alternatives actually serve your address. Compare internet-only costs, equipment and any existing bundle changes."
+      },
+      {
+        "heading": "Check the switch date and returns",
+        "body": "Ask about your final Comcast/Xfinity billing period and equipment return process. Confirm the new service works before ending the old connection."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Are Comcast and Xfinity separate alternatives?",
+        "answer": "Xfinity is Comcast’s consumer service brand. Compare genuinely different provider options, not two names for the same consumer service."
+      }
+    ]
+  },
+  "Alternatives to AT&T": {
+    "slug": "att-alternatives",
+    "sections": [
+      {
+        "heading": "Identify your existing AT&T technology",
+        "body": "AT&T Fiber, older wired services and Internet Air are different connection types. Compare the actual service you have, including its upload rate and equipment."
+      },
+      {
+        "heading": "Compare like-for-like performance",
+        "body": "A replacement with a higher download headline may offer different uploads or latency. Check fiber, cable or wireless options available at the same address."
+      },
+      {
+        "heading": "Review bundle and installation terms",
+        "body": "Check any phone-line discounts or other linked services before leaving. Arrange and test the replacement before returning AT&T equipment."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Should I compare AT&T Fiber and Internet Air the same way?",
+        "answer": "No. They are different connection products. Check the actual service available at your address and compare upload speeds, equipment and recurring terms separately."
+      }
+    ]
+  },
+  "Alternatives to Cox": {
+    "slug": "cox-alternatives",
+    "sections": [
+      {
+        "heading": "Compare your Cox bill line by line",
+        "body": "Identify internet, equipment and data-related charges separately. Include any bundle or promotion changes when calculating an alternative’s ordinary monthly cost."
+      },
+      {
+        "heading": "Verify the replacement’s local footprint",
+        "body": "Use your actual ZIP to explore networks, then confirm the full address. Compare upload capacity, data policies, installation and support."
+      },
+      {
+        "heading": "Make the change after testing",
+        "body": "Check the final billing date, any contract requirements and equipment return instructions. Keep the current Cox connection until the replacement is working."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What if another wired provider is not available?",
+        "answer": "Check verified fixed-wireless or satellite options and local network reports, then confirm their address-specific eligibility and limitations before replacing existing service."
+      }
+    ]
+  },
+  "Alternatives to Frontier": {
+    "slug": "frontier-alternatives",
+    "sections": [
+      {
+        "heading": "Determine whether you have fiber or DSL",
+        "body": "Frontier’s connection type affects the comparison: a DSL replacement can have different priorities from replacing a fiber plan. Check the current download and upload tier."
+      },
+      {
+        "heading": "Compare actual network alternatives",
+        "body": "Ask each alternative whether it serves the exact address, and compare equipment and install requirements. Do not assume another fiber network reaches the same building."
+      },
+      {
+        "heading": "Confirm billing and transition",
+        "body": "Review promotions, contract terms and final equipment returns before cancelling. Test the new line and any voice or work equipment first."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Do all Frontier addresses have fiber service?",
+        "answer": "No. The connection type and offers depend on the address. Compare the actual technology and tier of your existing service against alternatives."
+      }
+    ]
+  },
+  "Business Internet Shopping Checklist": {
+    "slug": "business-internet",
+    "sections": [
+      {
+        "heading": "Match connectivity to the business",
+        "body": "A sole proprietor may need secure cloud access and reliable video calls. A busy office may need more upload capacity, managed Wi-Fi and separate guest access. Confirm business-use terms and support for each location."
+      },
+      {
+        "heading": "Match the industry to the connection",
+        "body": "Retailers should plan for payment terminals; clinics and professional offices should check security and privacy requirements; warehouses should evaluate camera uploads and coverage across the site. Ask providers about business-grade options directly."
+      },
+      {
+        "heading": "Compare business and residential agreements",
+        "body": "Ask about service-level commitments, static IP, restoration, support hours, equipment and contract terms. Residential plan examples are not business quotes; request a written business offer."
+      },
+      {
+        "heading": "Calculate downtime and redundancy",
+        "body": "Estimate the cost of an interrupted workday, then compare the primary line and a backup on a genuinely different network where possible. Test failover before relying on it."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What does a business internet quote need to include?",
+        "answer": "Request installation dates, recurring and one-time costs, upload speed, support commitments, service terms, any static IP charges and backup connectivity options."
+      }
+    ]
+  },
+  "Cable TV and Streaming Options": {
+    "slug": "cable-tv",
+    "sections": [
+      {
+        "heading": "List the channels you actually watch",
+        "body": "Separate must-have channels, sports, local stations and streaming subscriptions. Compare the channel lineup at your service address before choosing a package."
+      },
+      {
+        "heading": "Compare the complete monthly bill",
+        "body": "Ask about receiver or DVR fees, broadcast and regional charges, installation and price changes. An internet-plus-TV headline is not the whole bill."
+      },
+      {
+        "heading": "Check streaming as an alternative",
+        "body": "If you already have suitable internet, compare streaming subscriptions and supported devices. Verify local channel access and any recording or household restrictions."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is streaming always less expensive than cable television?",
+        "answer": "No. Add the internet bill, all needed streaming subscriptions, devices and any live-channel charges. Compare the total against the current cable package."
+      }
+    ]
+  },
+  "TV Provider Shopping Checklist": {
+    "slug": "tv-providers",
+    "sections": [
+      {
+        "heading": "Compare channel access, not package names",
+        "body": "Build a short list of required local stations, sports and specialty channels. Confirm the actual lineup and equipment at your address."
+      },
+      {
+        "heading": "Check the connection and setup",
+        "body": "Cable, satellite and streaming television have different wiring, reception, device and internet requirements. Ask whether installation needs landlord approval."
+      },
+      {
+        "heading": "Compare cancellation and ongoing costs",
+        "body": "Review promotional expiration, receivers, DVR, data and installation charges. Confirm cancellation and equipment-return terms before committing."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "How do I compare television packages?",
+        "answer": "Start with channels, local broadcasts and sports that matter to your household. Compare equipment, fees, contract terms and the cost after promotions expire."
+      }
+    ]
+  },
+  "Internet and Phone Bundles": {
+    "slug": "internet-and-phone",
+    "sections": [
+      {
+        "heading": "Decide which phone features you need",
+        "body": "Check whether you need to keep an existing number, use international calling, or connect a monitored device. Ask the provider and device company about compatibility."
+      },
+      {
+        "heading": "Compare internet-only and bundled pricing",
+        "body": "Ask for both quotes including equipment, taxes, activation and payment discounts. Check how the price changes if you later remove the phone service."
+      },
+      {
+        "heading": "Prepare for power interruptions",
+        "body": "Ask how internet-based phone service works during a power or broadband outage. Confirm backup-power and emergency-calling arrangements with the provider."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Can I keep my existing home phone number?",
+        "answer": "Ask the receiving provider about number portability before cancelling the old service. Confirm emergency calling, device compatibility and operation during a power outage."
+      }
+    ]
+  },
+  "Switch Internet Providers": {
+    "slug": "switch",
+    "sections": [
+      {
+        "heading": "Compare before cancelling",
+        "body": "Write down your current rate, speed, equipment and commitments. Compare actual address-qualified replacement offers and their regular monthly cost."
+      },
+      {
+        "heading": "Arrange installation and test the line",
+        "body": "Confirm delivery or technician timing. Test internet, video calls, Wi-Fi and any important phone or monitoring services before ending the old plan."
+      },
+      {
+        "heading": "Finish the account change",
+        "body": "Record cancellation confirmation, return rented equipment with a receipt, and review the final bill. Update device settings and recurring payments as needed."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "When should I cancel my old internet?",
+        "answer": "Arrange installation and test the replacement first when possible. Then cancel the old service, return equipment and keep the return receipt and final bill."
+      }
+    ]
+  }
+}

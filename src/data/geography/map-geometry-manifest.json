@@ -1,0 +1,8 @@
+{
+  "censusStateVintage": 2025,
+  "censusZctaVintage": 2020,
+  "matchedPositiveZips": 17628,
+  "positiveZipsWithoutMapGeometry": 0,
+  "stateArchiveSha256": "9cbfe171dad1555e11770c981d8f4db9e687a65c86f5bdae684eeb487e2e9b80",
+  "zctaArchiveSha256": "c69a4ede8aebebfc7ed3a98a9075c6aaa1b75d514a129bc5c662fd806d2f3d17"
+}

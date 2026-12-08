@@ -1,0 +1,75 @@
+---
+import Base from '@layouts/Base.astro';
+import SearchBar from '@components/SearchBar.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+---
+<Base
+  title="Page Not Found"
+  description="The page you're looking for doesn't exist. Search for internet providers in your area or browse our guides."
+  noindex={true}
+>
+  <section class="section utility-recovery">
+    <div class="container">
+
+      <div id="notfound-default" class="utility-recovery-panel">
+        <div class="utility-recovery-visual" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="52" stroke="currentColor" stroke-opacity=".25"/><path d="M23 50a52 52 0 0 1 74 0M37 64a32 32 0 0 1 46 0M50 77a14 14 0 0 1 20 0" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="91" r="4" fill="currentColor"/><path d="M88 24l12 12M100 24L88 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>404 / Page not found</span></div><div class="utility-recovery-copy">
+        <h1 id="notfound-heading" style="font-size: var(--text-3xl); font-weight: 800; margin-bottom: var(--space-md);">We couldn't find that page</h1>
+        <p id="notfound-msg" style="font-size: var(--text-lg); color: var(--text-secondary); margin-bottom: var(--space-2xl); line-height: 1.6;">
+          Search by ZIP to compare internet plans, or browse our providers.
+        </p>
+        <SearchBar size="large" placeholder="Enter ZIP code" actionLabel="Search Plans" exactShopping/>
+        <div class="utility-recovery-actions">
+          <a href="/" class="btn btn-primary">Go Home</a>
+          <a href="/providers" class="btn btn-secondary">Browse Providers</a>
+          <a href="/check-availability" class="btn btn-secondary">Check Your Address</a>
+        </div>
+      </div></div>
+
+    </div>
+  </section>
+
+  <StickyCallBar text="Find internet plans for your home." />
+</Base>
+
+<script>
+(function () {
+  const path = window.location.pathname.toLowerCase();
+  const heading = document.getElementById('notfound-heading');
+  const msg = document.getElementById('notfound-msg');
+
+  // ZIP pattern in URL — redirect with ZIP context
+  const zipMatch = path.match(/^\/internet-providers\/zip\/(\d{5})\/?$/);
+  if (zipMatch) {
+    if(heading) heading.textContent='No dedicated page for ZIP '+zipMatch[1];
+    if(msg){msg.textContent='You can still compare reported service by ZIP. ';const a=document.createElement('a');a.href='/zip-results/?zip='+zipMatch[1];a.textContent='Check ZIP '+zipMatch[1];msg.append(a);}
+    return;
+  }
+
+  // Provider slug in URL  e.g. /internet-providers/zip/xxxxx or /provider/xxxxx
+  const providerMatch = path.match(/\/provider\/([a-z0-9-]+)/);
+  if (providerMatch) {
+    if (heading) heading.textContent = 'That provider page isn\'t available';
+    if (msg) msg.innerHTML = 'We may not carry that provider in your area. Search below and we\'ll show you what\'s actually available.';
+  }
+
+  // State/city URL pattern
+  const locationMatch = path.match(/\/internet-providers\/([a-z-]+)/);
+  if (locationMatch && !zipMatch) {
+    const loc = locationMatch[1].replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    if (heading) heading.textContent = 'No dedicated page for ' + loc + ' yet';
+    if (msg) msg.textContent = 'Enter your ZIP to compare reported partner options near ' + loc + '.';
+  }
+
+  // Blog/guide pattern
+  if (path.startsWith('/blog/') || path.startsWith('/guides/')) {
+    if (heading) heading.textContent = 'That guide doesn\'t exist';
+    if (msg) msg.innerHTML = 'Browse our <a href="/blog" style="color:var(--brand-blue);">Resource Center</a> for internet guides, tips, and comparisons.';
+  }
+
+  // Deal/promo pattern
+  if (path.startsWith('/deals/') || path.startsWith('/promo/')) {
+    if (heading) heading.textContent = 'That deal may have expired';
+    if (msg) msg.innerHTML = 'Check our <a href="/deals" style="color:var(--brand-blue);">current deals page</a> for the latest internet offers.';
+  }
+})();
+</script>

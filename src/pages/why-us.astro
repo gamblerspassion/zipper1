@@ -1,0 +1,155 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
+
+const faqs=[{"question":"How can I find internet for my home?","answer":"Enter your service ZIP, compare advertised internet plans from our partners, and select the plan that works for your household."},{"question":"How does Internet 4 ALL make money?","answer":"Our shopping assistance is free to consumers. We may earn compensation from partner providers when you order service."},{"question":"How do I get connected?","answer":"Choose a provider and plan, complete the service request and arrange installation with our team."},{"question":"What do the displayed rates mean?","answer":"The published offer rates include the associated eligibility conditions. Review those terms when selecting a plan."}];
+---
+<Base
+  title="Why Internet4All — Independent Comparison You Can Trust"
+  description="Compare internet options using ZIP-level service reports, advertised rates and plan details. Get help ordering wired internet."
+  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Why Us', url: 'https://internet-4-all.com/why-us' }]), generateFAQSchema(faqs)]}
+>
+  <section class="section finish-trust-page finish-why-us" style="padding-top:var(--space-xl);">
+    <div class="container" style="max-width:900px;">
+      <Breadcrumb items={[{ name: 'Why Choose Us' }]} />
+      
+      <div class="research-title reveal trust-intro">
+        <h1>Why <span class="gradient-text">Internet4All</span></h1>
+        <p class="section-subtitle" style="max-width:650px;margin-left:auto;margin-right:auto;">Compare prices, find the right speed tier and get help connecting your home.</p><a href="/zip-results/" class="btn btn-cta" data-shop-internet>Shop Internet</a> <a href="/methodology/" class="btn btn-secondary">How we compare plans</a>
+      </div>
+
+      <!-- Six Core Differentiators -->
+      <div class="trust-reasons" style="margin-top:var(--space-3xl); display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%,340px), 1fr)); gap:var(--space-2xl);">
+        
+        <div class="reveal reveal-delay-1">
+          <div style="background:var(--brand-blue-50); padding:var(--space-lg); border-radius:var(--radius-lg); margin-bottom:var(--space-lg);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <h3>Provider partnerships</h3>
+          <p>We earn compensation from provider partnerships. Internet service prices and fees are set by the provider.</p>
+          <ul style="list-style:disc; padding-left:var(--space-lg); margin-top:var(--space-md); font-size:var(--text-sm); line-height:1.8;">
+            <li>No signup fees</li>
+            <li>No processing fees</li>
+            <li>Confirm provider fees</li>
+            <li>Review published offers</li>
+          </ul>
+        </div>
+
+        <div class="reveal reveal-delay-2">
+          <div style="background:var(--brand-green-50); padding:var(--space-lg); border-radius:var(--radius-lg); margin-bottom:var(--space-lg);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          </div>
+          <h3>FCC Broadband Data</h3>
+          <p>Our ZIP lookup uses provider-reported FCC broadband data to narrow the home internet options for your home.</p>
+          <ul style="list-style:disc; padding-left:var(--space-lg); margin-top:var(--space-md); font-size:var(--text-sm); line-height:1.8;">
+            <li>FCC broadband service reports</li>
+            <li>ZIP-level coverage information</li>
+            <li>Local plan comparisons</li>
+            <li>Provider-specific offers</li>
+          </ul>
+        </div>
+
+        <div class="reveal reveal-delay-3">
+          <div style="background:var(--brand-blue-50); padding:var(--space-lg); border-radius:var(--radius-lg); margin-bottom:var(--space-lg);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <h3>Real Broadband Experts</h3>
+          <p>Get assistance comparing home internet plans, costs and installation requirements.</p>
+          <ul style="list-style:disc; padding-left:var(--space-lg); margin-top:var(--space-md); font-size:var(--text-sm); line-height:1.8;">
+            <li>Help selecting a speed tier</li>
+            <li>Online service requests</li>
+            <li>Plan and installation assistance</li>
+            <li>Help with the ordering process</li>
+          </ul>
+        </div>
+
+        <div class="reveal reveal-delay-1">
+          <div style="background:var(--brand-amber-50); padding:var(--space-lg); border-radius:var(--radius-lg); margin-bottom:var(--space-lg);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+          </div>
+          <h3>Published Internet Offers</h3>
+          <p>Compare published introductory rates and promotions from our partners.</p>
+          <ul style="list-style:disc; padding-left:var(--space-lg); margin-top:var(--space-md); font-size:var(--text-sm); line-height:1.8;">
+            <li>Compare monthly rates</li>
+            <li>Review equipment and installation terms</li>
+            <li>Compare available speed tiers</li>
+            <li>Review price guarantees and contract terms</li>
+          </ul>
+        </div>
+
+        <div class="reveal reveal-delay-2">
+          <div style="background:var(--brand-purple-50); padding:var(--space-lg); border-radius:var(--radius-lg); margin-bottom:var(--space-lg);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-purple)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Installation Assistance</h3>
+          <p>We don't just compare—we connect you. Our team coordinates directly with providers to get you online with the available installation options.</p>
+          <ul style="list-style:disc; padding-left:var(--space-lg); margin-top:var(--space-md); font-size:var(--text-sm); line-height:1.8;">
+            <li>Request an installation date</li>
+            <li>Help with the service request</li>
+            <li>Review service requirements</li>
+            <li>Help with service requests</li>
+          </ul>
+        </div>
+
+        <div class="reveal reveal-delay-3">
+          <div style="background:var(--brand-red-50); padding:var(--space-lg); border-radius:var(--radius-lg); margin-bottom:var(--space-lg);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <h3>Clear Shopping Comparisons</h3>
+          <p>Our shopping pages feature partner providers. Compare their published prices, speed tiers, network technologies and offer terms.</p>
+          <ul style="list-style:disc; padding-left:var(--space-lg); margin-top:var(--space-md); font-size:var(--text-sm); line-height:1.8;">
+            <li>Public methodology page</li>
+            <li>Clear partner shopping order</li>
+            <li>Published offer conditions</li>
+            <li>FCC coverage and provider plan information</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card reveal" style="margin-top:var(--space-2xl);padding:var(--space-xl);"><h2>Shop with clear information</h2><p>Compare advertised prices, speed tiers and offer terms, then check the provider at your address. Our comparison service is free; provider charges are separate.</p><a href="/methodology/">See how we compare plans</a></div>
+
+      <!-- Trust Badges -->
+      <div class="reveal" style="margin-top:var(--space-4xl);">
+        <h2 style="text-align:center; margin-bottom:var(--space-2xl);">Shop with confidence</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:var(--space-lg); text-align:center;">
+          <div style="padding:var(--space-lg); background:var(--bg-secondary); border-radius:var(--radius-lg);">
+            <div style="font-size:2.5rem; margin-bottom:var(--space-sm);"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+            <p style="font-weight:600; margin-bottom:var(--space-xs);">ZIP-based shopping</p>
+            <p style="font-size:var(--text-sm); color:var(--text-tertiary);">Compare plans by ZIP</p>
+          </div>
+          <div style="padding:var(--space-lg); background:var(--bg-secondary); border-radius:var(--radius-lg);">
+            <div style="font-size:2.5rem; margin-bottom:var(--space-sm);"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-amber)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></div>
+            <p style="font-weight:600; margin-bottom:var(--space-xs);">Published rates</p>
+            <p style="font-size:var(--text-sm); color:var(--text-tertiary);">See the plan terms before ordering</p>
+          </div>
+          <div style="padding:var(--space-lg); background:var(--bg-secondary); border-radius:var(--radius-lg);">
+            <div style="font-size:2.5rem; margin-bottom:var(--space-sm);"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+            <p style="font-weight:600; margin-bottom:var(--space-xs);">Privacy information</p>
+            <p style="font-size:var(--text-sm); color:var(--text-tertiary);">Read our privacy policy for information about data handling</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="reveal" style="margin-top:var(--space-4xl); padding:var(--space-2xl); background:var(--brand-blue-50); border-radius:var(--radius-lg); text-align:center;">
+        <h3>Ready to Experience the Difference?</h3>
+        <p style="margin-top:var(--space-md); margin-bottom:var(--space-lg); color:var(--text-secondary);">Enter your ZIP code and see why people choose us.</p>
+        <a href="/providers" class="btn btn-primary btn-lg">Compare Providers Now</a>
+      </div>
+      <!-- FAQ -->
+      <div class="reveal" style="margin-top:var(--space-3xl);">
+        <h2 style="margin-bottom:var(--space-xl);">Frequently Asked Questions</h2>
+        {faqs.map(f => (
+          <details class="card" style="padding:var(--space-lg);margin-bottom:var(--space-md);">
+            <summary style="cursor:pointer;font-weight:700;">{f.question}</summary>
+            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);line-height:1.7;">{f.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <StickyCallBar />
+</Base>

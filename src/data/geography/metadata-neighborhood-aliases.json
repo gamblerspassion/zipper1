@@ -1,0 +1,22 @@
+[
+  {
+    "alternate": "/internet-providers/ca/los-angeles-baldwin-hills-crenshaw",
+    "preferred": "/internet-providers/ca/baldwin-hillscrenshaw"
+  },
+  {
+    "alternate": "/internet-providers/md/baltimore-gwynns-falls-leakin-park",
+    "preferred": "/internet-providers/md/gwynns-fallsleakin-park"
+  },
+  {
+    "alternate": "/internet-providers/md/baltimore-ridgely-s-delight",
+    "preferred": "/internet-providers/md/ridgelys-delight"
+  },
+  {
+    "alternate": "/internet-providers/tx/houston-northside-northline",
+    "preferred": "/internet-providers/tx/northsidenorthline"
+  },
+  {
+    "alternate": "/internet-providers/wa/spokane-browne-s-addition",
+    "preferred": "/internet-providers/wa/brownes-addition"
+  }
+]

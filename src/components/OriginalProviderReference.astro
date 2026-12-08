@@ -1,0 +1,21 @@
+---
+import Breadcrumb from '@components/Breadcrumb.astro';
+import SearchBar from '@components/SearchBar.astro';
+import {formatDownloadMbps} from '@lib/offer-speed.mjs';
+const {guide}=Astro.props;
+const r=guide.ref;
+const usd=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+---
+<section class="section original-reference"><div class="container">
+<Breadcrumb items={[{name:'Providers',url:'/providers/'},{name:guide.name}]}/>
+<div class="card reference-profile"><img src={`/${guide.slug}-logo.webp`} alt={`${guide.name} logo`} width="160" height="72"/><div><span class="reference-label">Independent provider reference</span><h1>{guide.name}</h1><p>{guide.intro}</p></div></div>
+<div class="reference-layout"><div class="card reference-detail"><h2>Plans and pricing reference</h2>
+{r&&<><p><strong>{usd(r.price)}/mo</strong> — dated published example, {r.scope}.</p><p>{r.speedEvidence.kind==='paired'?'Associated download tier:':'Separately published download tier:'} {r.speedEvidence.downloadMbps.map(formatDownloadMbps).join(' / ')}.</p>{r.speedEvidence.kind!=='paired'&&<p>Price and speed are not a verified single plan.</p>}<p>{r.priceEvidenceNote}</p>{r.planExamples.length>0&&<ul>{r.planExamples.map(p=><li><b>{formatDownloadMbps(p.downloadMbps)} — {usd(p.monthlyUsd)}/mo</b><p>{p.notes}</p></li>)}</ul>}<p>Reference checked {r.speedEvidence.checkedDate||r.date}.{r.offerExpiration?' Advertised offer end '+r.offerExpiration+'.':''}</p></>}
+{guide.plans&&<><p>{guide.planNote}</p><ul>{guide.plans.map(p=><li><b>{p.name}: {usd(p.rate)}/mo, then {usd(p.later)}/mo</b><p>{p.notes}</p></li>)}</ul></>}
+{!r&&!guide.plans&&<p>{guide.related?'See the current provider guide or the official transition information.':'The published example above is not a live address quote.'}</p>}
+<p>We provide this brand for research and comparison, not direct ordering through this page.</p><a class="btn btn-secondary" href={guide.source}>Visit official provider site ↗</a>{guide.related&&<p><a href={guide.related}>{guide.relatedName} →</a></p>}
+</div><aside class="card reference-detail"><h2>Compare internet near you</h2><p>Find the plans we can help you order using your service ZIP.</p><SearchBar exactShopping={true} placeholder="Enter service ZIP" actionLabel="Search Plans"/><p><a href="/providers/#provider-references">Browse provider references →</a></p><p><a href="/coverage-map/">Explore coverage map →</a></p></aside></div>
+</div></section>
+<style>
+.reference-profile{display:flex;gap:1.25rem;align-items:center;padding:1.25rem;margin-bottom:1rem}.reference-profile img{object-fit:contain;max-width:160px;background:#fff;border-radius:8px;padding:8px}.reference-profile h1{font-size:clamp(1.65rem,4vw,2.5rem);margin:.35rem 0}.reference-label{color:var(--text-secondary);font-size:.85rem;font-weight:700}.reference-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem}.reference-detail{padding:1.25rem;min-width:0}.reference-detail p,.reference-detail li{margin:.65rem 0;overflow-wrap:anywhere}.reference-detail h2{font-size:1.35rem}.reference-detail ul{padding-left:1.2rem}.reference-detail a:not(.btn){color:var(--brand-blue);text-decoration:underline}.reference-detail .btn{min-height:44px;white-space:normal}@media(max-width:700px){.reference-layout{grid-template-columns:1fr}.reference-profile{display:grid;gap:.5rem;padding:1rem}.reference-profile img{width:136px;height:60px}.reference-detail{padding:1rem}}
+</style>

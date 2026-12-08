@@ -1,0 +1,114 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+import SearchBar from '@components/SearchBar.astro';
+import { generateBreadcrumbSchema } from '@lib/utils';
+
+const tools = [
+  {
+    title: 'Speed Test',
+    desc: 'Check your real download and upload speeds — not what your ISP claims. Takes 30 seconds.',
+    icon: '📊',
+    href: '/speed-test',
+    cta: 'Test My Speed',
+    color: '#0052ff',
+    bg: '#e6f2ff',
+  },
+  {
+    title: 'Internet Quiz',
+    desc: 'Answer 5 questions about your household and usage — get a plan recommendation matched to you.',
+    icon: '🎯',
+    href: '/quiz',
+    cta: 'Take the Quiz',
+    color: '#7c3aed',
+    bg: '#f3ecff',
+  },
+  {
+    title: 'Bill Analyzer',
+    desc: 'Compare your monthly cost and speed with published local plan rates.',
+    icon: '🧾',
+    href: '/bill-analyzer',
+    cta: 'Analyze My Bill',
+    color: '#b45309',
+    bg: '#fffbeb',
+  },
+  {
+    title: 'Provider Compare',
+    desc: 'Put two or more providers head-to-head on speed, price, data caps, and contract terms.',
+    icon: '⚖️',
+    href: '/compare',
+    cta: 'Compare Plans',
+    color: '#0d7259',
+    bg: '#e6fff7',
+  },
+  {
+    title: 'Coverage Map',
+    desc: 'See which providers service your area on an interactive map — sorted by partner and technology type.',
+    icon: '🗺️',
+    href: '/coverage-map',
+    cta: 'View Map',
+    color: '#0052ff',
+    bg: '#e6f2ff',
+  },
+  {
+    title: 'Check Availability',
+    desc: 'Review reported providers in your ZIP and request help checking your address.',
+    icon: '📍',
+    href: '/check-availability',
+    cta: 'Check My Address',
+    color: '#c2410c',
+    bg: '#fff5f0',
+  },
+];
+
+const guides = [
+  { title: 'How to Choose the Right Internet Provider', desc: 'Speed, price, technology, contracts, and data caps — what actually matters and what doesn\'t.', icon: '📋', href: '/best-internet' },
+  { title: 'Fiber vs Cable vs DSL vs 5G', desc: 'Understand the real-world differences between internet technologies before you commit.', icon: '🔌', href: '/internet-types' },
+  { title: 'How Much Internet Speed Do I Actually Need?', desc: 'Stop overpaying for speed you don\'t use. Calculate the right tier for your household.', icon: '⚡', href: '/speed-test' },
+  { title: 'How to Lower Your Internet Bill', desc: 'Call scripts, negotiation tactics, and when it\'s smarter to just switch providers.', icon: '💰', href: '/deals' },
+  { title: 'Moving Your Internet: Complete Playbook', desc: 'Transfer, cancel, or set up new service — step-by-step for a zero-downtime move.', icon: '🏠', href: '/movers' },
+  { title: 'How to Switch Providers Without Downtime', desc: 'Overlapping service, equipment returns, and the exact order to do things.', icon: '🔄', href: '/switch' },
+  { title: 'Best Internet for Rural Areas', desc: 'Starlink, fixed wireless, and new 5G options for underserved and remote locations.', icon: '🌾', href: '/internet-for/rural' },
+  { title: 'Work From Home Internet Requirements', desc: 'What speed and reliability you actually need for Zoom, VPN, and cloud work.', icon: '💻', href: '/internet-for/work-from-home' },
+  { title: 'Gaming Internet: What You Actually Need', desc: 'Ping, jitter, and upload speed — what matters for competitive and casual gaming.', icon: '🎮', href: '/internet-for/gaming' },
+];
+
+const types = [
+  { label: 'Fiber', href: '/internet-types/fiber', desc: 'Fastest speeds, symmetrical upload', badge: 'tag-fiber', emoji: '💡' },
+  { label: 'Cable', href: '/internet-types/cable', desc: 'Widely available, no contracts', badge: 'tag-cable', emoji: '📡' },
+  { label: '5G Home', href: '/internet-types/5g', desc: 'Self-install, flexible, no wires', badge: 'tag-5g', emoji: '📶' },
+  { label: 'DSL', href: '/internet-types/dsl', desc: 'Budget option, uses phone lines', badge: 'tag-dsl', emoji: '☎️' },
+  { label: 'Satellite', href: '/internet-types/satellite', desc: 'Available almost everywhere', badge: 'tag-satellite', emoji: '🛰️' },
+];
+
+const audiences = [
+  { label: 'Gamers', href: '/internet-for/gaming', desc: 'Low latency, high speed picks', emoji: '🎮' },
+  { label: 'Streaming', href: '/internet-for/streaming', desc: 'Buffer-free 4K on every device', emoji: '📺' },
+  { label: 'Remote Work', href: '/internet-for/work-from-home', desc: 'Reliable upload for video calls', emoji: '💼' },
+  { label: 'Seniors', href: '/internet-for/seniors', desc: 'Simple plans, affordable rates', emoji: '🏡' },
+  { label: 'Students', href: '/internet-for/students', desc: 'Budget-friendly, no contracts', emoji: '🎓' },
+  { label: 'Rural Areas', href: '/internet-for/rural', desc: 'Options where fiber doesn\'t reach', emoji: '🌾' },
+  { label: 'Large Households', href: '/internet-for/large-households', desc: 'Enough bandwidth for everyone', emoji: '👨‍👩‍👧‍👦' },
+  { label: 'Smart Homes', href: '/internet-for/smart-home', desc: 'Keep all your devices connected', emoji: '🏠' },
+];
+---
+<Base
+  title="Internet Guides & Tools — Broadband Resources & Tips"
+  description="Free internet tools and guides: speed test, bill analyzer, provider comparison, and broadband tips. Expert resources to find the best plan and save money."
+  schema={[generateBreadcrumbSchema([{ name: 'Home', url: 'https://internet-4-all.com' }, { name: 'Resources', url: 'https://internet-4-all.com/resources' }])]}
+>
+
+  <section class="section utility-hub"><div class="container">
+    <div class="utility-hub-lead"><div><span class="utility-kicker">Your internet toolkit</span><h1>Make your internet work for you.</h1><p>Test your connection, compare your bill and find the right plan for your home.</p><SearchBar exactShopping={true} placeholder="Enter ZIP or city" actionLabel="Search Plans"/></div><a class="utility-feature" href="/speed-test/"><span class="utility-kicker">Start here</span><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M9 47a25 25 0 1 1 46 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M32 37l14-15M17 34l-4-2M32 15v5M47 34l4-2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="37" r="4" fill="currentColor"/></svg><strong>How fast is your internet?</strong><span>Run a free speed test <b aria-hidden="true">↗</b></span></a></div>
+    <div class="utility-section-head"><h2>Compare, calculate and shop</h2><p>Choose the tool for your next step.</p></div>
+    <div class="utility-tool-grid">{tools.map((tool,i)=><a class="utility-tool-link" href={tool.href}><span class="utility-tool-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={['M3 18a9 9 0 1 1 18 0M12 14l5-6','M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h4','M4 6h16M4 12h10M4 18h13','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15','M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 7v4'][i]}/></svg></span><span><strong>{tool.title}</strong><small>{tool.desc}</small><span class="utility-tool-action">{tool.cta} →</span></span></a>)}</div>
+    <div class="utility-section-head"><h2>Practical internet guides</h2><p>Know what to look for before you choose a plan.</p></div>
+    <div class="utility-guide-list">{guides.map(guide=><a href={guide.href}><span><strong>{guide.title}</strong><small>{guide.desc}</small></span><b aria-hidden="true">↗</b></a>)}</div>
+    <div class="utility-browse"><section><h2>Connection types</h2>{types.map(t=><a href={t.href}><strong>{t.label}</strong><span>{t.desc}</span><b aria-hidden="true">→</b></a>)}</section><section><h2>Internet for your household</h2>{audiences.map(a=><a href={a.href}><strong>{a.label}</strong><span>{a.desc}</span><b aria-hidden="true">→</b></a>)}</section></div>
+    <div class="utility-help"><div><span class="utility-kicker">Ready to shop?</span><h2>Find plans for your home.</h2><p>Compare local offers or contact our team for help.</p></div><div><a href="/zip-results/" data-shop-internet class="btn btn-cta">Compare local plans</a><a href="/contact" class="btn btn-secondary">Contact our team</a></div></div>
+  </div></section>
+  <StickyCallBar />
+<section class="section contextual-shopping"><div class="container"><h2>Explore more options</h2><div class="contextual-links"><a href="/broadband-internet/">Broadband internet <span aria-hidden="true">→</span></a><a href="/wireless-internet/">Wireless internet <span aria-hidden="true">→</span></a><a href="/business-internet/">Business internet <span aria-hidden="true">→</span></a><a href="/movers/">Moving guide <span aria-hidden="true">→</span></a><a href="/blog/">Articles <span aria-hidden="true">→</span></a></div></div></section>
+  </Base>
+

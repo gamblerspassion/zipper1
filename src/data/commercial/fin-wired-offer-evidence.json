@@ -1,0 +1,522 @@
+{
+  "sourceCommit": "b3f34ec7ebaa96b0c085d39c1e3e11f36cc7362e",
+  "priceGuideBlob": "17c1144a3136576ca89f37a34e25fb87132512d5",
+  "offerEvidenceBlob": "c1c5273544577e63661814b97ff4a77a1aa75987",
+  "programs": {
+    "t-mobile-fiber": {
+      "programId": "t-mobile-fiber",
+      "sourceUrl": "https://www.t-mobile.com/home-internet/fiber/plans",
+      "verifiedOn": "2026-11-23",
+      "terms": "Provider-published Fiber AutoPay pricing; 300 Mbps $35 special and higher speed tiers depend on eligible location.",
+      "publicTerms": "AutoPay pricing; $35 for 300 Mbps and higher-speed plans available at eligible addresses.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fiber 300 Mbps",
+          "downloadMbps": 300,
+          "monthlyUsd": 35,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 55,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 70,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 5 Gig",
+          "downloadMbps": 5000,
+          "monthlyUsd": 90,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "Confirm plan terms, equipment return and any outstanding charges.",
+        "sourceUrl": "https://www.t-mobile.com/home-internet/plans",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [
+        {
+          "headline": "Mobile + fiber bill credit",
+          "conditions": "Qualifying credit, eligible postpaid voice line as fiber account phone number, and fiber plan of 500 Mbps or higher required. Published credit amounts vary by offer; confirm the amount at checkout.",
+          "sourceUrl": "https://www.t-mobile.com/home-internet/plans",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "promotions": [],
+      "additionalFiber": []
+    },
+    "frontier": {
+      "programId": "frontier",
+      "sourceUrl": "https://go.frontier.com/fiber/internet",
+      "verifiedOn": "2026-11-23",
+      "terms": "Frontier advertised fiber price tiers; Auto Pay/Paperless rates in qualifying markets, higher-speed packages and offers depend on service address. Fiber 200 appears in provider FAQ and 2025 partner rate card.",
+      "publicTerms": "AutoPay and paperless billing in eligible markets; speed tiers vary by location.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fiber 200",
+          "downloadMbps": 200,
+          "monthlyUsd": 29.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 44.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 64.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 79.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 5 Gig",
+          "downloadMbps": 5000,
+          "monthlyUsd": 104.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 7 Gig",
+          "downloadMbps": 7000,
+          "monthlyUsd": 124.99,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual service commitment",
+        "conditions": "Individual promotions may have separate redemption requirements.",
+        "sourceUrl": "https://frontier.com/why-frontier/why-fiber-internet/reliable-fiber-internet",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": []
+    },
+    "kinetic": {
+      "programId": "kinetic",
+      "sourceUrl": "https://www.gokinetic.com/locations/oh",
+      "verifiedOn": "2026-11-23",
+      "terms": "Published state-specific fiber rate cards, $5 monthly AutoPay credit reflected; address-specific plans can differ.",
+      "publicTerms": "Includes a $5 monthly AutoPay credit; regional rates vary.",
+      "states": [
+        "AL",
+        "AR",
+        "FL",
+        "GA",
+        "IA",
+        "KY",
+        "MN",
+        "MO",
+        "MS",
+        "NC",
+        "NE",
+        "NM",
+        "NY",
+        "OH",
+        "OK",
+        "PA",
+        "SC",
+        "TX"
+      ],
+      "plans": [
+        {
+          "name": "Fiber 100",
+          "downloadMbps": 100,
+          "monthlyUsd": 24.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 300",
+          "downloadMbps": 300,
+          "monthlyUsd": 39.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 59.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 79.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber Max 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 89.99,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "Fiber availability and regional price tiers vary. Check equipment and final billing terms.",
+        "sourceUrl": "https://www.gokinetic.com/fiber-internet",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [
+        {
+          "headline": "Save with AT&T Wireless",
+          "conditions": "Kinetic advertises savings for qualifying fiber customers with a new or existing AT&T wireless plan. Check regional eligibility and full terms.",
+          "sourceUrl": "https://www.gokinetic.com/fiber-internet",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "promotions": [],
+      "additionalFiber": [
+        {
+          "headline": "Fiber plans by location",
+          "conditions": "Published pricing varies by state and service address. Compare your available fiber tiers before choosing.",
+          "sourceUrl": "https://www.gokinetic.com/fiber-internet",
+          "reviewedOn": "2026-11-27"
+        }
+      ]
+    },
+    "att-fiber": {
+      "programId": "att-fiber",
+      "sourceUrl": "https://www.att.com/internet/fiber/",
+      "verifiedOn": "2026-11-23",
+      "terms": "Provider-published new-customer promotional prices for 12 months with eligible discounts; taxes and fees additional.",
+      "publicTerms": "Eligible new customers with applicable discounts; introductory rate for 12 months. Taxes and fees additional.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Internet 300",
+          "downloadMbps": 300,
+          "monthlyUsd": 35,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Internet 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 50,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Internet 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 60,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "Confirm installation charges and any promotional conditions.",
+        "sourceUrl": "https://www.att.com/internet/",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [
+        {
+          "headline": "20% off eligible fiber service",
+          "conditions": "Eligible wireless plan required. New internet/wireless and existing-customer offers have different eligibility; confirm which applies.",
+          "sourceUrl": "https://www.att.com/internet/",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "promotions": [
+        {
+          "headline": "20% off eligible fiber service",
+          "conditions": "Eligible AT&T wireless service required. Confirm your specific account and address eligibility; credits and promotions may change.",
+          "sourceUrl": "https://www.att.com/internet/",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "additionalFiber": [
+        {
+          "headline": "Fiber tiers up to 5 Gig",
+          "conditions": "Available in select areas. Maximum speed depends on equipment and connection; check pricing at your address.",
+          "sourceUrl": "https://www.att.com/internet/",
+          "reviewedOn": "2026-11-27"
+        }
+      ]
+    },
+    "brightspeed": {
+      "programId": "brightspeed",
+      "sourceUrl": "https://www.brightspeed.com/internet/",
+      "verifiedOn": "2026-11-23",
+      "terms": "Fiber 500/1 Gig/2 Gig from the Oct. 26 Internet4All partner-approved offer catalog; Fiber 200 from current Brightspeed public advertising. Advertised market offers are subject to eligible location and pricing options.",
+      "publicTerms": "Fiber rates for eligible addresses; promotional pricing varies by market.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fiber 200",
+          "downloadMbps": 200,
+          "monthlyUsd": 29.99,
+          "marketSpecificPromotion": true,
+          "marketScope": "Select qualifying markets only; confirm eligibility and promotional conditions for the service address",
+          "sourceUrl": "https://internet.brightspeed.com/"
+        },
+        {
+          "name": "Fiber 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 59.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 79.99,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 89.99,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "Brightspeed advertises fiber without termination fees; check your service agreement.",
+        "sourceUrl": "https://www.brightspeed.com/brightspeed-fiber-internet/",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [],
+      "promotions": [
+        {
+          "headline": "200 Mbps for $19.99/mo",
+          "conditions": "Holiday promotion for new customers at select addresses. Includes $10 monthly credits for the first 12 billing cycles and eligible AutoPay/paperless discounts; taxes and fees extra.",
+          "sourceUrl": "https://internet.brightspeed.com/internet/",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "additionalFiber": [
+        {
+          "headline": "Fiber tiers up to 8 Gig",
+          "conditions": "8 Gig service is advertised only for select areas and requires compatible equipment and professional installation. Check local pricing.",
+          "sourceUrl": "https://internet.brightspeed.com/internet/",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "marketPromotionReferences": [
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 49.99,
+          "sourceUrl": "https://www.brightspeed.com/internet/?gad=1",
+          "scope": "select qualifying markets, public promo"
+        },
+        {
+          "name": "Fiber 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 59.99,
+          "sourceUrl": "https://www.brightspeed.com/internet/?gad=1",
+          "scope": "select qualifying markets, public promo"
+        },
+        {
+          "name": "Fiber 200",
+          "downloadMbps": 200,
+          "monthlyUsd": 29.99,
+          "sourceUrl": "https://internet.brightspeed.com/",
+          "scope": "select qualifying markets, public promo"
+        }
+      ]
+    },
+    "verizon-fios": {
+      "programId": "verizon-fios",
+      "sourceUrl": "https://www.verizon.com/home/internet/fios-fastest-internet/",
+      "verifiedOn": "2026-11-23",
+      "terms": "Current Verizon Fios online price schedule with qualifying AutoPay; service-address and mobile bundle conditions may change displayed offers.",
+      "publicTerms": "Qualifying AutoPay; mobile bundle and address eligibility may affect price.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fios 300 Mbps",
+          "downloadMbps": 300,
+          "monthlyUsd": 30,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fios 500 Mbps",
+          "downloadMbps": 500,
+          "monthlyUsd": 65,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fios 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 80,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fios 2 Gig",
+          "downloadMbps": 2000,
+          "monthlyUsd": 90,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fios 5 Gig",
+          "downloadMbps": 5000,
+          "monthlyUsd": 100,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "Month-to-month service",
+        "conditions": "Review equipment and promotion terms for your selected plan.",
+        "sourceUrl": "https://www.verizon.com/home/internet/",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [],
+      "promotions": [],
+      "additionalFiber": []
+    },
+    "spectrum": {
+      "programId": "spectrum",
+      "sourceUrl": "https://www.spectrum.com/internet/plans",
+      "verifiedOn": "2026-11-23",
+      "terms": "Spectrum published Internet 100, 500, and 1 Gig online prices for eligible new customers, typically a first-year promotional rate.",
+      "publicTerms": "Eligible new customers; typically a first-year promotional rate.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Internet Advantage 100",
+          "downloadMbps": 100,
+          "monthlyUsd": 30,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Internet Premier 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 40,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Internet Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 60,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No contract on advertised packages",
+        "conditions": "Check new-customer eligibility and the regular rate after any promotion.",
+        "sourceUrl": "https://www.spectrum.com/packages",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [
+        {
+          "headline": "Internet + Wi-Fi + mobile",
+          "conditions": "Spectrum One combines internet, Advanced WiFi and an Unlimited Mobile line; confirm address, new-customer and offer conditions.",
+          "sourceUrl": "https://www.spectrum.com/packages/spectrum-one",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "promotions": [],
+      "additionalFiber": []
+    },
+    "optimum": {
+      "programId": "optimum",
+      "sourceUrl": "https://www.optimum.com/internet",
+      "verifiedOn": "2026-11-23",
+      "terms": "Optimum published standard promotional fiber-powered prices including applicable Auto Pay and paperless billing; local online offer versions can vary.",
+      "publicTerms": "Eligible AutoPay and paperless billing; offers vary by market.",
+      "states": [],
+      "plans": [
+        {
+          "name": "Fiber 300",
+          "downloadMbps": 300,
+          "monthlyUsd": 35,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 500",
+          "downloadMbps": 500,
+          "monthlyUsd": 45,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "Fiber 1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 55,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract",
+        "conditions": "Promotional rates can change; review cancellation and equipment terms.",
+        "sourceUrl": "https://www.optimum.com/deals/mobile",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [
+        {
+          "headline": "$20 monthly internet credit",
+          "conditions": "Current residential customers with 300 Mbps or higher internet and eligible Unlimited or Unlimited Max mobile; complete signup within 30 days. Cannot combine with some offers.",
+          "sourceUrl": "https://www.optimum.com/deals/",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "promotions": [
+        {
+          "headline": "500 Mbps for $25/mo",
+          "conditions": "New residential customers at qualifying addresses; published 12-month cable and 36-month fiber offer versions differ. Includes eligible AutoPay and paperless billing; then increases toward standard rates. Taxes and fees extra.",
+          "sourceUrl": "https://www.optimum.com/deals/",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "additionalFiber": []
+    },
+    "xfinity": {
+      "programId": "xfinity",
+      "sourceUrl": "https://www.xfinity.com/learn/internet-service",
+      "verifiedOn": "2026-11-23",
+      "terms": "Provider-advertised 5-year Internet promotional pricing; eligible AutoPay and paperless terms.",
+      "publicTerms": "Advertised five-year promotional pricing; eligible AutoPay and paperless billing.",
+      "states": [],
+      "plans": [
+        {
+          "name": "300 Mbps",
+          "downloadMbps": 300,
+          "monthlyUsd": 45,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "500 Mbps",
+          "downloadMbps": 500,
+          "monthlyUsd": 50,
+          "marketSpecificPromotion": false
+        },
+        {
+          "name": "1 Gig",
+          "downloadMbps": 1000,
+          "monthlyUsd": 60,
+          "marketSpecificPromotion": false
+        }
+      ],
+      "contract": {
+        "headline": "No annual contract on advertised internet plans",
+        "conditions": "Review the address-specific offer and any equipment requirements.",
+        "sourceUrl": "https://www.xfinity.com/learn/internet-service",
+        "reviewedOn": "2026-11-27"
+      },
+      "bundles": [
+        {
+          "headline": "Internet + mobile offers",
+          "conditions": "Xfinity Internet required for Xfinity Mobile; check eligible plans and the mobile price after promotions.",
+          "sourceUrl": "https://www.xfinity.com/learn/deals",
+          "reviewedOn": "2026-11-27"
+        }
+      ],
+      "promotions": [],
+      "additionalFiber": []
+    }
+  }
+}

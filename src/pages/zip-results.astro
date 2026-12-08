@@ -1,0 +1,53 @@
+---
+import Base from '@layouts/Base.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ProviderSearch from '@components/ProviderSearch.astro';
+import StickyCallBar from '@components/StickyCallBar.astro';
+---
+<Base title="Compare internet plans by ZIP" description="Compare reported internet options, published plans and local network research for your selected ZIP. Confirm exact address availability separately." noindex>
+ <section class="section zip-plan-workspace"><div class="container">
+  <Breadcrumb items={[{name:'Internet providers',url:'/internet-providers/'},{name:'ZIP shopping results'}]}/>
+  <div class="zip-shop-heading"><h1 id="zip-shop-title">Internet plans in your area</h1><p id="zip-shop-description">Compare providers, speeds and monthly prices.</p></div>
+  <ProviderSearch cityName="your area" state="" stateName="" autoSearch searchMode="zip-results" inputPlaceholder="Enter your five-digit ZIP"/>
+  <p><a id="zip-address-check" class="btn btn-secondary" href="/check-availability">Check your address</a></p>
+  <section id="zip-shopping-guide" hidden aria-label="ZIP shopping comparison"></section>
+  <noscript><p>Enable JavaScript to compare ZIP-level options, or <a href="/check-availability/">request help checking your address</a>.</p></noscript>
+ </div></section>
+<StickyCallBar />
+</Base>
+<script>
+ import {lookupZip} from '../lib/client/static-market.mjs';
+ import {renderZipShoppingGuide} from '../lib/client/zip-shopping-guide.mjs';
+ const guide=document.getElementById('zip-shopping-guide');
+ const root=document.getElementById('ps-root');
+ let sequence=0;
+ const refresh=async()=>{const current=++sequence,zip=root?.dataset.selectedZip;if(!guide)return;if(!zip){guide.replaceChildren();guide.hidden=true;return;}try{const result=await lookupZip(zip);if(sequence===current)renderZipShoppingGuide(guide,result);}catch{if(sequence===current)guide.hidden=true;}};
+ document.getElementById('ps-form')?.addEventListener('submit',()=>{sequence++;if(guide){guide.replaceChildren();guide.hidden=true;}});
+ const title=document.getElementById('zip-shop-title'),description=document.getElementById('zip-shop-description');
+ const updateHeading=(result:any)=>{if(title)title.textContent=result?.zip&&result?.name?`Internet plans near ${result.name}, ${result.state}`:'Internet plans in your area';if(description)description.textContent=result?.zip&&result?.name?`ZIP ${result.zip} · Compare published plan prices and speeds.`:'Compare providers, speeds and monthly prices.';};
+ window.addEventListener('ps:results',e=>{updateHeading((e as CustomEvent).detail);void refresh();});
+ document.getElementById('ps-form')?.addEventListener('submit',()=>updateHeading(null));
+ if(root?.dataset.selectedZip){const zip=root.dataset.selectedZip;void lookupZip(zip).then(result=>{if(root?.dataset.selectedZip===zip)updateHeading(result);}).catch(()=>{});void refresh();}
+ const link=document.getElementById('zip-address-check') as HTMLAnchorElement|null;
+ const sync=(zip:string)=>{if(link)link.href=/^\d{5}$/.test(zip)?'/check-availability?zip='+zip:'/check-availability';};
+ sync(new URLSearchParams(location.search).get('zip')||'');
+ window.addEventListener('ps:results',()=>sync(document.getElementById('ps-root')?.dataset.selectedZip||''));
+ document.getElementById('ps-form')?.addEventListener('submit',()=>sync(''));
+</script>
+
+<style is:global>#zip-shopping-guide[hidden]{display:none}#zip-shopping-guide{margin-block:var(--space-2xl)}#zip-shopping-guide h2,#zip-shopping-guide h3{margin-block:14px}#zip-shopping-guide .zip-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-block:12px}#zip-shopping-guide .zip-compare-grid article{padding:16px;min-width:0;overflow-wrap:anywhere}#zip-shopping-guide .zip-compare-grid h4{margin:0 0 8px}#zip-shopping-guide .zip-compare-grid p{margin:6px 0}#zip-shopping-guide .zip-compare-grid strong{color:var(--brand-blue);font-size:1.45rem}#zip-shopping-guide .zip-compare-grid summary{cursor:pointer;font-weight:600;padding:8px 0}#zip-shopping-guide .zip-buying-guide{border-top:1px solid var(--border);padding-top:16px;margin-top:24px}#zip-shopping-guide .zip-buying-guide p{margin:8px 0 14px}</style>
+
+<style is:global>
+#ps-results .zip-research-visible,#ps-results .zip-geographic-visible{background:#fff;color:#17283b;border:1px solid #d9e0ea;border-radius:10px;padding:clamp(14px,2.5vw,24px);margin:24px 0;min-width:0}
+#ps-results .zip-research-visible h2,#ps-results .zip-geographic-visible h2{font-size:clamp(1.3rem,2vw,1.8rem);color:#17283b;margin:0 0 12px}
+#ps-results .zip-research-visible h3,#ps-results .zip-geographic-visible h3{color:#17283b;font-size:1.12rem;margin:18px 0 10px}
+#ps-results .zip-research-visible p,#ps-results .zip-geographic-visible p{color:#536174;margin:8px 0;line-height:1.55}
+#ps-results .zip-research-scroll{overflow-x:auto;max-width:100%;border:1px solid #d9e0ea;border-radius:8px}
+#ps-results .zip-research-table{width:100%;min-width:420px;border-collapse:collapse;color:#17283b;background:#fff;font-size:.88rem;line-height:1.45}
+#ps-results .zip-research-table th,#ps-results .zip-research-table td{text-align:left;padding:10px 12px;border-bottom:1px solid #e4e9f0;vertical-align:top;overflow-wrap:anywhere}
+#ps-results .zip-research-table th{background:#edf2f9;font-weight:700;color:#17283b}#ps-results .zip-research-table tr:last-child td{border-bottom:0}
+#ps-results .zip-research-table a{color:#1246cf;text-decoration:underline}
+#ps-results .zip-research-visible ul{padding-left:1.25rem;line-height:1.6;color:#17283b}
+#ps-results .zip-geographic-visible ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}#ps-results .zip-geographic-visible li{border:1px solid #d9e0ea;border-radius:6px;padding:6px 10px;overflow-wrap:anywhere}
+@media(max-width:480px){#ps-results .zip-research-visible,#ps-results .zip-geographic-visible{padding:12px}#ps-results .zip-research-table th,#ps-results .zip-research-table td{padding:8px;font-size:.8rem}}
+</style>

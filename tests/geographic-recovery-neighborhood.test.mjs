@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {listRecoveredNeighborhoodPaths,recoveredNeighborhoodScope,isRecoveredNeighborhood} from '../src/lib/recovered-neighborhood-shopping.mjs';
+import {getSeoDisposition,listRenderablePaths,listIndexablePaths,listProposedRedirects} from '../src/lib/seo-publication.mjs';
+import {getTemplateMarket,listTemplatePaths} from '../src/lib/template-market.mjs';
+import {routeScope,postalNavigation} from '../src/lib/geographic-scope.mjs';
+import {preferredGuide} from '../src/lib/client/zip-routing.mjs';
+import {getZipEvidence,listZipCodes} from '../src/lib/commercial-market.mjs';
+import {zipResearchProfile} from '../src/lib/fin-research.mjs';
+test('restore named area shopping scope, preserve evidence holds, index inventory and parent links',()=>{const paths=listRecoveredNeighborhoodPaths(),template=new Set(listTemplatePaths('neighborhood'));assert.equal(paths.length,590);assert.equal(listIndexablePaths().length,48731);assert.equal(listRenderablePaths().length,56645);assert.equal(listProposedRedirects().length,356);for(const p of paths){const s=recoveredNeighborhoodScope(p),parent=routeScope(s.parent),m=getTemplateMarket(p);assert.equal(getSeoDisposition(p).decision,'NOINDEX_FOLLOW');assert.ok(template.has(p));assert.ok(parent.zips.length&&s.zips.every(z=>parent.zips.includes(z)));assert.ok(s.zips.some(z=>zipResearchProfile(z)&&getZipEvidence(z).length));assert.deepEqual([...m.zipCodes].sort(),s.zips);assert.ok(getTemplateMarket(s.parent).children.some(x=>x.path===p));assert.ok(s.zips.every(z=>postalNavigation(z).neighborhoods.some(n=>n.path===p&&n.preferred===false)));}});
+test('every prior preferred destination unchanged; recovered neighborhoods are visible choices',()=>{const counts={};for(const z of listZipCodes()){const n=postalNavigation(z),prior=preferredGuide({...n,neighborhoods:n.neighborhoods.filter(x=>!isRecoveredNeighborhood(x.path))}),next=preferredGuide(n);assert.equal(prior,next,z);const k=next?routeScope(next).family:'fallback';counts[k]=(counts[k]||0)+1;}assert.deepEqual(counts,{city:24110,fallback:13734,zip:2742,neighborhood:623});});

@@ -1,0 +1,11 @@
+---
+import ProviderSearch from './ProviderSearch.astro';
+interface Props {zips:string[];name:string;state:string;stateName:string;}
+const {zips,name,state,stateName}=Astro.props;
+---
+<div id="local-offer-entry" data-geographic-offers>
+  <p data-zip-scope-note class="text-secondary" hidden></p>
+  {zips.length>0&&<ProviderSearch cityName={name} state={state} stateName={stateName} searchMode="geographic" guideZips={zips}/>}
+  <div data-area-offers><slot/></div>
+</div>
+<style>[data-area-offers][hidden]{display:none!important}</style>

@@ -1,0 +1,42 @@
+---
+import {postalShoppingUrl} from '@lib/geographic-scope.mjs';
+import Base from '@layouts/Base.astro';
+import SearchBar from '@components/SearchBar.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import {stateNames} from '@lib/providers';
+import {listHistoricalLocationPaths,historicalLocationGuide} from '@lib/historical-location-guides.mjs';
+import {listHistoricalEditorialPaths,historicalEditorialGuide} from '@lib/historical-editorial-guides.mjs';
+import HistoricalEditorialGuide from '@components/HistoricalEditorialGuide.astro';
+import SupplementalLanding from '@components/SupplementalLanding.astro';
+import GeographicIntelligence from '@components/GeographicIntelligence.astro';
+import {shoppingCopy} from '@lib/supplemental-copy.mjs';
+import {generateFAQSchema} from '@lib/utils';
+import {listSupplementalExpansionPaths,supplementalLocalContext} from '@lib/supplemental-local.mjs';
+import {listOriginalProviderReferences,originalProviderReference} from '@lib/original-provider-reference.mjs';
+import OriginalProviderReference from '@components/OriginalProviderReference.astro';
+export function getStaticPaths(){return [...new Set([...listHistoricalLocationPaths(),...listHistoricalEditorialPaths().map(v=>v.path),...listSupplementalExpansionPaths(),...listOriginalProviderReferences().map(v=>v.path)])].map(path=>({params:{legacy:path.slice(1)},props:{path}}));}
+const {path}=Astro.props;
+const originalReference=originalProviderReference(path);
+const expansion=supplementalLocalContext(path);
+const copy=expansion?shoppingCopy(expansion):null;
+const guide=expansion?null:historicalLocationGuide(path);
+const editorial=expansion?null:historicalEditorialGuide(path);
+if(!expansion&&!guide&&!editorial&&!originalReference)throw Error('Missing exact preserved page '+path);
+const location=guide?guide.name+', '+(stateNames[guide.state]||guide.state):'';
+const title=originalReference?originalReference.name+' plans and pricing reference':expansion?expansion.title:guide?'Check internet options near '+location:editorial.family==='historical-state'?'Internet options in '+editorial.name:editorial.title;
+---
+import {postalShoppingUrl} from '@lib/geographic-scope.mjs';
+<Base title={title} description={originalReference?originalReference.intro:copy?copy.description:guide?'Find reported wired partner options by service ZIP near '+location+'. Confirm plans and service at your address.':title+' — connection types, plan considerations and availability.'} schema={copy?generateFAQSchema(copy.faqs):undefined} noindex={originalReference?true:expansion?false:guide?true:!editorial.index} marketProviders={expansion?.wired??[]} supplementalProviders={expansion?.options??editorial?.options?.map(o=>o.supplemental).filter(Boolean)??[]}>
+{originalReference?<OriginalProviderReference guide={originalReference}/>:expansion?<SupplementalLanding context={expansion}/>:editorial?<HistoricalEditorialGuide guide={editorial}/>:<>
+<section class="section utility-history"><div class="container">
+<Breadcrumb items={[{name:'Find Internet',url:'/check-availability/'},{name:location}]}/>
+<div class="coverage-intro utility-history-lead"><span class="utility-kicker">Local internet guide</span><h1>Check internet options near {location}</h1>
+<p>Start with the ZIP code on your service address. The ZIP areas below are associated with this locality; they do not establish service within any particular street or neighborhood.</p>
+<SearchBar placeholder="Enter your service ZIP" actionLabel="Search Plans" exactShopping/></div>
+{guide.missingPostalCount>0&&<p>Some previously associated postal codes are not in our current lookup. Enter the ZIP printed on your actual service address.</p>}
+{guide.rows.length>0&&<div class="utility-history-table"><h2>Associated ZIP areas</h2><p>Compare the reported wired internet partners for your actual ZIP. Other providers may serve your home.</p><div style="overflow-x:auto"><table class="compare-table i4a-mobile-data"><thead><tr><th>ZIP</th><th>Reported partner networks</th><th>Check plans</th></tr></thead><tbody>{guide.rows.map(row=><tr><td data-label="ZIP">{row.zip}</td><td data-label="Reported networks">{row.providers.length?row.providers.map(p=>p.name+' ('+p.technologies.join('/')+')').join(', '):'No matching wired partner report'}</td><td data-label="Shop plans"><a href={postalShoppingUrl(row.zip)}>Check ZIP {row.zip}</a></td></tr>)}</tbody></table></div></div>}
+<GeographicIntelligence path={path}/>
+<p style="margin-top:var(--space-lg)">For a different location, search another ZIP. Confirm service, advertised offer eligibility and installation timing before ordering.</p>
+</div></section>
+</>}
+</Base>

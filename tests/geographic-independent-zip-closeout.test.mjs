@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {listRecoveredIndependentZips} from '../src/lib/recovered-independent-zips.mjs';
+import {getPostalRole,getRouteRecord} from '../src/lib/geographic-routes.mjs';
+import {getSeoDisposition,listProposedRedirects} from '../src/lib/seo-publication.mjs';
+import {routeScope,postalNavigation} from '../src/lib/geographic-scope.mjs';
+import {getTemplateMarket,listTemplatePaths,listStateTemplatePaths} from '../src/lib/template-market.mjs';
+import {getZipEvidence} from '../src/lib/commercial-market.mjs';
+import {zipResearchProfile} from '../src/lib/fin-research.mjs';
+import {providerLocalReports} from '../src/lib/fin-editorial.mjs';
+import {preferredGuide} from '../src/lib/client/zip-routing.mjs';
+test('recovered independent ZIPs have exact positive approved wired evidence, correct routing, renderable template and state links',()=>{const zs=listRecoveredIndependentZips(),templates=new Set(listTemplatePaths('zip')),redirects=new Set(listProposedRedirects().map(r=>r.from));assert.equal(zs.length,341);for(const z of zs){const p='/internet-providers/zip/'+z,s=routeScope(p),m=getTemplateMarket(p),r=getRouteRecord(p);assert.equal(getPostalRole(z).role,'INDEPENDENT_ZIP_DETAIL');assert.equal(getSeoDisposition(p).decision,'INDEX');assert.equal(preferredGuide(postalNavigation(z)),p);assert.deepEqual(s.zips,[z]);assert.equal(zipResearchProfile(z).period,'2025-12-31');assert.ok(getZipEvidence(z).some(v=>providerLocalReports([z],v.slug).some(r=>v.technologies.includes(r.technology)&&r.locations>0)));assert.ok(m.providers.length);assert.ok(templates.has(p));assert.ok(listStateTemplatePaths(r.state,'zip').includes(p));assert.ok(!redirects.has(p));}});

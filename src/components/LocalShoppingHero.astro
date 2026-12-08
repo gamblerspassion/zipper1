@@ -1,0 +1,18 @@
+---
+import SearchBar from '@components/SearchBar.astro';
+import {routeScope} from '@lib/geographic-scope.mjs';
+interface Props { location:string; count:number; scope?:string; path?:string; providers?:any[]; }
+const {location,path,providers=[]}=Astro.props;
+const family=path?routeScope(path)?.family:'city';
+const zip=family==='zip'?path?.split('/').filter(Boolean).at(-1):undefined;
+const exactZip=zip&&/^\d{5}$/.test(zip)?zip:null;
+---
+<section class:list={['local-shop-hero','local-shop-'+family]} aria-label="Local internet plans">
+  <div class="local-shop-copy"><h1>Internet providers in <span>{location}</span></h1><p>Compare plans and prices. Check availability at your address.</p></div>
+  <div class="local-shop-search">{exactZip?<a class="local-exact-shop" href={path+'/?zip='+exactZip}>Shop plans in {exactZip} <span aria-hidden="true">→</span></a>:<SearchBar placeholder="Enter ZIP code" actionLabel="Find plans" exactShopping/>}</div>
+</section>
+<style>
+.local-shop-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);align-items:center;gap:clamp(20px,4vw,60px);padding:clamp(24px,3.2vw,44px);margin:0 0 24px;border-radius:14px;background:#1246cf;color:#fff;position:relative}.local-shop-copy{min-width:0}.local-shop-hero h1{font-size:clamp(2rem,3.6vw,3.3rem);line-height:1.04;letter-spacing:-.045em;color:white;margin:0 0 10px;overflow-wrap:normal}.local-shop-hero h1 span{color:#fff}.local-shop-copy>p{color:#eef4ff;font-size:1rem;line-height:1.45;margin:0;max-width:56ch}.local-shop-search{min-width:0;max-width:560px}.local-exact-shop{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:#1246cf;border-radius:8px;padding:14px 20px;font-weight:800;text-decoration:none}.local-exact-shop:hover{background:#e5f2ff;color:#1246cf}
+.local-shop-search :global(.search-bar){margin:0!important;border-radius:10px!important;box-shadow:none!important;padding:5px!important;min-height:56px}.local-shop-search :global(.search-bar .btn){font-size:1rem!important;min-height:46px!important;box-shadow:none!important;border-radius:7px!important;padding:10px 17px!important;background:#162035!important;color:white!important;white-space:nowrap}
+@media(max-width:760px){.local-shop-hero{grid-template-columns:minmax(0,1fr);padding:18px 16px;gap:15px;border-radius:10px;margin-bottom:18px}.local-shop-hero h1{font-size:clamp(1.65rem,7.2vw,2.2rem);margin-bottom:7px}.local-shop-copy>p{font-size:.85rem;line-height:1.4}.local-shop-search :global(.search-bar){min-height:48px}.local-shop-search :global(.search-bar .btn){min-height:42px!important;font-size:.86rem!important;padding:8px 12px!important}.local-shop-search :global(.search-bar input){font-size:.9rem!important}.local-exact-shop{min-height:48px;padding:10px 14px}}
+</style>
