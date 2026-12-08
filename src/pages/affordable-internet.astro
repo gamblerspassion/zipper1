@@ -33,7 +33,7 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).m
       <div class="badge reveal" style="margin-bottom:var(--space-md);">Save on Internet</div>
       <h1 class="reveal">Affordable Internet Plans <span class="gradient-text">— Compare by Address</span></h1>
       <p class="hero-subtitle reveal" style="max-width:640px;margin-inline:auto;">
-        With internet prices rising every year, finding a genuinely <strong>affordable internet plan</strong> takes more than just picking the cheapest option. 
+        An <strong>affordable internet plan</strong> fits your monthly budget after discounts, equipment and any introductory offer ends. 
         Compare affordable plans from our provider network, then check assistance programs separately.
       </p>
       <div class="commerce-search reveal" style="margin-top:var(--space-xl);">
@@ -69,10 +69,11 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).m
   <!-- Affordable Plan Comparison -->
   <section class="section">
     <div class="container">
-      <h2 class="text-center reveal">Most Affordable Internet Plans <span class="gradient-text">in {year}</span></h2>
+      <h2 class="text-center reveal">Compare listed plans <span class="gradient-text">within a $50 budget</span></h2>
       <p class="text-center reveal" style="max-width:560px;margin:var(--space-sm) auto var(--space-2xl);">
-        Ranked by value — not just lowest price. Affordable home internet means the best speed-per-dollar at your address.
+        These plans are ordered by advertised monthly price, not an overall value score. Check the total bill and speed you need. For dedicated price-first shopping, explore our lower-cost plan guide.
       </p>
+      <p class="text-center"><a href="/cheap-internet/">Browse lower-cost internet plans by state →</a></p>
       <div class="grid grid-2" style="gap:var(--space-lg);">
         {plans.map((plan, i) => (
           <div class="card reveal" style={`transition-delay:${i * 50}ms;border-left:3px solid ${plan.color};`}>
@@ -128,7 +129,7 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).m
   <section class="section">
     <div class="container">
       <h2 class="text-center reveal">Compare Affordable Plans <span class="gradient-text">at Your Address</span></h2>
-      <p class="text-center reveal" style="max-width:500px;margin:var(--space-sm) auto var(--space-xl);">Partner providers with affordable internet plans and fast setup. Sign up for current pricing and availability.</p>
+      <p class="text-center reveal" style="max-width:500px;margin:var(--space-sm) auto var(--space-xl);">Compare published partner offers and request help confirming the full cost and service eligibility.</p>
       <div class="grid grid-2">
         {partners.slice(0, 6).map((p, i) => {
           const cheapest = lowestAdvertisedPlan(p);
@@ -148,6 +149,7 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).m
                 <span class="badge">{formatSpeed(cheapest?.speed)}</span>
                 <span class="badge">{cheapest?.contract||'Check terms'}</span>
                 <span class="badge">{cheapest?.dataCap||'Check data allowance'}</span>
+              </div><p class="text-sm">{cheapest?.priceNote||'Confirm the offer conditions at your address.'}</p><div>
               </div>
               <a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={cheapest?.name} class="btn btn-cta" style="width:100%;text-align:center;">Get Affordable {p.name} Rates</a>
             </div>
@@ -172,5 +174,5 @@ const plans=partners.flatMap(p=>p.plans.filter(o=>isBudgetPrice(o.promoPrice)).m
     </div>
   </section>
 
-  <StickyCallBar text="Looking for affordable internet? We'll find the best rate at your address — free." />
+  <StickyCallBar text="Looking for affordable internet? Request help comparing plans." />
 </Base>

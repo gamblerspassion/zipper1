@@ -25,11 +25,13 @@ const fiberProviders = highSpeedProviders.filter(p => p.types.includes('fiber'))
 const cableProviders = highSpeedProviders.filter(p => p.types.includes('cable'));
 const fiveGProviders = highSpeedProviders.filter(p => p.types.includes('5g'));
 
+import {isAdvertisedPrice,lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
+const tierOffers=allProviders.flatMap(p=>p.plans).filter(o=>isAdvertisedPrice(o.promoPrice)&&Number.isFinite(o.speed));
 const speedTiers = [
-  { tier: 'Fast', speed: '100–300 Mbps', use: 'Streaming, browsing, remote work', price: '$40–60/mo' },
-  { tier: 'Very Fast', speed: '300–500 Mbps', use: 'Gaming, 4K streaming, large households', price: '$50–75/mo' },
-  { tier: 'Gigabit', speed: '500 Mbps–1 Gbps', use: 'Heavy multi-user, smart homes, no limits', price: '$60–100/mo' },
-  { tier: 'Multi-Gig', speed: '1–8 Gbps', use: 'Content creators, future-proof, power users', price: '$80–300/mo' },
+  { tier: 'Everyday', speed: '100–299 Mbps', use: 'Streaming, browsing, remote work', low:100, high:299 },
+  { tier: 'Busy household', speed: '300–499 Mbps', use: 'Concurrent streaming and work', low:300, high:499 },
+  { tier: 'High capacity', speed: '500 Mbps–1 Gig', use: 'Heavy concurrent use and downloads', low:500, high:1000 },
+  { tier: 'Multi-Gig', speed: 'Above 1 Gig', use: 'High-capacity workloads and compatible equipment', low:1001, high:Infinity },
 ];
 
 const faqs=[{"question":"How do I compare plans?","answer":"Search your ZIP, compare speed tiers and published offer prices, and select the plan that fits your home."},{"question":"What determines the total monthly cost?","answer":"Review the published offer conditions, payment discounts, equipment charges, taxes and regular rate after the introductory period."},{"question":"What speed should I choose?","answer":"Consider simultaneous streaming, work calls and large downloads. A 100–300 Mbps plan can suit many households; higher tiers can help homes with heavier concurrent use."},{"question":"Do I need a contract?","answer":"Read the service term and any promotional requirements for the provider and plan you select."},{"question":"How do I get connected?","answer":"Choose your provider and plan, then complete our service request form. Our team can help with the order and installation arrangements."}];
@@ -60,8 +62,7 @@ const schemas = [
           High Speed Internet <span class="gradient-text">Plans Near You</span>
         </h1>
         <p class="hero-subtitle" style="max-width: 720px; margin-inline: auto;">
-          Find the fastest home internet plans at your address. Fiber, cable, and 5G high speed carriers — {highSpeedProviders.length} providers
-          with 100+ Mbps speeds available nationwide.
+          Choose a speed that suits your household. Compare {highSpeedProviders.length} wired partner providers listing 100+ Mbps plans, subject to service-address eligibility.
         </p>
         <div class="conversion-zip"><SearchBar size="large" placeholder="Enter ZIP code"/></div>
         <div style="margin-top: var(--space-xl);">
@@ -81,8 +82,8 @@ const schemas = [
                 <th>#</th>
                 <th>Provider</th>
                 <th>Type</th>
-                <th>Max Speed</th>
-                <th>Starting Price</th>
+                <th>Highest listed tier</th>
+                <th>Listed entry offer</th>
                 <th>Reported ZIP areas</th>
                 <th></th>
               </tr>
@@ -97,9 +98,9 @@ const schemas = [
                   </td>
                   <td>{p.types.map(t => getTypeLabel(t)).join(', ')}</td>
                   <td>{formatSpeed(getMaxSpeed(p))}</td>
-                  <td style="color: var(--brand-green); font-weight: 700;">{formatPrice(getMinPrice(p))}/mo</td>
+                  <td style="color: var(--brand-green); font-weight: 700;">{formatPrice(lowestAdvertisedPlan(p)?.promoPrice)}{lowestAdvertisedPlan(p)&&<>/mo · {formatSpeed(lowestAdvertisedPlan(p)?.speed)}<br/><small>{lowestAdvertisedPlan(p)?.priceNote}</small></>}</td>
                   <td>{p.zipCount?.toLocaleString()}</td>
-                  <td><a href="#get-connected" class="btn btn-cta btn-sm">Get Plan</a></td>
+                  <td><a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={lowestAdvertisedPlan(p)?.name} class="btn btn-cta btn-sm">Get Plan</a></td>
                 </tr>
               ))}
             </tbody>
@@ -111,7 +112,7 @@ const schemas = [
       <div class="reveal" style="margin-bottom: var(--space-3xl);">
         <h2 style="margin-bottom: var(--space-sm);">High Speed Internet Tiers</h2>
         <p style="color: var(--text-secondary); margin-bottom: var(--space-lg);">
-          Which speed tier is right for you? Here's what each level handles.
+          Compare approximate household needs and the price range of listed wired offers. These are published catalog examples, not typical bills or guaranteed address quotes.
         </p>
         <div class="table-scroll">
           <table>
@@ -120,7 +121,7 @@ const schemas = [
                 <th>Tier</th>
                 <th>Speed Range</th>
                 <th>Best For</th>
-                <th>Typical Cost</th>
+                <th>Listed wired rates</th>
               </tr>
             </thead>
             <tbody>
@@ -129,7 +130,7 @@ const schemas = [
                   <td style="font-weight: 600;">{tier.tier}</td>
                   <td style="color: var(--brand-blue); font-weight: 600;">{tier.speed}</td>
                   <td>{tier.use}</td>
-                  <td>{tier.price}</td>
+                  <td>{(()=>{const rates=tierOffers.filter(o=>o.speed>=tier.low&&o.speed<=tier.high).map(o=>o.promoPrice);return rates.length?formatPrice(Math.min(...rates))+'–'+formatPrice(Math.max(...rates))+'/mo':'Check available plans';})()}</td>
                 </tr>
               ))}
             </tbody>
@@ -147,13 +148,13 @@ const schemas = [
         <div class="grid grid-3" style="gap: var(--space-md);">
           <a href="/internet-types/fiber" class="card" style="padding: var(--space-lg); text-decoration: none;">
             <h3 style="margin-bottom: var(--space-xs);">⚡ High Speed Fiber Internet</h3>
-            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-xs);">Up to 8 Gbps · Lowest latency</p>
-            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin: 0;">{fiberProviders.length} fiber providers available</p>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-xs);">Compare wired download and upload tiers</p>
+            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin: 0;">{fiberProviders.length} listed wired partners reporting fiber</p>
           </a>
           <a href="/internet-types/cable" class="card" style="padding: var(--space-lg); text-decoration: none;">
             <h3 style="margin-bottom: var(--space-xs);">📡 High Speed Cable Internet</h3>
-            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-xs);">Up to 1.2 Gbps · Most available</p>
-            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin: 0;">{cableProviders.length} cable providers available</p>
+            <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-xs);">Compare advertised cable tiers and terms</p>
+            <p style="font-size: var(--text-xs); color: var(--text-tertiary); margin: 0;">{cableProviders.length} listed wired partners reporting cable</p>
           </a>
           <a href="/internet-types/5g" class="card" style="padding: var(--space-lg); text-decoration: none;">
             <h3 style="margin-bottom: var(--space-xs);">📱 High Speed 5G Internet</h3>

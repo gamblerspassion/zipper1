@@ -12,13 +12,15 @@ const month = new Date().toLocaleString('en-US', { month: 'long' });
 const partners = getPartnerProviders();
 const faqs=[{"question":"How do I compare plans?","answer":"Search your ZIP, compare speed tiers and published offer prices, and select the plan that fits your home."},{"question":"What determines the total monthly cost?","answer":"Review the published offer conditions, payment discounts, equipment charges, taxes and regular rate after the introductory period."},{"question":"What speed should I choose?","answer":"Consider simultaneous streaming, work calls and large downloads. A 100–300 Mbps plan can suit many households; higher tiers can help homes with heavier concurrent use."},{"question":"Do I need a contract?","answer":"Read the service term and any promotional requirements for the provider and plan you select."},{"question":"How do I get connected?","answer":"Choose your provider and plan, then complete our service request form. Our team can help with the order and installation arrangements."}];
 
-const dealProviders=[...partners].sort((a,b)=>a.startingPrice-b.startingPrice);
+import {lowestAdvertisedPlan,isAdvertisedPrice} from '@lib/him-budget-plans.mjs';
+const dealProviders=[...partners].sort((a,b)=>(lowestAdvertisedPlan(a)?.promoPrice??Infinity)-(lowestAdvertisedPlan(b)?.promoPrice??Infinity));
 const allPlans=partners.flatMap(p=>p.plans);
-const lowest=Math.min(...partners.map(p=>p.startingPrice));
+const rates=dealProviders.map(p=>lowestAdvertisedPlan(p)?.promoPrice).filter(isAdvertisedPrice);
+const lowest=rates.length?Math.min(...rates):null;
 ---
 <Base
-  title="Internet Deals & Promotions — Best Offers Right Now (2026)"
-  description="Best internet deals right now: new customer promos, free installation offers, and price-lock guarantees from top ISPs. Search deals available at your address."
+  title="Internet Deals & Promotions — Compare Published Offers"
+  description="Compare advertised internet promotions, listed prices, speed tiers and offer terms. Check eligibility at your service address."
   schema={[
     generateBreadcrumbSchema([
       { name: 'Home', url: 'https://homeinternetmatch.com' },
@@ -47,9 +49,8 @@ const lowest=Math.min(...partners.map(p=>p.startingPrice));
       <p class="text-center reveal" style="max-width:500px;margin:var(--space-sm) auto var(--space-xl);">Sorted by lowest price. New customer promo rates — check availability to confirm pricing at your address.</p>
       <div class="grid grid-2 rebuild-deal-grid" style="background:#10213c!important">
         {dealProviders.map((p, i) => {
-          const cheapest = p.plans.find(o=>o.promoPrice===p.startingPrice)||p.plans[0];
+          const cheapest = lowestAdvertisedPlan(p);
           const fastest = [...p.plans].sort((a,b)=>b.speed-a.speed)[0];
-          const savings=cheapest.price!=null&&cheapest.promoPrice!=null?cheapest.price-cheapest.promoPrice:0;
           return (
             <div class="card reveal premium-deal-card">
               <div class="flex items-center" style="gap:var(--space-md);margin-bottom:var(--space-md);">
@@ -60,27 +61,27 @@ const lowest=Math.min(...partners.map(p=>p.startingPrice));
               </div>
               <div class="flex" style="gap:var(--space-xl);flex-wrap:wrap;margin-bottom:var(--space-md);">
                 <div>
-                  <div style="font-size:var(--text-xs);color:var(--text-muted);">Starting at</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);">{cheapest?.pricePrefix||'Listed offer'}</div>
                   <div class="rebuild-deal-price" style="font-size:34px!important;font-weight:900;color:#1547d5!important;">
-                    {formatPrice(cheapest.promoPrice || cheapest.price)}<span style="font-size:var(--text-xs);font-weight:400;">/mo</span>
+                    {formatPrice(cheapest?.promoPrice)}{cheapest&&<span style="font-size:var(--text-xs);font-weight:400;">/mo</span>}
                   </div>
                 </div>
                 <div>
                   <div style="font-size:var(--text-xs);color:var(--text-muted);">Speed at listed rate</div>
-                  <div style="font-weight:700;">{formatSpeed(cheapest.speed)}</div><small>Up to {formatSpeed(fastest.speed)} on other tiers</small>
+                  <div style="font-weight:700;">{formatSpeed(cheapest?.speed)}</div><small>Up to {formatSpeed(fastest.speed)} on other tiers</small>
                 </div>
                 <div>
                   <div style="font-size:var(--text-xs);color:var(--text-muted);">Contract</div>
-                  <div style="font-weight:700;">{cheapest.contract}</div>
+                  <div style="font-weight:700;">{cheapest?.contract||'Check terms'}</div>
                 </div>
               </div>
-              <p class="text-sm rebuild-deal-terms">{cheapest.priceNote}</p>
+              <p class="text-sm rebuild-deal-terms">{cheapest?.priceNote||'Confirm pricing and terms at your address.'}</p>
               <!-- Plans -->
               <div style="border-top:1px solid var(--border);padding-top:var(--space-md);margin-bottom:var(--space-md);">
                 {p.plans.map(plan => (
                   <div class="flex items-center" style="justify-content:space-between;padding:var(--space-xs) 0;font-size:var(--text-sm);">
                     <span>{plan.name} {plan.pricePrefix&&<small>({plan.pricePrefix})</small>}</span>
-                    <span style="font-weight:700;">{formatPrice(plan.promoPrice || plan.price)}/mo — {formatSpeed(plan.speed)}</span>
+                    <span style="font-weight:700;">{formatPrice(plan.promoPrice)}{isAdvertisedPrice(plan.promoPrice)?'/mo':''} — {formatSpeed(plan.speed)}<small style="display:block;font-weight:400">{plan.priceNote}</small></span>
                   </div>
                 ))}
               </div>
@@ -126,13 +127,13 @@ const lowest=Math.min(...partners.map(p=>p.startingPrice));
         <div style="display:flex;align-items:flex-start;gap:var(--space-lg);flex-wrap:wrap;">
           <div style="flex-shrink:0;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--brand-red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
           <div style="flex:1;">
-            <h3 style="color:var(--brand-red);margin-bottom:var(--space-sm);">Bill Spike Alert: You Have Rights When Your Rate Increases</h3>
-            <p style="color:var(--text-secondary);margin-bottom:var(--space-md);">Under FCC broadband transparency rules, your provider must give you advance notice of any rate increase. <strong>If your bill went up and you weren't adequately notified, you may have grounds to cancel without an early termination fee</strong> — regardless of your contract status.</p>
+            <h3 style="color:var(--brand-red);margin-bottom:var(--space-sm);">Has your internet bill increased?</h3>
+            <p style="color:var(--text-secondary);margin-bottom:var(--space-md);">Compare your bill with your plan terms and broadband label. Check whether a promotional period ended, fees changed or your provider changed its rate. Ask about cancellation terms before switching.</p>
             <ul style="color:var(--text-secondary);font-size:var(--text-sm);padding-left:var(--space-lg);display:flex;flex-direction:column;gap:8px;">
               <li>Review the notice you received — was it clear and timely?</li>
               <li>Contact your provider's billing department and reference the rate change notice</li>
-              <li>If they won't waive the ETF, escalate to their retention or cancellation department</li>
-              <li>File an FCC complaint at fcc.gov/consumers/guides if your rights were violated</li>
+              <li>Ask the provider to explain any early termination fee or available waiver</li>
+              <li>If a billing issue remains unresolved, review the <a href="https://consumercomplaints.fcc.gov/">FCC consumer complaint process</a></li>
             </ul>
             <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;margin-top:var(--space-lg);">
               <a href="/switch" class="btn btn-primary">Compare Alternatives Now</a>
@@ -151,12 +152,12 @@ const lowest=Math.min(...partners.map(p=>p.startingPrice));
       <h2 class="text-center reveal" style="margin-bottom:var(--space-xl);">6 Ways to <span class="gradient-text">Lower Your Internet Bill</span></h2>
       <div class="grid grid-1" style="max-width:700px;margin:0 auto;">
         {[
-          { num: '1', title: 'Switch to a new provider', desc: 'New customer promos give you the lowest rates. Most of the deals above are cheaper than what you\'re paying now.' },
-          { num: '2', title: 'Negotiate with your current provider', desc: 'Use provider chat/support and say "I\'m thinking of switching to [competitor] for $X/month." They\'ll often match or beat it.' },
+          { num: '1', title: 'Switch to a new provider', desc: 'Compare the advertised offer with your actual bill, ongoing rate, equipment and eligibility before switching.' },
+          { num: '2', title: 'Negotiate with your current provider', desc: 'Ask your current provider about an available lower-cost tier or discount. Compare the complete terms before accepting.' },
           { num: '3', title: 'Downgrade your speed tier', desc: 'Compare a lower speed tier if your household does not need gigabit service.' },
-          { num: '4', title: 'Buy your own modem/router', desc: 'Equipment rental adds $10-15/month. A good modem costs ~$80 and pays for itself in 6 months.' },
+          { num: '4', title: 'Buy your own modem/router', desc: 'Check whether compatible customer-owned equipment is permitted and compare its purchase cost with the rental charge.' },
           { num: '5', title: 'Bundle or remove extras', desc: 'Drop services you don\'t use (TV, phone line). Or bundle services with one provider for a multi-service discount.' },
-          { num: '6', title: 'Check if you qualify for an affordable internet program', desc: 'The federal Lifeline program gives qualifying low-income households $9.25/mo off internet permanently. Spectrum Internet Assist ($19.99/mo) and Xfinity Internet Essentials ($9.95/mo) are also actively enrolling.' },
+          { num: '6', title: 'Check if you qualify for an affordable internet program', desc: 'Check official Lifeline and provider assistance eligibility, current pricing, and enrollment requirements.' },
         ].map((tip, i) => (
           <div class={`card reveal flex items-center`} style={`gap:var(--space-lg);transition-delay:${i * 60}ms;`}>
             <div style="min-width:48px;height:48px;border-radius:50%;background:var(--gradient-primary);display:grid;place-items:center;font-weight:900;font-size:var(--text-lg);">{tip.num}</div>
