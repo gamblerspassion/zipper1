@@ -12,6 +12,8 @@ try{for(const width of [360,390,768,1440]){
  assert.equal(await page.locator('#compare-providers').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(11, 45, 107)');
  const logo=page.locator('.site-header .him-brand-logo');assert(await logo.evaluate(e=>e.complete&&e.naturalWidth>0));
  const gauge=first.locator('.him-speed-gauge');assert(await gauge.isVisible());const cardY=(await first.boundingBox()).y,zipY=(await zip.boundingBox()).y;
+ await page.screenshot({path:'evidence/home-'+width+'.png'});
+ console.log('LAYOUT',JSON.stringify(await page.evaluate(()=>Object.fromEntries(['.site-header','.header-inner','.home-conversion-hero','.home-hero-grid','.home-hero-copy','.hero-center','.hero-title','.hero-subtitle','.hero-search','.home-browse-link','.home-shop-disclosure','#compare-providers','.home-offer-heading','.him-home-provider-grid'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),c=getComputedStyle(e);return [s,{y:r.y,h:r.height,padding:c.padding,margin:c.margin,display:c.display,minHeight:c.minHeight}]})))));
  if(width<=760)assert(cardY<420,'Provider plans should begin near top: '+cardY);
  assert.equal(await page.locator('main > section').count(),11);
  await page.screenshot({path:'evidence/home-'+width+'.png'});await page.screenshot({path:'evidence/home-'+width+'-full.png',fullPage:true});
