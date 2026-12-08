@@ -24,6 +24,14 @@ try{
     const hero=page.locator('.provider-editorial-page .premium-provider-profile');
     if(await hero.count()){const actions=hero.locator('.provider-hero-actions>a');assert.equal((await actions.first().innerText()).trim(),'Order Now');assert.equal(await actions.first().getAttribute('href'),'#get-connected');assert((await actions.first().getAttribute('class')).includes('btn-cta'));const logo=await hero.locator('.brand-logo-wrap').boundingBox();assert(logo&&logo.width>=Math.min(width*.30,150),'undersized brand logo');await hero.scrollIntoViewIfNeeded();await snap(page,name+'-provider-header');const rates=page.locator('.brand-plan-card .him-monthly-price');assert(await rates.count()>0);const rateGeometry=await rates.evaluateAll(nodes=>nodes.map(n=>({width:n.clientWidth,scroll:n.scrollWidth,unit:n.querySelector('span')?.getBoundingClientRect().toJSON(),box:n.getBoundingClientRect().toJSON()})));row.monthlyRateGeometry=rateGeometry.map(({width,scroll})=>({width,scroll}));assert(rateGeometry.every(r=>r.scroll<=r.width+1&&r.unit&&r.unit.top>=r.box.top-1&&r.unit.bottom<=r.box.bottom+1),'monthly rate does not fit');if(path==='/provider/frontier/'||path==='/provider/verizon-fios/'){const notice=page.locator('.partner-promo').first();await notice.scrollIntoViewIfNeeded();await snap(page,name+'-promotion');}await rates.first().scrollIntoViewIfNeeded();await snap(page,name+'-plan-price');}
    }
+   if(path==='/internet-providers/zip/01002/'&&width>=800){
+    const panel=page.locator('#static-providers[data-him-zip-provider-count="1"]');
+    if(await panel.isVisible()){
+     const box=await panel.boundingBox();const grid=await panel.locator('>.flex.flex-col').evaluate(e=>({columns:getComputedStyle(e).gridTemplateColumns,width:e.clientWidth}));
+     assert(box&&box.width<=681,'single-provider panel remains unnecessarily wide');assert.equal(grid.columns.trim().split(/\s+/).length,1,'empty provider columns remain');
+     await panel.scrollIntoViewIfNeeded();await snap(page,name+'-single-provider-panel');row.singleProviderPanel={width:box.width,...grid};
+    }
+   }
    if(path==='/'){
     const menu=page.locator('#mobile-menu-btn');
     if(await menu.isVisible()){await menu.click();await page.locator('#mobile-drawer[aria-hidden="false"]').waitFor();await snap(page,name+'-navigation');await page.locator('[aria-controls="drawer-tools"]').click();await snap(page,name+'-navigation-tools');await page.locator('#drawer-close').click();}

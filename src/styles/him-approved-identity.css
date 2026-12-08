@@ -228,3 +228,17 @@ body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .
  }
  body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .him-monthly-price>span{font-size:10px!important}
 }
+
+/* Exact ZIP desktop layout: avoid unused columns for limited wired availability.
+   Keep all provider cards, source order and narrow-screen layout intact. */
+@media(min-width:800px){
+ body#i4a-marketplace .local-landing #static-providers[data-him-zip-provider-count="1"]{
+   max-width:680px!important;width:100%;box-sizing:border-box
+ }
+ body#i4a-marketplace .local-landing #static-providers[data-him-zip-provider-count="1"]>.flex.flex-col{
+   grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important
+ }
+ body#i4a-marketplace .local-landing #static-providers[data-him-zip-provider-count="2"]>.flex.flex-col{
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important
+ }
+}
