@@ -20,11 +20,13 @@ const f=(v:number)=>v.toLocaleString('en-US');
  <GeographicZipEvidence scope={scope}/>
  <ProviderLocalReports scope={scope}/>
  <FinGeographicMatchup scope={scope} projection={data}/>
+ <details class="geo-research-details" open data-mobile-collapse><summary>More local network research and source comparisons</summary>
  <FinLocalContext scope={scope} projection={data}/>
  <FinEditorialResearch zips={scope.zips} path={scope.path} provider={scope.provider} statewide={statewide} excludeKinds={excludeKinds} excludeTopics={excludeTopics} projection={data}/>
  {!scope.provider&&<FinLocalResearch zips={scope.zips} statewide={statewide} projection={data.networkPresentation}/>}
+ </details>
 </section>
-<style>.geo-intelligence{margin-block:1rem;min-width:0}.geo-snapshot{padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);overflow-wrap:anywhere}</style>
+<style>.geo-intelligence{margin-block:1rem;min-width:0}.geo-research-details{border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-block:1rem;min-width:0}.geo-research-details>summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;align-content:center}.geo-snapshot{padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);overflow-wrap:anywhere}</style>
 
 <script>
 const zip=new URLSearchParams(location.search).get('zip');if(zip&&/^\d{5}$/.test(zip)){document.querySelectorAll<HTMLElement>('.geo-selected-zip').forEach(box=>{if(!box.dataset.zips?.split(',').includes(zip))return;const exact=box.querySelector<HTMLAnchorElement>('.geo-exact-plans'),address=box.querySelector<HTMLAnchorElement>('.geo-address-check'),label=box.querySelector('strong');if(!exact||!address||!label)return;exact.href=document.querySelector('[data-geographic-offers]')?'#local-offer-entry':'/zip-results/?zip='+zip;address.href='/check-availability?zip='+zip;label.textContent=zip;box.hidden=false;});}

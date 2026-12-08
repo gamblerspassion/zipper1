@@ -1,5 +1,7 @@
 ---
 import ProviderCityIntelligence from './ProviderCityIntelligence.astro';
+import LocalOfferDetails from './LocalOfferDetails.astro';
+import NearbyShoppingAreas from './NearbyShoppingAreas.astro';
 import StateNeighborhoodDirectory from './StateNeighborhoodDirectory.astro';
 import {neighborhoodLinks} from '@lib/him-neighborhood-directory.mjs';
 import ProviderCitySales from './ProviderCitySales.astro';
@@ -62,6 +64,7 @@ const breadcrumbs=[{name:'Internet Providers',url:'/providers/'},...(p&&local?[{
   {compare&&<div class="shop-table"><table class="compare-table"><thead><tr><th>Compare</th>{options.map(o=><th>{o.name}</th>)}</tr></thead><tbody><tr><th>Monthly plans from</th>{options.map(o=><td><strong>${o.startingPrice}/mo</strong></td>)}</tr><tr><th>Connection</th>{options.map(o=><td>{tech(o.slug)}</td>)}</tr><tr><th>Download at starting rate</th>{options.map(o=><td>{providerTypicalDownload(o)}</td>)}</tr><tr><th>Equipment</th>{options.map(o=><td>{productCopy[o.slug].equipment}</td>)}</tr><tr><th>Best fit</th>{options.map(o=><td>{productCopy[o.slug].fit}</td>)}</tr><tr><th>Order</th>{options.map(o=><td><a class="btn btn-cta btn-sm" href={providerHandoffUrl(o.slug)||'#get-connected'} target={providerHandoffUrl(o.slug)?'_blank':undefined} rel={providerHandoffUrl(o.slug)?'sponsored noopener noreferrer':undefined} data-signup-provider={providerHandoffUrl(o.slug)?undefined:o.slug} data-provider-handoff={providerHandoffUrl(o.slug)?o.slug:undefined} data-event={providerHandoffUrl(o.slug)?'provider_checkout_handoff':'provider-signup'} data-event-category="conversion" data-event-label={o.slug}>Order Now</a></td>)}</tr></tbody></table></div>}
  </section>
  </GeographicZipOffers>
+ {local&&!p&&<LocalOfferDetails providers={[...c.wired,...options]} location={label}/>}
  </>}
  {providerCity&&<ProviderCityIntelligence provider={p} path={c.path} zips={c.displayedZips.map(v=>v.zip)} location={label}/>}
  {local&&<section id="local-options" class="shop-section"><h2>{p?`Is ${p.name} available in ${label}?`:`Find the best internet option in ${label}`}</h2>
@@ -76,6 +79,7 @@ const breadcrumbs=[{name:'Internet Providers',url:'/providers/'},...(p&&local?[{
   <p class="shop-source">Coverage: <a href={SOURCE.sourceUrl} target="_blank" rel="noopener noreferrer">FCC network reports</a>, {SOURCE.period}. ZIP-area estimates; <a href="/methodology/">how we compare internet</a>.</p>
  </section>}
  {local&&<GeographicIntelligence path={c.path}/>}
+ {c.family==='city'&&<NearbyShoppingAreas path={c.path}/>}
  {c.family==='state'&&<StateNeighborhoodDirectory path={c.path} location={label}/>}
  {namedAreas.length>0&&<section class="shop-section"><h2>Neighborhood internet guides in {label}</h2><p>Explore named areas with shared ZIP evidence. Check your actual service address.</p><details class="shop-details"><summary>Browse {namedAreas.length} neighborhood guides</summary><div class="shop-directory">{namedAreas.map(n=><a class="card shop-directory-link" href={n.path+'/'}>{n.name}</a>)}</div></details></section>}
  {!local&&<NationalProviderEvidence providers={options.map(o=>({slug:o.slug,name:o.name}))}/>}

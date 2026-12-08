@@ -9,6 +9,7 @@ import {listHistoricalEditorialPaths,historicalEditorialGuide} from '@lib/histor
 import HistoricalEditorialGuide from '@components/HistoricalEditorialGuide.astro';
 import SupplementalLanding from '@components/SupplementalLanding.astro';
 import GeographicIntelligence from '@components/GeographicIntelligence.astro';
+import NearbyShoppingAreas from '@components/NearbyShoppingAreas.astro';
 import {shoppingCopy} from '@lib/supplemental-copy.mjs';
 import {generateFAQSchema} from '@lib/utils';
 import {listSupplementalExpansionPaths,supplementalLocalContext} from '@lib/supplemental-local.mjs';
@@ -35,6 +36,7 @@ const title=originalReference?originalReference.name+' plans and pricing referen
 {guide.missingPostalCount>0&&<p>Some previously associated postal codes are not in our current lookup. Enter the ZIP printed on your actual service address.</p>}
 {guide.rows.length>0&&<div class="utility-history-table"><h2>Associated ZIP areas</h2><p>Compare the reported wired internet partners for your actual ZIP. Other providers may serve your home.</p><div style="overflow-x:auto"><table class="compare-table i4a-mobile-data"><thead><tr><th>ZIP</th><th>Reported partner networks</th><th>Check plans</th></tr></thead><tbody>{guide.rows.map(row=><tr><td data-label="ZIP">{row.zip}</td><td data-label="Reported networks">{row.providers.length?row.providers.map(p=>p.name+' ('+p.technologies.join('/')+')').join(', '):'No matching wired partner report'}</td><td data-label="Shop plans"><a href={postalShoppingUrl(row.zip)}>Check ZIP {row.zip}</a></td></tr>)}</tbody></table></div></div>}
 <GeographicIntelligence path={path}/>
+<NearbyShoppingAreas path={path}/>
 <p style="margin-top:var(--space-lg)">For a different location, search another ZIP. Confirm service, advertised offer eligibility and installation timing before ordering.</p>
 </div></section>
 </>}

@@ -23,7 +23,7 @@ jobs:
       - run: |
           set -euo pipefail
           mkdir -p evidence
-          node --test qa/him-local-buying-highlights.test.mjs qa/him-geographic-comparison.test.mjs qa/him-neighborhood-directory.test.mjs 2>&1 | tee evidence/geographic-source.log
+          node --test qa/him-local-buying-highlights.test.mjs qa/him-geographic-comparison.test.mjs qa/him-neighborhood-directory.test.mjs qa/him-supplemental-geographic.test.mjs 2>&1 | tee evidence/geographic-source.log
       - name: Compile and validate complete private candidate
         run: |
           set -euo pipefail

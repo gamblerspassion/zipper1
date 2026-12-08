@@ -1,0 +1,23 @@
+---
+import {comparisonRows} from '@lib/him-geographic-comparison.mjs';
+import {formatMarketPrice as price} from '@lib/market-view.mjs';
+import {offerScope} from '@lib/local-buying-highlights.mjs';
+import {offerDownloadBasis,offerDownloadLabel,offerUploadLabel} from '@lib/offer-speed.mjs';
+import {providerHandoffUrl} from '@lib/provider-handoff.mjs';
+interface Props {providers:any[];location:string;}
+const {providers,location}=Astro.props;
+const rows=comparisonRows(providers);
+const technology=(t:string)=>({fiber:'Fiber',cable:'Cable','5g':'5G home internet',satellite:'Satellite internet'} as Record<string,string>)[t]||t;
+---
+{rows.length>0&&<section id="area-plan-comparison" class="area-plan-comparison" aria-label="Guide-wide plan comparison">
+ <h2>Compare listed plans in {location}</h2>
+ <p>These are guide-wide offers for reported networks, not verified quotes for a selected ZIP or address. Compare your actual service ZIP above. Wireless typical ranges are not fixed download tiers.</p>
+ <div class="area-compare-scroll" tabindex="0" role="region" aria-label="Entry offers by provider"><table class="compare-table i4a-mobile-data"><thead><tr><th scope="col">Provider</th><th scope="col">Connection</th><th scope="col">Entry offer</th><th scope="col">Offer conditions</th></tr></thead><tbody>
+ {rows.map(({provider:p,entry:o})=><tr><th scope="row" data-label="Provider"><a href={'/provider/'+p.slug+'/'}>{p.name}</a></th><td data-label="Connection">{p.technologies.map(technology).join(' / ')}</td><td data-label="Entry offer">{o?<><strong>{price(o.monthlyPrice)}</strong><br/>{o.name}<br/>{offerDownloadBasis(o)}: {offerDownloadLabel(o)}{offerUploadLabel(o)&&<><br/>Upload: {offerUploadLabel(o)}</>}</>:<>Check pricing</>}</td><td data-label="Conditions">{o?offerScope(o)+'. '+o.priceNote:p.startingPriceNote||'Check address eligibility'}</td></tr>)}
+ </tbody></table></div>
+ <details class="area-plan-disclosure"><summary>Compare all listed plan tiers</summary>{providers.map(p=><div class="area-provider-plan-list"><h3>{p.name}</h3><ul>{p.offers.map((o:any)=><li data-area-plan={p.slug+'|'+o.name}><strong>{o.name} — {price(o.monthlyPrice)}</strong><p>{offerDownloadBasis(o)}: {offerDownloadLabel(o)}{offerUploadLabel(o)&&<> · Upload: {offerUploadLabel(o)}</>}</p><p>{offerScope(o)}. {o.priceNote}{o.contract&&<> · {o.contract}</>}{o.features?.length>0&&<> · {o.features.join(' · ')}</>}</p><a href={providerHandoffUrl(p.slug)||'#get-connected'} target={providerHandoffUrl(p.slug)?'_blank':undefined} rel={providerHandoffUrl(p.slug)?'sponsored noopener noreferrer':undefined} data-provider-handoff={providerHandoffUrl(p.slug)?p.slug:undefined} data-signup-provider={providerHandoffUrl(p.slug)?undefined:p.slug} data-signup-plan={providerHandoffUrl(p.slug)?undefined:o.name}>{providerHandoffUrl(p.slug)?'Check plans on Starlink':'Request this plan'} →</a>{providerHandoffUrl(p.slug)&&<small>We may earn a commission. Confirm the plan and equipment at Starlink checkout.</small>}</li>)}</ul></div>)}</details>
+ </section>}
+<style>
+.area-plan-comparison{margin-block:var(--space-xl);min-width:0}.area-plan-comparison p{margin:.75rem 0}.area-compare-scroll{overflow-x:auto;max-width:100%}.area-compare-scroll table{min-width:520px;width:100%}.area-compare-scroll th,.area-compare-scroll td{text-align:left;vertical-align:top;padding:10px}.area-plan-disclosure{padding:12px;border:1px solid var(--border);border-radius:8px}.area-plan-disclosure summary{cursor:pointer;font-weight:700;min-height:44px}.area-provider-plan-list ul{list-style:none;padding:0}.area-provider-plan-list li{border-top:1px solid var(--border);padding:10px 0;overflow-wrap:anywhere}.area-provider-plan-list small{display:block}.area-provider-plan-list li a{min-height:44px;display:inline-flex;align-items:center;font-weight:700}
+@media(max-width:600px){.area-compare-scroll table{min-width:0!important;display:block}.area-compare-scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.area-compare-scroll tbody{display:grid;gap:8px}.area-compare-scroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid var(--border);border-radius:8px}.area-compare-scroll th,.area-compare-scroll td{padding:0;min-width:0;overflow-wrap:anywhere}.area-compare-scroll th[data-label="Provider"],.area-compare-scroll td[data-label="Conditions"]{grid-column:1/-1}}
+</style>
