@@ -10,13 +10,17 @@ import {listTemplatePaths} from '@lib/template-market.mjs';
 import {comparison,comparisonDirectory} from '@lib/national-market.mjs';
 import {editorialView} from '@lib/editorial-market.mjs';
 import {listedPrice,listedSpeed,priceScopeLabel,comparisonZipExamples} from '@lib/comparison-shopping.mjs';
+import {lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
+import {sharedFixedTiers} from '@lib/him-pair-plan-comparison.mjs';
 export function getStaticPaths(){return listTemplatePaths('comparison').map(path=>({params:{slug:path.split('/').at(-1)},props:{path}}));}
 const c=comparison(Astro.props.path);if(!c)throw Error('Missing comparison');
 const [providerA,providerB]=c.providers.map(editorialView);
+const entryA=lowestAdvertisedPlan(providerA),entryB=lowestAdvertisedPlan(providerB);
+const sharedTiers=sharedFixedTiers(providerA,providerB);
 const aMinPrice=getMinPrice(providerA),bMinPrice=getMinPrice(providerB),aMaxSpeed=getMaxSpeed(providerA),bMaxSpeed=getMaxSpeed(providerB);
 const aMaxUpload=getMaxUpload(providerA),bMaxUpload=getMaxUpload(providerB);
 const speedWinner=aMaxSpeed>bMaxSpeed?providerA:bMaxSpeed>aMaxSpeed?providerB:null;
-const priceWinner=aMinPrice!=null&&bMinPrice!=null?(aMinPrice<bMinPrice?providerA:bMinPrice<aMinPrice?providerB:null):null;
+const priceWinner=null; // Entry rates can represent different speeds, markets and terms.
 const uploadWinner=aMaxUpload!=null&&bMaxUpload!=null?(aMaxUpload>bMaxUpload?providerA:bMaxUpload>aMaxUpload?providerB:null):null;
 const sharedStates=c.sharedStates,year=2026;
 const zipExamples=comparisonZipExamples(c);
@@ -75,7 +79,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
             </div>
             <div class="stat-item">
               <div class="stat-value" style={priceWinner === providerA ? 'color:var(--brand-green)' : ''}>{listedPrice(aMinPrice)}</div>
-              <div class="stat-label">{priceScopeLabel(providerA.startingPriceScope)}</div>
+              <div class="stat-label">{priceScopeLabel(entryA?.priceScope)}{entryA&&<> · {listedSpeed(entryA.speed)}</>}</div>
             </div>
             <div class="stat-item">
               <div class="stat-value">{providerA.zipCount.toLocaleString()}</div><div class="stat-label">Reported ZIP areas</div>
@@ -108,7 +112,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
             </div>
             <div class="stat-item">
               <div class="stat-value" style={priceWinner === providerB ? 'color:var(--brand-green)' : ''}>{listedPrice(bMinPrice)}</div>
-              <div class="stat-label">{priceScopeLabel(providerB.startingPriceScope)}</div>
+              <div class="stat-label">{priceScopeLabel(entryB?.priceScope)}{entryB&&<> · {listedSpeed(entryB.speed)}</>}</div>
             </div>
             <div class="stat-item">
               <div class="stat-value">{providerB.zipCount.toLocaleString()}</div><div class="stat-label">Reported ZIP areas</div>
@@ -151,9 +155,9 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
                 <td>{listedSpeed(bMaxUpload)}</td>
               </tr>
               <tr>
-                <td style="font-weight:600;">Advertised from</td>
-                <td class={priceWinner === providerA ? 'highlight' : ''}>{listedPrice(aMinPrice)}</td>
-                <td class={priceWinner === providerB ? 'highlight' : ''}>{listedPrice(bMinPrice)}</td>
+                <td style="font-weight:600;">Listed entry plan</td>
+                <td class={priceWinner === providerA ? 'highlight' : ''}>{listedPrice(aMinPrice)}{entryA&&<><br/>{entryA.name} · {listedSpeed(entryA.speed)}</>}</td>
+                <td class={priceWinner === providerB ? 'highlight' : ''}>{listedPrice(bMinPrice)}{entryB&&<><br/>{entryB.name} · {listedSpeed(entryB.speed)}</>}</td>
               </tr>
               <tr>
                 <td style="font-weight:600;">Number of Plans</td>
@@ -185,10 +189,11 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
         </div>
       </div>
 
-      <!-- Winner Summary -->
+      <section class="reveal" style="margin-bottom:var(--space-3xl)"><h2>Compare plans at the same advertised download speed</h2><p>These are published fixed tiers, not measured performance. Rates may have different regional eligibility and billing terms. ZIP overlap below is not proof that both plans serve the same home.</p>{sharedTiers.length?<div style="overflow-x:auto"><table class="compare-table"><thead><tr><th scope="col">Download</th><th scope="col">{providerA.name}</th><th scope="col">{providerB.name}</th></tr></thead><tbody>{sharedTiers.map(row=><tr><th scope="row">{listedSpeed(row.speed)}</th>{[{p:providerA,plans:row.a},{p:providerB,plans:row.b}].map(({p,plans})=><td>{plans.map(plan=><div style="margin-bottom:12px"><strong>{plan.name} · {listedPrice(plan.promoPrice)}</strong>{plan.uploadSpeed!=null&&<p>{listedSpeed(plan.uploadSpeed)} upload</p>}<p class="text-sm">{priceScopeLabel(plan.priceScope)}. {plan.priceNote}</p><a href="#get-connected" data-signup-provider={p.slug} data-signup-plan={plan.name} class="btn btn-cta btn-sm">Request this plan</a></div>)}</td>)}</tr>)}</tbody></table></div>:<p>No identical fixed download tier is listed in both catalogs. Compare their complete plan lists below.</p>}</section>
+      <!-- Provider differences -->
       <div class="grid grid-2 reveal" style="margin-bottom: var(--space-3xl); gap: var(--space-lg);">
         <div class="card" style="padding: var(--space-xl);">
-          <h3 style="margin-bottom: var(--space-lg);">Choose {providerA.name} If You Want:</h3>
+          <h3 style="margin-bottom: var(--space-lg);">{providerA.name}: listed plan characteristics</h3>
           <ul style="list-style:none;padding:0;margin:0;">
             {speedWinner === providerA && <li style="padding:var(--space-xs) 0;">✓ <strong>Higher advertised download tier</strong> — up to {formatSpeed(aMaxSpeed)}</li>}
             {priceWinner === providerA && <li style="padding:var(--space-xs) 0;">✓ <strong>Lower listed starting rate</strong> — from {listedPrice(aMinPrice)}</li>}
@@ -204,7 +209,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
           )}
         </div>
         <div class="card" style="padding: var(--space-xl);">
-          <h3 style="margin-bottom: var(--space-lg);">Choose {providerB.name} If You Want:</h3>
+          <h3 style="margin-bottom: var(--space-lg);">{providerB.name}: listed plan characteristics</h3>
           <ul style="list-style:none;padding:0;margin:0;">
             {speedWinner === providerB && <li style="padding:var(--space-xs) 0;">✓ <strong>Higher advertised download tier</strong> — up to {formatSpeed(bMaxSpeed)}</li>}
             {priceWinner === providerB && <li style="padding:var(--space-xs) 0;">✓ <strong>Lower listed starting rate</strong> — from {listedPrice(bMinPrice)}</li>}
@@ -236,7 +241,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
                   </div>
                   <div style="text-align:right;">
                     <div style="font-weight:700;font-size:var(--text-lg);">{listedPrice(plan.promoPrice)}</div>
-                    <p class="text-sm">{priceScopeLabel(plan.priceScope)}. {plan.priceNote}</p>{plan.contract&&<p class="text-sm">{plan.contract}</p>}{plan.contractTerms&&<p class="text-sm">{plan.contractTerms}</p>}{plan.dataCap&&<p class="text-sm">Data: {plan.dataCap}</p>}<a class="btn btn-cta btn-sm" href={`/provider/${providerA.slug}/#provider-plans`} data-signup-plan={plan.name}>Get this plan</a>
+                    <p class="text-sm">{priceScopeLabel(plan.priceScope)}. {plan.priceNote}</p>{plan.contract&&<p class="text-sm">{plan.contract}</p>}{plan.contractTerms&&<p class="text-sm">{plan.contractTerms}</p>}{plan.dataCap&&<p class="text-sm">Data: {plan.dataCap}</p>}<a class="btn btn-cta btn-sm" href="#get-connected" data-signup-provider={providerA.slug} data-signup-plan={plan.name}>Get this plan</a>
                   </div>
                 </div>
               </div>
@@ -253,7 +258,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
                   </div>
                   <div style="text-align:right;">
                     <div style="font-weight:700;font-size:var(--text-lg);">{listedPrice(plan.promoPrice)}</div>
-                    <p class="text-sm">{priceScopeLabel(plan.priceScope)}. {plan.priceNote}</p>{plan.contract&&<p class="text-sm">{plan.contract}</p>}{plan.contractTerms&&<p class="text-sm">{plan.contractTerms}</p>}{plan.dataCap&&<p class="text-sm">Data: {plan.dataCap}</p>}<a class="btn btn-cta btn-sm" href={`/provider/${providerB.slug}/#provider-plans`} data-signup-plan={plan.name}>Get this plan</a>
+                    <p class="text-sm">{priceScopeLabel(plan.priceScope)}. {plan.priceNote}</p>{plan.contract&&<p class="text-sm">{plan.contract}</p>}{plan.contractTerms&&<p class="text-sm">{plan.contractTerms}</p>}{plan.dataCap&&<p class="text-sm">Data: {plan.dataCap}</p>}<a class="btn btn-cta btn-sm" href="#get-connected" data-signup-provider={providerB.slug} data-signup-plan={plan.name}>Get this plan</a>
                   </div>
                 </div>
               </div>

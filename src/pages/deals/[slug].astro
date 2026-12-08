@@ -6,6 +6,10 @@ import StickyCallBar from '@components/StickyCallBar.astro';
 import { getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed, getTypeLabel, stateNames } from '@lib/providers';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
 import type { Provider } from '@lib/providers';
+import SearchBar from '@components/SearchBar.astro';
+import {isAdvertisedPrice,lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
+import {priceScopeLabel} from '@lib/comparison-shopping.mjs';
+import {listedRateDifference} from '@lib/him-pair-plan-comparison.mjs';
 
 export function getStaticPaths() {
   const partners = getPartnerProviders();
@@ -19,6 +23,7 @@ interface Props { provider: Provider; }
 const { provider } = Astro.props;
 
 const minPrice = getMinPrice(provider);
+const entry=lowestAdvertisedPlan(provider);
 const maxSpeed = getMaxSpeed(provider);
 const year = new Date().getFullYear();
 const month = new Date().toLocaleString('en-US', { month: 'long' });
@@ -37,7 +42,7 @@ const schemas = [
 ];
 ---
 <Base
-  title={`${provider.name} Deals — ${month} ${year} Promotions`}
+  title={`${provider.name} Deals — Published Offers & Terms`}
   description={`${provider.name} plans from ${formatPrice(minPrice)}/mo. Compare advertised rates, promotions and contract terms.`}
   schema={schemas} marketProviders={[market]}
 >
@@ -65,7 +70,7 @@ const schemas = [
               {provider.name} Deals & Promotions
             </h1>
             <p style="color: rgba(255,255,255,0.75); font-size: var(--text-lg);">
-              Plans from {formatPrice(minPrice)}/mo. {provider.startingPriceNote}
+              {entry?<>{entry.name} · {formatPrice(entry.promoPrice)}/mo · {formatSpeed(entry.speed)} download. {entry.priceNote}</>:<>Compare listed plans and request pricing.</>}
             </p>
           </div>
           <div>
@@ -87,7 +92,7 @@ const schemas = [
         <h2 style="margin-bottom: var(--space-xl);">{provider.name} Plans & Current Pricing</h2>
         <div class="grid grid-3">
           {provider.plans.map((plan, i) => {
-            const savings = plan.price!=null&&plan.promoPrice!=null?plan.price-plan.promoPrice:0;
+            const savings=listedRateDifference(plan);
             const isFeatured = false;
             return (
               <div class={`plan-card ${isFeatured ? 'plan-card--featured' : ''}`}>
@@ -98,20 +103,20 @@ const schemas = [
                 )}
                 <div class="plan-name">{plan.name}</div>
                 <div class="plan-speed-block"><div class="plan-speed">{formatSpeed(plan.speed)}</div>
-                <div class="plan-speed-unit">download speed</div></div>
+                <div class="plan-speed-unit">download speed {plan.uploadSpeed!=null&&<>· {formatSpeed(plan.uploadSpeed)} upload</>}</div></div>
                 <div class="plan-rate-block"><div class="plan-price" style="margin-top: var(--space-md);">
-                  {formatPrice(plan.promoPrice)} <span>/mo</span>
+                  {formatPrice(plan.promoPrice)} {isAdvertisedPrice(plan.promoPrice)&&<span>/mo</span>}
                 </div>
-                {savings > 0 && (
+                {savings!==null && (
                   <div style="font-size:var(--text-xs);color:var(--brand-green);font-weight:600;margin-top:var(--space-xs);">
-                    Save ${savings}/mo · ${savings * 12}/yr
+                    {formatPrice(savings)} less than listed regular monthly rate while eligible
                   </div>
                 )}
-                {savings > 0 && (
+                {savings!==null && (
                   <div class="plan-original-price">Reg. {formatPrice(plan.price)}/mo</div>
                 )}</div>
                 <div style="margin-top: var(--space-sm); font-size: var(--text-xs); color: var(--text-tertiary);">
-                  {plan.priceNote}<br/>{plan.contract} {plan.dataCap&&<>· {plan.dataCap}</>}
+                  {priceScopeLabel(plan.priceScope)}. {plan.priceNote}<br/>{plan.contract} {plan.dataCap&&<>· {plan.dataCap}</>}{plan.contractTerms&&<p>{plan.contractTerms}</p>}
                 </div>
                 <ul class="plan-features">
                   {plan.features.map(f => <li>{f}</li>)}
@@ -125,6 +130,7 @@ const schemas = [
         </div>
       </div>
 
+      <section class="card" style="padding:var(--space-xl);margin-bottom:var(--space-xl)"><h2>Check {provider.name} offers in your ZIP</h2><p>Listed national offers may not apply at every address.</p><SearchBar exactShopping placeholder="Enter service ZIP" actionLabel="Search Plans"/><p><a href={`/provider/${provider.slug}/#provider-plans`}>See {provider.name} plans and reported coverage →</a></p></section>
       <!-- Why Choose Us -->
       <div class="reveal" style="margin-bottom: var(--space-3xl);">
         <h2 style="margin-bottom: var(--space-xl);">Why Get {provider.name} Through Us?</h2>
@@ -137,12 +143,12 @@ const schemas = [
           <div class="card text-center" style="padding: var(--space-xl);">
             <div style="font-size:2rem;margin-bottom:var(--space-sm);">🎯</div>
             <h4>Expert Guidance</h4>
-            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--text-secondary);">Our specialists know every {provider.name} plan inside out. We'll match you with the right plan for your household needs and budget.</p>
+            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--text-secondary);">Compare plan speeds, prices and terms. Request help confirming eligibility for your home.</p>
           </div>
           <div class="card text-center" style="padding: var(--space-xl);">
             <div style="font-size:2rem;margin-bottom:var(--space-sm);">🚀</div>
-            <h4>Fast Setup</h4>
-            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--text-secondary);">We handle everything — from ordering to scheduling installation. Choose an installation date that works for your home.</p>
+            <h4>Installation assistance</h4>
+            <p style="margin-top:var(--space-sm);font-size:var(--text-sm);color:var(--text-secondary);">Request service and confirm the installation date with the provider.</p>
           </div>
         </div>
       </div>
@@ -201,7 +207,7 @@ const schemas = [
           <a href="/bundles" class="card" style="padding: var(--space-lg); text-decoration: none;">
             <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">📦</div>
             <span style="font-weight:700;color:var(--text-primary);display:block;">Internet Bundles</span>
-            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Save more by bundling internet with TV and phone</span>
+            <span style="font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-xs);display:block;">Compare eligible bundle terms and total charges</span>
           </a>
           <a href="/speed-test" class="card" style="padding: var(--space-lg); text-decoration: none;">
             <div style="font-size:1.5rem;margin-bottom:var(--space-xs);">⚡</div>

@@ -14,11 +14,16 @@ import {nationalProvider,comparisonDirectory} from '@lib/national-market.mjs';
 import {listTemplatePaths} from '@lib/template-market.mjs';
 import {editorialView} from '@lib/editorial-market.mjs';
 import SearchBar from '@components/SearchBar.astro';
+import {isAdvertisedPrice,lowestAdvertisedPlan} from '@lib/him-budget-plans.mjs';
+import {priceScopeLabel} from '@lib/comparison-shopping.mjs';
 
 export function getStaticPaths(){return listTemplatePaths('provider').map(path=>({params:{slug:path.split('/').at(-1)},props:{slug:path.split('/').at(-1)}}));}
 const market=nationalProvider(Astro.props.slug);if(!market)throw Error('Missing provider');
 const provider=editorialView(market);
 const minPrice = getMinPrice(provider);
+const entry=lowestAdvertisedPlan(provider);
+const rates=provider.plans.map(o=>o.promoPrice).filter(isAdvertisedPrice);
+const listedRange=rates.length?formatPrice(Math.min(...rates))+'–'+formatPrice(Math.max(...rates))+'/mo':'Request pricing';
 const maxSpeed = getMaxSpeed(provider);
 const maxUpload = getMaxUpload(provider);
 const callForPricing = isCallForPricing(provider);
@@ -167,15 +172,15 @@ const heroBg = provider.slug === 'brightspeed' ? '#1F1F1F' : brand.primary;
 
 // Technology descriptions
 const techDescriptions: Record<string, string> = {
-  'fiber': 'fiber-optic infrastructure that transmits data using light pulses through glass strands, delivering the fastest and most reliable residential internet speeds available',
+  'fiber': 'fiber-optic connections that can support high download and upload capacity',
   'cable': 'cable infrastructure using coaxial lines shared with TV service, offering fast download speeds with widespread availability across urban and suburban areas',
   '5g': '5G wireless technology that beams high-speed internet directly to your home without the need for wired infrastructure, perfect for quick setup and areas without cable or fiber',
   'satellite': 'satellite technology that beams internet from orbiting satellites, making it available virtually anywhere including the most rural and remote locations',
   'dsl': 'DSL technology that delivers internet over existing telephone lines, providing reliable service in areas where fiber and cable have not yet reached',
   'fixed-wireless': 'fixed wireless technology that uses radio signals transmitted from towers to a receiver at your home, bridging the gap between wired and mobile internet',
 };
-const primaryType = provider.types[0] || 'cable';
-const techDesc = techDescriptions[primaryType] || 'broadband technology delivering reliable internet service to homes and businesses';
+const primaryType = provider.types[0];
+const techDesc = provider.types.map(t=>techDescriptions[t]||getTypeLabel(t)).join('; ');
 
 // Determine popular use cases
 const speedTier = maxSpeed >= 2000 ? 'ultra-high' : maxSpeed >= 1000 ? 'gigabit' : maxSpeed >= 300 ? 'high' : maxSpeed >= 100 ? 'moderate' : 'basic';
@@ -425,13 +430,13 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
                 <div style="font-size: var(--text-xs); color: var(--text-tertiary); margin-top: var(--space-sm);">{plan.pricePrefix}</div>
               )}
               <div class="plan-price">
-                {formatPrice(plan.promoPrice)} <span>/mo</span>
+                {formatPrice(plan.promoPrice)} {isAdvertisedPrice(plan.promoPrice)&&<span>/mo</span>}
               </div>
               {plan.price!=null && plan.promoPrice!=null && plan.promoPrice < plan.price && (
                 <div class="plan-original-price">Reg. {formatPrice(plan.price)}/mo</div>
               )}</div>
               <div class="plan-disclosure" style="font-size: var(--text-xs); color: var(--text-tertiary); padding: var(--space-sm) 0; border-bottom: 1px solid var(--border); margin-bottom: var(--space-sm);">
-                {plan.priceNote}<br/>{plan.contract} {plan.dataCap&&<>· {plan.dataCap}</>}
+                {priceScopeLabel(plan.priceScope)}. {plan.priceNote}<br/>{plan.contract} {plan.dataCap&&<>· {plan.dataCap}</>}{plan.contractTerms&&<p>{plan.contractTerms}</p>}
               </div>
               <ul class="plan-features">
                 {plan.features.filter(f => f.trim().toLowerCase() !== (plan.contract || "").trim().toLowerCase()).map(f => <li>{f}</li>)}
@@ -459,7 +464,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
           </div>
           <div class="stat-item">
             <div class="stat-value brand-stat-value" style={callForPricing ? 'font-size:var(--text-lg);' : ''}>{callForPricing ? 'Explore plans' : formatPrice(minPrice)}</div>
-            <div class="stat-label">Advertised from</div>
+            <div class="stat-label">{priceScopeLabel(entry?.priceScope)}{entry&&<> · {formatSpeed(entry.speed)}</>}</div>
           </div>
           <div class="stat-item">
             <div class="stat-value">{provider.plans.length}</div>
@@ -525,7 +530,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
       <!-- Top Cities -->
       {topCityLinks.length > 0 && (
         <div class="reveal" style="margin-bottom: var(--space-3xl);">
-          <h2 style="margin-bottom: var(--space-xl);">Top {provider.name} Service Cities</h2>
+          <h2 style="margin-bottom: var(--space-xl);">Explore {provider.name} city guides</h2>
           <div class="card" style="padding: var(--space-xl);">
             <p style="margin-bottom: var(--space-md); color: var(--text-secondary);">Explore {provider.name} plans and reported service in these cities:</p>
             <div class="flex flex-wrap gap-sm">
@@ -544,10 +549,10 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
         <h2 style="margin-bottom: var(--space-lg);">{provider.name} Internet Overview ({year})</h2>
         <div class="card" style="padding: var(--space-xl);">
           <p style="margin-bottom: var(--space-md); line-height: 1.8; color: var(--text-secondary);">
-            {provider.name} delivers internet service using {techDesc}. With plans ranging from {formatPrice(minPrice)}/mo to {formatPrice(provider.plans[provider.plans.length - 1]?.promoPrice || provider.plans[provider.plans.length - 1]?.price || 0)}/mo, {provider.name} caters to a wide range of households — from light users who mainly browse and stream to power users running smart homes and home offices.
+            {provider.name} reports service using {techDesc}. Published plan rates: {listedRange}. Offers and connection type depend on the service address; compare the individual plan conditions above.
           </p>
           <p style="margin-bottom: var(--space-md); line-height: 1.8; color: var(--text-secondary);">
-            Download speeds range from {formatSpeed(provider.plans[0]?.speed || 0)} on the entry-level plan up to {formatSpeed(maxSpeed)} on the top tier{maxUpload >= 100 ? `, with upload speeds reaching ${formatSpeed(maxUpload)}` : ''}. {provider.plans[0]?.dataCap === 'Unlimited' ? `All plans include unlimited data with no overage fees or throttling.` : `Data allowances vary by plan — check individual plan details for caps.`}
+            {entry&&<>The listed entry offer is {entry.name}, {formatPrice(entry.promoPrice)}/mo at {formatSpeed(entry.speed)} download. {entry.priceNote} </>}The highest listed download tier is {formatSpeed(maxSpeed)}{maxUpload!=null?`, and the highest documented upload tier is ${formatSpeed(maxUpload)}`:''}. Review each plan's data allowance and network-management terms.
           </p>
           <div style="margin-top: var(--space-lg);">
             <h4 style="margin-bottom: var(--space-sm);">Best For:</h4>
@@ -670,8 +675,8 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
           <div style="margin-bottom: var(--space-xl);">
             <h3 style="margin-bottom: var(--space-sm);">{provider.name} Internet Plans and Pricing</h3>
             <p style="color: var(--text-secondary); line-height: 1.7;">
-              {provider.name} internet plans start at {formatPrice(minPrice)}/mo and scale up to {formatSpeed(maxSpeed)} download speeds.
-              {kwHasGig && <> Whether you need a 1 Gig or 2 Gig internet plan for a large household, or a more affordable mid-tier option, </>}
+              {entry?`${entry.name} is listed at ${formatPrice(entry.promoPrice)}/mo with ${formatSpeed(entry.speed)} download. ${entry.priceNote}`:'Request available pricing at your service address.'} The highest listed download tier is {formatSpeed(maxSpeed)}.
+              {kwHasGig && <> Whether you need gigabit capacity or a more affordable mid-tier option, </>}
               {!kwHasGig && <> Whether you need a fast plan for a large household, or a budget-friendly option, </>}
               you can <a href="#provider-plans" style="color: var(--brandPrimary);">compare all {provider.name} plans</a> above or
               run a side-by-side <a href="/compare" style="color: var(--brandPrimary);">comparison against other providers</a> in your area.
@@ -694,8 +699,8 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
               <h3 style="margin-bottom: var(--space-sm);">{provider.name} Internet for Gaming and Streaming</h3>
               <p style="color: var(--text-secondary); line-height: 1.7;">
                 For competitive gaming and 4K streaming, the two factors that matter most are low latency and consistent upload speeds —
-                not just peak download speed. {primaryType === 'fiber' ? `${provider.name}'s fiber network delivers symmetrical upload speeds and sub-20ms latency, making it one of the strongest choices for gamers.` : `Aim for a ${provider.name} plan in the 300 Mbps or higher range to handle simultaneous gaming and streaming across multiple devices.`}
-                {kwHasEquipment && <> Using {provider.name}'s recommended modem and router setup also ensures you're not losing speed to outdated equipment.</>}
+                not just peak download speed. Compare actual upload tiers, latency and simultaneous household use. A high download tier alone does not establish low latency or symmetric speeds.
+                {kwHasEquipment && <> Check compatible equipment and wired or Wi-Fi performance when comparing plans.</>}
               </p>
             </div>
           )}
