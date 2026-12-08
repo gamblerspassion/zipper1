@@ -1,5 +1,7 @@
 ---
 import ProviderCityIntelligence from './ProviderCityIntelligence.astro';
+import StateNeighborhoodDirectory from './StateNeighborhoodDirectory.astro';
+import {neighborhoodLinks} from '@lib/him-neighborhood-directory.mjs';
 import ProviderCitySales from './ProviderCitySales.astro';
 import {postalShoppingUrl} from '../lib/geographic-scope.mjs';
 import {providerTypicalDownload} from '@lib/offer-speed.mjs';
@@ -19,6 +21,7 @@ const {context:c}=Astro.props;
 const p=c.provider,local=!!c.location,isState=['state','provider-state'].includes(c.family),compare=c.family==='comparison',deals=c.family==='deals-provider';
 const {heading,hero,lead,localAdvice,faqs,facts,options}=shoppingCopy(c);
 const providerCity=c.family==='provider-city';
+const namedAreas=c.family==='city'?neighborhoodLinks(c.path):[];
 const label=c.location||'your home',checkout=providerHandoffUrl(p?.slug);
 const fmt=n=>Number(n).toLocaleString('en-US');
 const tech=slug=>slug==='starlink'?'Satellite internet':'5G home internet';
@@ -73,6 +76,8 @@ const breadcrumbs=[{name:'Internet Providers',url:'/providers/'},...(p&&local?[{
   <p class="shop-source">Coverage: <a href={SOURCE.sourceUrl} target="_blank" rel="noopener noreferrer">FCC network reports</a>, {SOURCE.period}. ZIP-area estimates; <a href="/methodology/">how we compare internet</a>.</p>
  </section>}
  {local&&<GeographicIntelligence path={c.path}/>}
+ {c.family==='state'&&<StateNeighborhoodDirectory path={c.path} location={label}/>}
+ {namedAreas.length>0&&<section class="shop-section"><h2>Neighborhood internet guides in {label}</h2><p>Explore named areas with shared ZIP evidence. Check your actual service address.</p><details class="shop-details"><summary>Browse {namedAreas.length} neighborhood guides</summary><div class="shop-directory">{namedAreas.map(n=><a class="card shop-directory-link" href={n.path+'/'}>{n.name}</a>)}</div></details></section>}
  {!local&&<NationalProviderEvidence providers={options.map(o=>({slug:o.slug,name:o.name}))}/>}
  <section id="equipment" class="shop-section"><h2>{p?`Why choose ${p.name}?`:'Which connection works for your home?'}</h2>
   <div class="shop-feature-grid">{(p?[p]:options).map(o=>{const f=productCopy[o.slug];return <article class="card shop-feature"><div class="shop-kicker">{tech(o.slug)}</div><h3>{f.benefit}</h3><p>{f.intro}</p><ul class="shop-benefits">{f.features.map(t=><li>{t}</li>)}</ul><p><strong>Good fit:</strong> {f.fit}.</p>{!p&&<a href={nationalPath(o.slug)}>Explore {o.name} →</a>}</article>})}</div>

@@ -13,6 +13,7 @@ import StickyCallBar from '@components/StickyCallBar.astro';
 import SearchBar from '@components/SearchBar.astro';
 import GeographicMarketComparison from '@components/GeographicMarketComparison.astro';
 import GeographicMarketGuide from '@components/GeographicMarketGuide.astro';
+import StateNeighborhoodDirectory from '@components/StateNeighborhoodDirectory.astro';
 import {listTemplatePaths} from '@lib/template-market.mjs';
 import {marketContext} from '@lib/market-context.mjs';
 import {formatMarketPrice as price,formatMarketSpeed as speed} from '@lib/market-view.mjs';
@@ -56,6 +57,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
 
   <AreaBroadbandReport path={path} statePath={statePath} stateName={stateName}/>
   <GeographicMarketGuide context={context}/>
+  <StateNeighborhoodDirectory path={path} location={stateName}/>
   <!-- Broadband Glossary -->
   <div class="reveal" style="margin-bottom:var(--space-2xl);">
     <details style="border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-secondary);padding:var(--space-lg);">

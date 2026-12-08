@@ -6,6 +6,7 @@ import LocalBroadbandSnapshot from '@components/LocalBroadbandSnapshot.astro';
 import SupplementalShopping from '@components/SupplementalShopping.astro';
 import GeographicIntelligence from '@components/GeographicIntelligence.astro';
 import GeographicMarketComparison from '@components/GeographicMarketComparison.astro';
+import {neighborhoodLinks} from '@lib/him-neighborhood-directory.mjs';
 import {getSupplementalMarket} from '@lib/supplemental-market.mjs';
 import Breadcrumb from '@components/Breadcrumb.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
@@ -54,7 +55,7 @@ const localResearch=selectCityResearch(getCityEditorialEvidence(path),cityData.z
 const zipCoverageSummary=market.zipLinks.map(z=>({zip:z.zip,providers:(getZipMarket(z.zip)?.providers||[]).map(p=>({id:p.slug,name:p.name,fiber:p.technologies.includes('fiber')}))}));
 const hasZipCoverage=zipCoverageSummary.some(z=>z.providers.length);
 const zipLink=(z:string)=>market.zipLinks.find(x=>x.zip===z)?.path||'/zip-results/?zip='+z;
-const cityNhs=market.children.filter(c=>c.family==='neighborhood');
+const cityNhs=[...new Map([...market.children.filter(c=>c.family==='neighborhood'),...neighborhoodLinks(path).map(n=>({path:n.path,label:n.name,family:'neighborhood'}))].map(n=>[n.path,n])).values()];
 const comparisonContext={m:market,name:cityData.name+', '+stateName,scope:market.scope,fiber:fiberProviders,cable:cableProviders,zipRows:market.zipCodes.map(zip=>({zip,providers:getZipEvidence(zip).map(p=>({slug:p.slug,fiber:p.technologies.includes('fiber'),cable:p.technologies.includes('cable')}))})),supplemental};
 const cityProviders=market.children.filter(c=>c.family==='provider-city');
 const otherCities=listStateShoppingCityPaths(market.state).filter(p=>p!==path).map(p=>({path:p,name:getRouteRecord(p).name})).slice(0,28);
@@ -325,7 +326,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
         <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-md);">
           Compare reported internet options in the ZIP areas associated with these neighborhoods.
         </p>
-        <details open class="market-guide-disclosure"><summary>Browse all {localNeighborhoods.length} neighborhood guides</summary>
+        <details class="market-guide-disclosure"><summary>Browse all {localNeighborhoods.length} neighborhood guides</summary>
         <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
           {localNeighborhoods.map(n => (
             <a href={n.path.replace(/\/$/,'')+'/'} style="padding:8px 16px;border-radius:var(--radius-full);font-size:var(--text-sm);font-weight:600;border:2px solid var(--border);background:var(--surface-secondary);color:var(--text-primary);text-decoration:none;transition:all 0.2s;" class="hover-lift">

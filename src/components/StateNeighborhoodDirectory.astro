@@ -1,0 +1,17 @@
+---
+import {neighborhoodLinks,cheapStateGuide} from '@lib/him-neighborhood-directory.mjs';
+interface Props {path:string;location:string;}
+const {path,location}=Astro.props;
+const rows=neighborhoodLinks(path);
+const cheap=cheapStateGuide(path);
+---
+{cheap&&<section class="reveal state-budget-guide"><h2>Lower-cost internet in {location}</h2><p>Compare listed budget plans and offer conditions for this state.</p><a href={cheap}>Explore affordable internet plans →</a></section>}
+{rows.length>0&&<section class="reveal state-neighborhood-guide"><h2>More neighborhood internet guides in {location}</h2><p>These named-area guides have reported ZIP associations in this state. Choose your actual service ZIP to check plans.</p><details class="market-guide-disclosure"><summary>Browse {rows.length.toLocaleString('en-US')} neighborhood guides</summary><div class="state-neighborhood-grid">{rows.map(n=><a href={n.path+'/'}>{n.name}</a>)}</div></details></section>}
+<style>
+.state-budget-guide,.state-neighborhood-guide{margin-block:var(--space-xl)}
+.state-budget-guide a,.state-neighborhood-guide summary{font-weight:700;color:var(--brand-blue)}
+.state-neighborhood-guide summary{cursor:pointer;padding:12px 0;min-height:44px}
+.state-neighborhood-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.state-neighborhood-grid a{display:flex;align-items:center;min-height:44px;padding:8px;border:1px solid var(--border);border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:600px){.state-neighborhood-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
