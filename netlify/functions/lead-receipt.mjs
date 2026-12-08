@@ -7,14 +7,14 @@ export async function handler(event){
  const headers=Object.fromEntries(Object.entries(event.headers||{}).map(([k,v])=>[k.toLowerCase(),v]));
  try{
   const origin=new URL(headers.origin||'');
-  if(origin.protocol!=='https:'||origin.host!==headers.host)return respond(403,{status:'not_sent'});
+  if(origin.protocol!=='https:'||origin.host!==headers.host||!['homeinternetmatch.com','www.homeinternetmatch.com'].includes(origin.host))return respond(403,{status:'not_sent'});
   if(!/^application\/json(?:;|$)/i.test(headers['content-type']||''))return respond(415,{status:'not_sent'});
   if(event.isBase64Encoded||!event.body||event.body.length>24000)return respond(400,{status:'not_sent'});
   const input=JSON.parse(event.body),page=new URL(input.page_url);
   if(page.origin!==origin.origin)return respond(400,{status:'not_sent'});
   const payload=prepareLead(input,origin.origin+page.pathname);
   if(!payload)return respond(400,{status:'not_sent'});
-  const result=await confirmReceipt(process.env.HIM_LEAD_WEBHOOK_URL||'',payload);
+  const result=await confirmReceipt(process.env.HIM_LEAD_WEBHOOK_URL||'',payload,fetch,{requireVersion:'him-safe-v1',receiverToken:process.env.HIM_RECEIVER_TOKEN});
   return respond(result.status==='acknowledged'?200:result.status==='not_sent'?400:502,result);
  }catch{return respond(400,{status:'not_sent'});}
 }

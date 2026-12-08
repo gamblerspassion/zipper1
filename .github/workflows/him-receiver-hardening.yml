@@ -1,0 +1,19 @@
+name: Home Internet Match - offline receiver hardening
+on:
+  push:
+    branches: [him-receiver-hardening-candidate-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test qa/him-receiver-hardening.test.mjs netlify/tests/receipt-core.test.mjs

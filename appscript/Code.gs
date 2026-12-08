@@ -1,10 +1,10 @@
-// Internet 4 ALL — deployed receiver candidate. Retains original authorized signup field mapping; identity only for the specified providers.
+// Home Internet Match — deployed receiver candidate. Retains original authorized signup field mapping; identity only for the specified providers.
 const BASE_HEADERS=['timestamp','first_name','last_name','address','city','state','zip','email','phone','dob','ssn','install_date','provider','plan','need','form_type','subject','message','page_url','order_ref'];
 const EXTRA_HEADERS=['requested_provider','requested_provider_slug','provider_slug','listed_price','listed_speed','listed_terms','adult_confirmed','consent_version','identity_verification_required','identity_verification_status','internal_email_status','internal_email_id','internal_email_attempts','internal_email_last_attempt','customer_email_status','customer_email_id','customer_email_attempts','customer_email_last_attempt'];
 const SHEET_ID=PropertiesService.getScriptProperties().getProperty('HIM_SHEET_ID')||'';
 const INTERNAL=PropertiesService.getScriptProperties().getProperty('HIM_INTERNAL_EMAIL')||'';
-const VERSION='i4a-safe-v2';
-const EMAIL_FIELDS=['timestamp','order_ref','form_type','first_name','last_name','email','phone','dob','ssn','address','city','state','zip','provider','provider_slug','requested_provider','requested_provider_slug','plan','listed_price','listed_speed','listed_terms','need','install_date','adult_confirmed','consent_version','identity_verification_required','identity_verification_status','subject','message','page_url'];
+const VERSION='him-safe-v1';
+const EMAIL_FIELDS=['timestamp','order_ref','form_type','first_name','last_name','email','phone','address','city','state','zip','provider','provider_slug','requested_provider','requested_provider_slug','plan','listed_price','listed_speed','listed_terms','need','install_date','adult_confirmed','consent_version','identity_verification_required','identity_verification_status','subject','message','page_url'];
 function output(obj){return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);}
 function doGet(){return output({status:'ok',version:VERSION});}
 function props(){return PropertiesService.getScriptProperties();}
@@ -23,6 +23,7 @@ function normalize(raw){
  }else{if(data.dob||data.ssn||!data.subject||!data.message)throw Error('Invalid contact submission');}
  return data;
 }
+function tokenMatches(expected,provided){if(typeof provided!=='string'||provided.length!==expected.length)return false;let difference=0;for(let i=0;i<expected.length;i++)difference|=expected.charCodeAt(i)^provided.charCodeAt(i);return difference===0;}
 function getSheet(){return SpreadsheetApp.openById(SHEET_ID).getSheetByName('Leads');}
 function getHeaders(sheet){
  const width=Math.max(sheet.getLastColumn(),BASE_HEADERS.length);
@@ -36,7 +37,7 @@ function rowNumber(sheet,h,ref){if(sheet.getLastRow()<2)return null;const match=
 function readRow(sheet,h,row){const vals=sheet.getRange(row,1,1,h.length).getDisplayValues()[0];return Object.fromEntries(h.map((k,i)=>[k,vals[i]]));}
 function setField(sheet,h,row,key,val){sheet.getRange(row,h.indexOf(key)+1).setValue(val);}
 function doPost(e){
- let data;try{data=normalize(JSON.parse(e.postData.contents));}catch(_){return output({status:'error',code:'validation_failed'});}
+ let data;try{const configured=props().getProperty('HIM_RECEIVER_TOKEN');const envelope=JSON.parse(e.postData.contents);if(!configured||configured.length<32||!tokenMatches(configured,envelope?.receiver_token))return output({status:'error',code:'unauthorized'});if(!SHEET_ID||!validEmail(INTERNAL))return output({status:'error',code:'receiver_not_configured'});data=normalize(envelope.payload);}catch(_){return output({status:'error',code:'validation_failed'});}
  const lock=LockService.getScriptLock();if(!lock.tryLock(30000))return output({status:'error',code:'receiver_busy'});
  try{
   const sheet=getSheet(),h=getHeaders(sheet);let row=rowNumber(sheet,h,data.order_ref);
@@ -51,11 +52,11 @@ function doPost(e){
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function emailFor(d,type){
  const rows=EMAIL_FIELDS.filter(k=>d[k]).map(k=>'<tr><th align="left">'+esc(k.replace(/_/g,' '))+'</th><td>'+esc(d[k])+'</td></tr>').join('');
- const internal=type==='internal';const body=internal?'<table>'+rows+'</table>':'<p>Thank you for contacting Internet 4 ALL. We received your '+(d.form_type==='signup'?'service request':'message')+'.</p><p>Reference: '+esc(d.order_ref)+'</p>'+(d.provider?'<p>Provider: '+esc(d.requested_provider||d.provider)+'<br>Plan: '+esc(d.plan)+'</p>':'')+'<p>Service availability and installation are subject to confirmation. Never reply with sensitive identity information.</p>';
- return {from:props().getProperty('RESEND_FROM_EMAIL'),reply_to:props().getProperty('RESEND_REPLY_TO'),to:[internal?INTERNAL:d.email],subject:internal?'Internet 4 ALL | New '+d.form_type+' | '+d.order_ref:'Internet 4 ALL | Request received | '+d.order_ref,html:'<div style="font-family:Arial;max-width:600px;margin:auto"><header style="background:#0052ff;color:white;padding:16px"><h2>Internet 4 ALL</h2></header><main style="padding:20px">'+body+'</main></div>'};
+ const internal=type==='internal';const body=internal?'<table>'+rows+'</table><p>Identity verification values are excluded from email. Authorized staff must use the approved restricted record for any required identity details.</p>':'<p>Thank you for contacting Home Internet Match. We received your '+(d.form_type==='signup'?'service request':'message')+'.</p><p>Reference: '+esc(d.order_ref)+'</p>'+(d.provider?'<p>Provider: '+esc(d.requested_provider||d.provider)+'<br>Plan: '+esc(d.plan)+'</p>':'')+'<p>Service availability and installation are subject to confirmation. Never reply with sensitive identity information.</p>';
+ return {from:props().getProperty('HIM_RESEND_FROM_EMAIL'),reply_to:props().getProperty('HIM_RESEND_REPLY_TO'),to:[internal?INTERNAL:d.email],subject:internal?'Home Internet Match | New '+d.form_type+' | '+d.order_ref:'Home Internet Match | Request received | '+d.order_ref,html:'<div style="font-family:Arial;max-width:600px;margin:auto"><header style="background:#0052ff;color:white;padding:16px"><h2>Home Internet Match</h2></header><main style="padding:20px">'+body+'</main></div>'};
 }
 function resend(path,method,body,key){
- const token=props().getProperty('RESEND_API_KEY');if(!token)throw Error('Resend not configured');
+ const token=props().getProperty('HIM_RESEND_API_KEY');if(!token)throw Error('Resend not configured');
  const options={method,headers:{Authorization:'Bearer '+token},muteHttpExceptions:true};
  if(body){options.contentType='application/json';options.payload=JSON.stringify(body);options.headers['Idempotency-Key']=key;}
  const res=UrlFetchApp.fetch('https://api.resend.com'+path,options);let data={};try{data=JSON.parse(res.getContentText());}catch(_){}
@@ -71,7 +72,7 @@ function sendOrCheck(sheet,h,row,type){
  setField(sheet,h,row,prefix+'attempts',attempts+1);setField(sheet,h,row,prefix+'last_attempt',new Date().toISOString());setField(sheet,h,row,prefix+'status','pending');
  try{
   const payload=emailFor(d,type);if(!payload.from||!payload.reply_to)throw Error('Sender not configured');
-  const res=resend('/emails','post',payload,'i4a/'+d.order_ref+'/'+type);
+  const res=resend('/emails','post',payload,'him/'+d.order_ref+'/'+type);
   if(res.code>=200&&res.code<300&&res.data.id){setField(sheet,h,row,prefix+'id',res.data.id);setField(sheet,h,row,prefix+'status','accepted');}
   else setField(sheet,h,row,prefix+'status',res.code===429||res.code>=500?'retry_pending':'failed_permanent');
  }catch(_){setField(sheet,h,row,prefix+'status','retry_pending');}
