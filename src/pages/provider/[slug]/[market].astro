@@ -1,4 +1,5 @@
 ---
+import {providerHandoffUrl} from '@lib/provider-handoff.mjs';
 import ProviderCityIntelligence from '@components/ProviderCityIntelligence.astro';
 import {providerCityFaqs} from '@lib/provider-city-intelligence.mjs';
 import ProviderCitySales from '@components/ProviderCitySales.astro';
@@ -19,6 +20,7 @@ const {path}=Astro.props;
 const c=marketContext(path);
 if(!c||c.m.providers.length!==1)throw Error('Missing provider-local market: '+path);
 const p=c.m.providers[0];
+const handoff=providerHandoffUrl(p.slug);
 const location=c.m.family==='provider-state'?c.stateName:c.name+', '+c.stateName;
 const title=p.name+' internet in '+location;
 const providerCity=c.m.family==='provider-city';
@@ -40,6 +42,6 @@ const examples=providerLocalZipExamples(c);
 {providerCity&&<ProviderCityIntelligence provider={p} path={path} zips={c.zips} location={location}/>}
 <GeographicMarketGuide context={c}/>
 <div id="faq" class="reveal"><h2>{p.name} in {location}: frequently asked questions</h2>{faqs.map(f=><details class="faq-item"><summary class="faq-question">{f.question}</summary><div class="faq-answer"><div class="faq-answer-inner">{f.answer}</div></div></details>)}</div>
-<div class="card" style="margin-top:var(--space-xl)"><h2>Request {p.name} service</h2><p>Confirm your address, available plan, actual charges and installation timing before placing an order.</p><a class="btn btn-cta" href="#get-connected" data-signup-provider={p.slug}>Order Now</a></div>
+<div class="card" style="margin-top:var(--space-xl)"><h2>Request {p.name} service</h2><p>Confirm your address, available plan, actual charges and installation timing before placing an order.</p><a class="btn btn-cta" href={handoff||"#get-connected"} target={handoff?"_blank":undefined} rel={handoff?"sponsored noopener noreferrer":undefined} data-signup-provider={handoff?undefined:p.slug} data-provider-handoff={handoff?p.slug:undefined}>Order Now</a></div>
 </div></section></Base>
 <style>.brand-logo-wrap{background:white;border:1px solid var(--border);padding:12px;border-radius:var(--radius-lg)}.provider-hero{border-top:4px solid var(--brand-blue)}.stats-bar{margin-top:var(--space-lg)}</style>

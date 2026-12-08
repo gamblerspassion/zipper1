@@ -6,7 +6,6 @@ import SupplementalShopping from '@components/SupplementalShopping.astro';
 import {formatMarketPrice as price,formatMarketSpeed as speed} from '@lib/market-view.mjs';
 const {guide:g}=Astro.props;
 ---
-import {postalShoppingUrl} from '@lib/geographic-scope.mjs';
 <section class="section utility-history"><div class="container">
 {g.family==='historical-state'?<>
 <div class="coverage-intro utility-history-lead"><span class="utility-kicker">State internet guide</span><h1>Internet options in {g.name}</h1><p>Start with your service ZIP. The providers that serve one part of a state may not serve another. We compare wired partner options where reported and confirm eligibility at your address.</p><SearchBar placeholder="Enter ZIP code" actionLabel="Search Plans" exactShopping/></div>

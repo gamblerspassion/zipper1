@@ -25,7 +25,6 @@ if(!expansion&&!guide&&!editorial&&!originalReference)throw Error('Missing exact
 const location=guide?guide.name+', '+(stateNames[guide.state]||guide.state):'';
 const title=originalReference?originalReference.name+' plans and pricing reference':expansion?expansion.title:guide?'Check internet options near '+location:editorial.family==='historical-state'?'Internet options in '+editorial.name:editorial.title;
 ---
-import {postalShoppingUrl} from '@lib/geographic-scope.mjs';
 <Base title={title} description={originalReference?originalReference.intro:copy?copy.description:guide?'Find reported wired partner options by service ZIP near '+location+'. Confirm plans and service at your address.':title+' — connection types, plan considerations and availability.'} schema={copy?generateFAQSchema(copy.faqs):undefined} noindex={originalReference?true:expansion?false:guide?true:!editorial.index} marketProviders={expansion?.wired??[]} supplementalProviders={expansion?.options??editorial?.options?.map(o=>o.supplemental).filter(Boolean)??[]}>
 {originalReference?<OriginalProviderReference guide={originalReference}/>:expansion?<SupplementalLanding context={expansion}/>:editorial?<HistoricalEditorialGuide guide={editorial}/>:<>
 <section class="section utility-history"><div class="container">

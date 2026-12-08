@@ -1,4 +1,6 @@
 ---
+import {providerHandoffUrl} from '@lib/provider-handoff.mjs';
 interface Props {text?: string;provider?: string;}
+const handoff=providerHandoffUrl(Astro.props.provider);
 ---
-<div class="sticky-cta" aria-label="Quick order"><div class="cta-inner"><a href="#get-connected" data-signup-modal data-direct-order class="btn btn-primary i4a-sticky-order" data-event="sticky-signup" data-event-category="conversion" data-event-label="sticky-bar-signup">Order Now</a></div></div>
+<div class="sticky-cta" aria-label="Quick order"><div class="cta-inner"><a href={handoff||"#get-connected"} target={handoff?"_blank":undefined} rel={handoff?"sponsored noopener noreferrer":undefined} data-provider-handoff={handoff?Astro.props.provider:undefined} data-signup-modal={handoff?undefined:true} data-direct-order={handoff?undefined:true} class="btn btn-primary i4a-sticky-order" data-event={handoff?"provider_checkout_handoff":"sticky-signup"} data-event-category="conversion" data-event-label={handoff?Astro.props.provider:"sticky-bar-signup"}>Order Now</a></div></div>

@@ -1,0 +1,79 @@
+name: Home Internet Match - provider page improvement comparison
+on:
+  push:
+    branches: [him-provider-shopping-candidate-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run prebuild
+      - name: Compare provider pages with exact retained content and plan controls
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('astro.config.mjs');s=p.read_text();p.write_text(s.replace('defineConfig({','defineConfig({\n  devToolbar: { enabled: false },',1))
+          PY
+          paths=('src/pages/provider/[slug].astro' 'src/pages/provider/[slug]/[market].astro' 'src/components/ProviderCitySales.astro' 'src/components/StickyCallBar.astro' 'src/pages/[...legacy].astro' 'src/components/HistoricalEditorialGuide.astro' 'src/pages/internet-monopoly-report.astro')
+          for i in "${!paths[@]}"; do cp "${paths[$i]}" "$RUNNER_TEMP/provider-$i"; git show "df8062da2262f70d6124eb0cc2d039d56e4b26dc:${paths[$i]}" > "${paths[$i]}"; done
+          ./node_modules/.bin/astro dev --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          node qa/him-provider-shopping-compare.mjs original
+          for i in "${!paths[@]}"; do cp "$RUNNER_TEMP/provider-$i" "${paths[$i]}"; done
+          sleep 3
+          node qa/him-provider-shopping-compare.mjs candidate
+          python3 - <<'PY'
+          import json
+          a=json.load(open('evidence/original.json'));b=json.load(open('evidence/candidate.json'))
+          assert len(a)==len(b)==10
+          for x,y in zip(a,b):
+              for k in ('width','family','path','heading','body','controls','links'):assert x[k]==y[k],(k,x['path'])
+              if x['family']=='national' and x['planPosition'] is not None: assert y['planPosition']<=x['planPosition']+4,(x['path'],x['planPosition'],y['planPosition'])
+              print(json.dumps({'path':x['path'],'width':x['width'],'preservedTextCharacters':len(y['body']),'orderControls':len(y['controls']),'links':len(y['links'])}))
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          errors=[]
+          for p in Path('src').rglob('*.astro'):
+              s=p.read_text()
+              if s.startswith('---\n'):s=s.split('\n---',1)[1]
+              s=re.sub(r'<script\b[^>]*>[\s\S]*?</script>','',s,flags=re.I)
+              for m in re.finditer(r'^\s*(?:import|export)\s+[^\n]+',s,re.M):errors.append((str(p),m.group(0).strip()[:120]))
+          assert not errors,errors[:20]
+          print('All Astro templates checked for visible stray imports/exports')
+          PY
+          npm run validate:commercial
+          npm run validate:geographic
+          node --test tests/starlink-direct-handoff.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-provider-shopping-evidence
+          path: evidence/
+          retention-days: 14

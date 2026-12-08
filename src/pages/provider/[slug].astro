@@ -398,7 +398,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
               {provider.types.map(t => (
                 <span class={`tag tag-${t}`}>{getTypeLabel(t)}</span>
               ))}
-              <span>{market.zipCount.toLocaleString()} ZIP areas with service reports</span>
+              <a class="provider-coverage-jump" href="#provider-coverage">{market.zipCount.toLocaleString()} ZIP areas with service reports</a>
             </div>
           </div>
           <div class="flex gap-sm provider-hero-actions">
@@ -444,6 +444,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
             </div>
           ))}
         </div>
+        <p class="provider-compare-note">Compare download and upload speeds, monthly rates and plan conditions. Advertised offers may vary by service address.</p>
         <OfferDetails slug={provider.slug} name={provider.name} />
       </div>
 
@@ -757,3 +758,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
 </Base>
 
 <style>.provider-page-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin-bottom:var(--space-xl);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}.provider-page-nav a{display:inline-flex;align-items:center;min-height:40px;padding:6px 10px;font-size:.875rem;font-weight:700;border-radius:6px}.provider-page-nav a:hover{background:var(--surface-secondary)}.provider-nav-check{color:var(--brand-blue)}#provider-overview,#provider-plans,#provider-technology,#provider-pros-cons,#provider-coverage,#provider-service,#provider-faq{scroll-margin-top:6rem}</style>
+
+<style>
+.provider-compare-note{margin:1rem 0 .5rem;color:#e4edf8!important;font-size:.92rem;line-height:1.45}.provider-coverage-jump{color:#28577d!important;text-decoration:underline;text-underline-offset:2px}.provider-coverage-jump:focus-visible{outline:3px solid #28577d;outline-offset:3px}.provider-hero-actions{flex-wrap:wrap}.provider-hero-actions .btn{min-height:44px}.brand-plan-card .plan-disclosure{color:#475467!important;line-height:1.5}.brand-plan-card .plan-features{line-height:1.45}.brand-plan-card .btn{min-height:44px}.provider-hero-actions .btn:focus-visible,.brand-plan-card .btn:focus-visible{outline:3px solid #28577d;outline-offset:3px}
+</style>
