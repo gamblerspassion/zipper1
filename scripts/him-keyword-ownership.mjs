@@ -42,11 +42,11 @@ const cityMap=new Map(),stateMap=new Map();
 for(const [path,d] of dispositions){if(!usable(path)||!['city','state'].includes(d.family))continue;const r=getRouteRecord(path),st=r?.state?.toLowerCase();if(!st||!r?.name)continue;if(d.family==='state')stateMap.set(st,path);else {const name=norm(r.name);if(!cityMap.has(name))cityMap.set(name,[]);cityMap.get(name).push({path,st});}}
 const major={'cincinnati':'oh','columbus':'oh','dayton':'oh','cleveland':'oh','dallas':'tx','houston':'tx','san antonio':'tx','austin':'tx','fort worth':'tx','phoenix':'az','tampa':'fl','orlando':'fl','miami':'fl','jacksonville':'fl','atlanta':'ga','chicago':'il','new york city':'ny','nyc':'ny','los angeles':'ca','san diego':'ca','san francisco':'ca','sacramento':'ca','seattle':'wa','portland':'or','denver':'co','colorado springs':'co','boston':'ma','philadelphia':'pa','pittsburgh':'pa','baltimore':'md','detroit':'mi','milwaukee':'wi','minneapolis':'mn','charlotte':'nc','raleigh':'nc','nashville':'tn','memphis':'tn','louisville':'ky','lexington':'ky','davenport':'ia','des moines':'ia','omaha':'ne','las vegas':'nv','tucson':'az','albuquerque':'nm','new orleans':'la','oklahoma city':'ok','tulsa':'ok','el paso':'tx','kansas city':'mo','st louis':'mo','salt lake city':'ut','grand rapids':'mi'};
 const blocked=new Set('mobile bright speed cost home house free deal network internet fiber cable wifi wireless satellite service provider providers plan plans price prices area local near me best high low fast general city town center new york washington orange union'.split(' '));
-function locate(q,original){
- const zip=q.match(/\b\d{5}\b/g)||[];if(zip.length&&/\b(?:zip|postal|internet providers?|internet (?:in|near)|fiber (?:in|near)|availability)\b/.test(q)&&!/\b\d{5}\s*(?:mbps|gbps|gig|dollars)\b/.test(q)){const z=zip.filter(x=>zipSet.has(x));if(z.length===1)return {zip:z[0]};return {ambiguous:'unverified or multiple ZIPs'};}
+function locate(q,original,brandContext=false){
+ const zip=q.match(/\b\d{5}\b/g)||[];if(zip.length&&(brandContext||/\b(?:zip|postal|internet providers?|internet (?:in|near)|fiber (?:in|near)|availability)\b/.test(q))&&!/\b\d{5}\s*(?:mbps|gbps|gig|dollars)\b/.test(q)){const z=zip.filter(x=>zipSet.has(x));if(z.length===1)return {zip:z[0]};return {ambiguous:'unverified or multiple ZIPs'};}
  let st=null,body=q,full=false;for(const [code,name] of stateNames){if(body.endsWith(' '+name)){st=code;body=body.slice(0,-name.length).trim();full=true;break;}}
  if(!st){const last=body.split(' ').at(-1);if(states[last]&&!['in','or','me','hi','as','ok','id','la'].includes(last)){st=last;body=body.slice(0,-last.length).trim();}else if(states[last]&&new RegExp(',\\s*'+last+'$','i').test(original)){st=last;body=body.slice(0,-last.length).trim();}}
- const words=body.split(' ');for(let n=Math.min(5,words.length-1);n>0;n--){const name=words.slice(-n).join(' ');if(blocked.has(name))continue;const target=name==='nyc'||name==='new york city'?'new york':name;const matches=cityMap.get(target)||[];if(!matches.length)continue;const before=words.slice(0,-n).join(' ');if(!commercialGeo.test(before)&&!purchase.test(before))continue;
+ const words=body.split(' ');for(let n=Math.min(5,words.length-(brandContext?0:1));n>0;n--){const name=words.slice(-n).join(' ');if(blocked.has(name))continue;const target=name==='nyc'||name==='new york city'?'new york':name;const matches=cityMap.get(target)||[];if(!matches.length)continue;const before=words.slice(0,-n).join(' ');if(!brandContext&&!commercialGeo.test(before)&&!purchase.test(before))continue;
  if(st){const m=matches.filter(x=>x.st===st);if(m.length===1)return {path:m[0].path,confidence:full?'full_state_and_city':'explicit_state_and_city'};if(m.length>1)return {ambiguous:'multiple city routes'};continue;}
  // Common-word and unqualified small-town matches are not sufficient. Major markets are candidates, not proof of searcher location.
  if(major[name]){const m=matches.filter(x=>x.st===major[name]);if(m.length===1)return {path:m[0].path,confidence:'major_market_assumption_review'};}
@@ -66,10 +66,10 @@ function classify(k){let q=norm(k),remainder=q,brands=[];for(const [slug,re] of 
  if(/\b(?:stores?|retail locations?|store hours|store locator)\b/.test(q)&&!home)return record('EXCLUDE_NONSHOPPING','Retail store navigation, not home internet ordering.');
  if(/\b(?:tv|television|cable tv|directv|dish network)\b/.test(q)&&!internet.test(q))return record('EXCLUDE_NONRESIDENTIAL','Television-only intent.');
  if(/\b(?:broadbandnow|broadband now|allconnect|internetadvisor|internet advisor|broadbandsearch|broadband search|highspeedinternet com)\b/.test(q))return record('EXCLUDE_NONSHOPPING','Competitor brand navigation; no misleading brand landing page.');
- if(!internet.test(q)&&!(brand&&purchase.test(q)))return record('REVIEW_AMBIGUOUS','No explicit residential internet or recognized provider shopping signal.');
+ if(!internet.test(q)&&!(brand&&purchase.test(q))&&!(brand&&remainder&&locate(remainder,k,true).path))return record('REVIEW_AMBIGUOUS','No explicit residential internet or recognized provider shopping signal.');
  if(/\b(?:how to|what is|what does|definition|meaning of|why is|how does|how fast)\b/.test(q)&&!purchase.test(q))return record('REVIEW_INFORMATIONAL','Potential useful supporting guide, not commercial page by default.');
  if(/\b(?:free internet|free wifi|free wi fi|acp|affordable connectivity program)\b/.test(q))return record('HOLD_CLAIM','Eligibility/offer requires separate currently sourced evidence.');
- const geo=locate(remainder,k);
+ const geo=locate(remainder,k,!!brand&&internet.test(q));
  if(brands.length>1){const pairs=[...new Set(brands)];if(pairs.length===2&&pairs.every(x=>active.has(x))){const a='/compare/'+pairs.join('-vs-'),b='/compare/'+[...pairs].reverse().join('-vs-');const p=[a,b].find(usable);if(p&&!geo.path&&!geo.zip)return record('EXISTING_ROUTE','Verified existing provider pair; validate distinct intent and offer evidence.',p);}return record('HOLD_COMPARISON','Verify actual overlapping offerings and existing comparison page; do not create from phrase alone.',null,geo);}
  if(brand&&!active.has(brand)){
    if(['att-unqualified','verizon-unqualified'].includes(brand))return record('REVIEW_PRODUCT_AMBIGUITY','Brand may refer to multiple residential services; do not silently assign fiber/5G.',null,geo);
@@ -107,6 +107,7 @@ check('spectrum internet',r=>r.owner==='/provider/spectrum');
 check('t mobile home internet',r=>r.owner==='/provider/tmobile-5g');
 check('internet providers cincinnati',r=>r.owner?.includes('cincinnati')&&r.status==='REVIEW_MAJOR_MARKET');
 check('bright speed fiber',r=>r.owner==='/provider/brightspeed');
+check('at&t fiber columbus ohio',r=>r.location?.path==='/internet-providers/columbus-oh'&&r.owner?.includes('columbus-oh'));
 check('internet speed test',r=>r.status==='EXCLUDE_NONSHOPPING');
 check('cheap internet plans',r=>r.owner==='/cheap-internet');
 if(assignments.length!==10856||assignments.some(r=>r.owner&&!usable(r.owner)))throw Error('Inventory/owner invariant failed');

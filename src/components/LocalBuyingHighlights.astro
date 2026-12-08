@@ -1,19 +1,19 @@
 ---
 import {localBuyingHighlights,offerScope,offerSpeed} from '../lib/local-buying-highlights.mjs';
-interface Props {providers:any[];supplemental?:any[];location:string;}
-const {providers,supplemental=[],location}=Astro.props;
+interface Props {providers:any[];supplemental?:any[];location:string;offerAnchor?:string;}
+const {providers,supplemental=[],location,offerAnchor='local-offer-entry'}=Astro.props;
 const h=localBuyingHighlights([...providers,...supplemental]);
 const picks=[{label:'Lowest listed plan price',row:h.entry},{label:'Lowest listed 1 Gig plan',row:h.gigabit},{label:'Lowest listed fiber plan',row:h.fiberEntry}].filter(x=>x.row);
 const money=(n:number)=>'$'+n.toFixed(2).replace(/\.00$/,'')+'/mo';
 ---
 {(picks.length>0||h.fiber.length>0)&&<section class="him-buying-summary" aria-label={`Plan prices and connection options in ${location}`}>
  <h2>Find internet that fits your budget</h2>
- <p>Compare advertised plans among the providers shown for {location}. Prices and service eligibility vary by address.</p>
+ <p>These guide-wide advertised offers are among the providers shown for {location}. Check your exact ZIP and address for applicable plans, prices and service.</p>
  <div class="him-buying-grid">
  {picks.map(({label,row})=><article class="him-buying-highlight"><h3>{label}</h3><strong class="him-buying-price">{money(row.offer.monthlyPrice)}</strong><p><a href={'/provider/'+row.slug+'/'}>{row.provider}</a> · {offerSpeed(row.offer)}</p><p class="him-buying-scope">{offerScope(row.offer)}</p>{row.offer.priceNote&&<details><summary>Price conditions</summary><p>{row.offer.priceNote}</p></details>}</article>)}
  {h.under50.plans>0&&<article class="him-buying-highlight"><h3>Internet plans under $50/mo</h3><strong class="him-buying-price">{h.under50.plans}</strong><p>Listed plan {h.under50.plans===1?'tier':'tiers'} across {h.under50.providers} {h.under50.providers===1?'provider':'providers'} shown. Before applicable equipment, fees or taxes; check offer terms.</p></article>}
  {h.fiber.length>0&&<article class="him-buying-highlight"><h3>Fiber internet options</h3><strong class="him-buying-price">{h.fiber.length}</strong><p>{h.fiber.map(p=>p.name).join(', ')} report fiber in the associated area. Check your service address.</p></article>}
- </div><a class="him-buying-back" href="#local-offer-entry">Compare the listed plans ↑</a>
+ </div><a class="him-buying-back" href={'#'+offerAnchor}>Compare the listed plans ↑</a>
 </section>}
 <style>
 .him-buying-summary{margin:18px 0 24px;border:1px solid #d0dce8;border-radius:12px;background:#fff;color:#0b2d6b;padding:clamp(14px,2.2vw,24px);min-width:0}

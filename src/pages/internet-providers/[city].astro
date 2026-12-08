@@ -114,7 +114,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
   <AdditionalProviderCards zips={market.zipCodes} location={cityData.name+", "+stateName} active={[...market.providers,...supplemental].map(p=>p.slug)}/>
   </GeographicZipOffers>
   <LocalBroadbandSnapshot path={path} providers={market.providers}/>
-  <LocalBuyingHighlights providers={market.providers} supplemental={supplemental} location={market.name}/>
+  <LocalBuyingHighlights providers={market.providers} supplemental={supplemental} location={cityData.name+', '+stateName}/>
   <nav class="local-guide-nav" aria-label="On this page"><a href="#best-for">Best For</a><a href="#compare">Compare</a><a href="#plans">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
 
   <!-- STATS BAR -->

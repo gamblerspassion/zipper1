@@ -51,7 +51,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
   <SupplementalShopping options={supplemental}/>
   <AdditionalProviderCards zips={market.zipCodes} location={stateName} active={[...market.providers,...supplemental].map(p=>p.slug)}/>
   <LocalBroadbandSnapshot path={path} providers={market.providers}/>
-  <LocalBuyingHighlights providers={market.providers} supplemental={supplemental} location={market.name}/>
+  <LocalBuyingHighlights providers={market.providers} supplemental={supplemental} location={stateName} offerAnchor="static-providers"/>
   <nav class="local-guide-nav" aria-label="On this page"><a href="#static-providers">Providers</a><a href="#compare">Compare</a><a href="#plans">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
   <div class="card reveal" style="margin-bottom:var(--space-2xl);padding:var(--space-xl)"><div class="stats-bar"><div class="stat-item"><div class="stat-value">{market.providers.length}</div><div class="stat-label">Wired partner options</div></div><div class="stat-item"><div class="stat-value">{speed(summary.highest)}</div><div class="stat-label">Highest listed tier</div></div><div class="stat-item"><div class="stat-value">{price(summary.lowest)}</div><div class="stat-label">Lowest listed rate</div></div><div class="stat-item"><div class="stat-value">{context.fiber.length}</div><div class="stat-label">Fiber options</div></div></div></div>
   <GeographicMarketComparison context={context}/>
