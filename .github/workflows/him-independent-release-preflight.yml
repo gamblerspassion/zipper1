@@ -1,0 +1,31 @@
+name: Home Internet Match - independent release preflight (source only)
+on:
+  push:
+    branches: [him-independent-release-preflight-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify release gate and original checkout contract without building
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node --test qa/him-independent-release-preflight.test.mjs qa/him-publication-mode.test.mjs qa/him-original-checkout-contract.test.mjs | tee evidence/preflight.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-independent-preflight
+          path: evidence/
