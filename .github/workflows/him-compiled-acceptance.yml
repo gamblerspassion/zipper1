@@ -63,6 +63,7 @@ jobs:
             if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
             sleep 2
           done
+          node qa/him-approved-visual.mjs | tee evidence/visual.log
           node qa/him-combined-customer.mjs | tee evidence/browser.log
           # Local production-build measurements; no deployment or real submissions.
           # SEO scores are intentionally not reported for noindex preview pages.
