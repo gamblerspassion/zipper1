@@ -1,7 +1,7 @@
 name: Home Internet Match - integrated commercial, geographic and SEO acceptance
 on:
   push:
-    branches: [him-integrated-acceptance-2026-12-08]
+    branches: [him-integrated-acceptance-2026-12-08, him-compact-checkout-consent-2026-12-08]
 permissions:
   contents: read
 jobs:
@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 90
     env:
       HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
       HIM_ORDER_SUBMISSION_ENABLED: 'false'
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -24,6 +25,10 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           node --test qa/him-local-buying-highlights.test.mjs qa/him-geographic-comparison.test.mjs qa/him-neighborhood-directory.test.mjs qa/him-supplemental-geographic.test.mjs qa/him-exact-geographic-order.test.mjs 2>&1 | tee evidence/geographic-source.log
+      - name: Original checkout contract and receiver safeguards
+        run: |
+          set -euo pipefail
+          node --test qa/him-original-checkout-contract.test.mjs qa/him-receiver-rehearsal.test.mjs qa/him-publication-mode.test.mjs | tee evidence/checkout-contract.log
       - name: Commercial and search source acceptance
         run: |
           set -euo pipefail
@@ -62,10 +67,19 @@ jobs:
             if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
             sleep 2
           done
-          node qa/him-approved-visual.mjs | tee evidence/visual.log
-          node qa/him-combined-customer.mjs | tee evidence/browser.log
-          node qa/him-exact-geographic-browser.mjs | tee evidence/exact-geographic-browser.log
-          node qa/him-commercial-browser.mjs | tee evidence/commercial-browser.log
+          set +e
+          failed=0
+          for width in 320 390 768 1440; do
+            HIM_VISUAL_WIDTH="$width" timeout --kill-after=10s 7m node qa/him-visual-conversion-review.mjs | tee "evidence/visual-capture-$width.log"
+            status=${PIPESTATUS[0]}
+            if [ "$status" != 0 ]; then failed=1; fi
+          done
+          for suite in him-approved-visual him-combined-customer him-exact-geographic-browser him-commercial-browser; do
+            timeout --kill-after=10s 8m node "qa/$suite.mjs" | tee "evidence/$suite.log"
+            status=${PIPESTATUS[0]}
+            if [ "$status" != 0 ]; then failed=1; fi
+          done
+          test "$failed" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
