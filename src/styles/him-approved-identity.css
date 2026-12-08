@@ -164,3 +164,27 @@ body#i4a-marketplace[data-him-home] main>.him-resources :is(a,button):focus-visi
 @media(max-width:760px){
  body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-situations,.him-buying,.him-benefits,.him-resources,.him-states,.home-network,.him-faq) .container>div[style*="margin-top: var(--space-2xl)"]{margin-top:18px!important}
 }
+
+/* Visual review, Dec 8: empty search feedback and report statistics only.
+   Keep approved shopping cards, populated results and hero unchanged. */
+body#i4a-marketplace #ps-results:not(.ps-marketplace):not(:empty):not([aria-busy="true"]):has(>h3):not(:has(.ps-row)){
+  background:#f3f6fa!important;color:#17283b!important;border:1px solid #cdd9e8!important;border-radius:10px!important;padding:16px!important
+}
+body#i4a-marketplace #ps-results:not(.ps-marketplace):not(:has(.ps-row))>h3{
+  color:#17283b!important;-webkit-text-fill-color:#17283b!important
+}
+body#i4a-marketplace #ps-results:not(.ps-marketplace):not(:has(.ps-row))>p{
+  color:#43536b!important;-webkit-text-fill-color:#43536b!important
+}
+#i4a-marketplace#i4a-marketplace main .finish-report .report-stat-row{
+  background:#f1f5fa!important;border:1px solid #d0dce8!important;border-radius:10px!important
+}
+#i4a-marketplace#i4a-marketplace main .finish-report .report-stat-row>.card{
+  background:transparent!important;color:#17283b!important
+}
+#i4a-marketplace#i4a-marketplace main .finish-report .report-stat-row :is(h2,strong){
+  color:#1749c6!important;-webkit-text-fill-color:#1749c6!important
+}
+#i4a-marketplace#i4a-marketplace main .finish-report .report-stat-row p{
+  color:#435970!important;-webkit-text-fill-color:#435970!important
+}
