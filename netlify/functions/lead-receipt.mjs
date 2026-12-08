@@ -1,5 +1,5 @@
 import {prepareLead} from '../../src/lib/client/lead-payload.mjs';
-import {mapFinLead,sendToFinSheet} from '../lib/him-fin-sheet.mjs';
+import {mapHimLead,sendToHimSheet} from '../lib/him-fin-sheet.mjs';
 const respond=(status,body)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export const config={rateLimit:{windowLimit:12,windowSize:60,aggregateBy:['ip','domain']}};
 export default async function handler(request,context){
@@ -12,7 +12,7 @@ export default async function handler(request,context){
   const raw=await request.text();if(!raw||Buffer.byteLength(raw,'utf8')>24000)return respond(400,{status:'not_sent'});
   const input=JSON.parse(raw),page=new URL(input.page_url);if(page.origin!==origin.origin)return respond(400,{status:'not_sent'});
   const payload=prepareLead(input,origin.origin+page.pathname);if(!payload)return respond(400,{status:'not_sent'});
-  const result=await sendToFinSheet(mapFinLead(payload,context?.geo));
+  const result=await sendToHimSheet(mapHimLead(payload,context?.geo));
   return respond(result.status==='acknowledged'?200:result.status==='not_sent'?400:502,result);
  }catch{return respond(400,{status:'not_sent'});}
 }

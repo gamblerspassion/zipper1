@@ -1,0 +1,21 @@
+name: HIM standalone receiver live QA - one time
+on:
+  push:
+    branches: [him-production-preparation-2026-12-08]
+    paths: ['.github/workflows/him-standalone-live-qa.yml']
+permissions:
+  contents: read
+jobs:
+  receiver:
+    if: github.event.head_commit.message == 'Align standalone HIM receiver and run one-time synthetic QA'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run live receiver test (two synthetic records; no real customer data)
+        run: node qa/him-standalone-live-qa.mjs
