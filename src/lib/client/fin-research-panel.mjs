@@ -1,4 +1,4 @@
-// ZIP shopping pages load evidence automatically; the address checker may retain the optional disclosure.
+// Detailed evidence loads as shoppers approach the visible section; order cards use their own compact inputs.
 const label=t=>({fiber:'Fiber',cable:'Cable',fixed_wireless:'Fixed wireless',dsl:'DSL',satellite:'Satellite'}[t]||t||'Unspecified');
 const validZip=z=>typeof z==='string'&&/^\d{5}$/.test(z);
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
@@ -38,5 +38,12 @@ export function detailedResearchPanel(zip,{visible=false}={}){
  if(visible){const pct=v=>finite(v)?number(v)+'%':'Not reported';researchTable(body,'Compare neighboring ZIP areas',['Nearby ZIP','Leading reported fiber coverage','Leading reported cable coverage'],borders,b=>{const a=node('a',b[0]+(b[1]?', '+b[1]:'')+(b[2]?', '+b[2]:''));a.href='/zip-results/?zip='+b[0];return [a,pct(b[4]),pct(b[5])];});}
  else section(body,'Bordering ZIP comparisons',borders,b=>`${b[0]}${b[1]?', '+b[1]:''}${b[2]?', '+b[2]:''} — leading reported fiber footprint: ${finite(b[4])?number(b[4])+'%':'Not reported'}; cable: ${finite(b[5])?number(b[5])+'%':'Not reported'}`);
  done=true;}catch{body.textContent='Local research could not be loaded.';if(visible){const retry=node('button','Retry local research');retry.type='button';retry.className='btn btn-secondary';retry.addEventListener('click',refresh);body.append(retry);}else body.append(node('p','Close and reopen to retry.'));}finally{pending=false;}};
- if(visible)void refresh();else panel.addEventListener('toggle',refresh);return panel;
+ if(visible){
+  if(typeof IntersectionObserver==='function'){
+   const loadButton=node('button','View local coverage and speed research');loadButton.type='button';loadButton.className='btn btn-secondary';body.append(loadButton);
+   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();void refresh();}},{rootMargin:'300px 0px'});
+   loadButton.addEventListener('click',()=>{observer.disconnect();void refresh();});
+   observer.observe(panel);
+  }else void refresh();
+ }else panel.addEventListener('toggle',refresh);return panel;
 }

@@ -1,3 +1,4 @@
+import {writeResearchCardInputs} from './compile-research-card-inputs.mjs';
 import {writeNetworkReports} from './compile-network-reports.mjs';
 import {writeGeographicNavigation} from './compile-geographic-navigation.mjs';
 import {nameGuideIndex,attachNameGuides} from './name-guide-index.mjs';
@@ -34,6 +35,7 @@ write('providers.json',ids);
 const references=JSON.parse(readFileSync(new URL('../src/data/commercial/provider-directory-references.json',import.meta.url),'utf8'));
 write('provider-references.json',references.map(r=>({name:r.name,price:r.price,scope:r.scope,date:r.date,url:r.url,types:r.types,speedKind:r.speedEvidence?.kind,downloadMbps:r.speedEvidence?.downloadMbps,historicalPrice:r.historicalPrice,offerExpiration:r.offerExpiration,planExamples:r.planExamples||[]})));
 metrics.networkReportShards = writeNetworkReports(dir);
+metrics.researchCardInputs = writeResearchCardInputs(dir);
 metrics.geographicNavigation = writeGeographicNavigation(dir);
 // Maps are local state-level service-presence graphics, not address-level coverage or percentages.
 const shapes=JSON.parse(readFileSync(new URL('../src/data/geography/state-map-paths.json',import.meta.url),'utf8'));

@@ -1,4 +1,4 @@
-import {loadResearch} from './fin-research-panel.mjs';
+import {loadCardResearch} from './research-card-loader.mjs';
 import {logoDevFallback,initialsLogo,LOGO_DEV_PUBLISHABLE_KEY} from '../provider-branding.mjs';
 import {additionalProviderRows,cardModel} from '../additional-provider-model.mjs';
 import './additional-provider-cards.css';
@@ -12,4 +12,4 @@ export function renderProviderModels(container,models,location){const grid=el('d
  const rates=el('div',null,'additional-provider-rates');if(m.plans.length){for(const p of m.plans){const rate=el('div',null,'additional-provider-plan');rate.append(el('span',p.name),el('strong',p.price));rates.append(rate);}const notes=[...new Set(m.plans.map(p=>[p.terms,p.scope].filter(Boolean).join(' · ')))];rates.append(el('small',notes.length===1?notes[0]:m.plans.map(p=>p.name+': '+[p.terms,p.scope].filter(Boolean).join(' · ')).join('; '),'additional-provider-scope'));}else{rates.append(el('strong',m.price||'Check plans & pricing'),el('small',m.price?(m.scope||'Published example'):'Visit provider for current plans','additional-provider-scope'));}card.append(rates);
  const a=el('a','Order Now','additional-provider-link');a.href=m.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Order internet from '+m.name+' (opens in a new tab)');card.append(a);grid.append(card);}
  container.replaceChildren();container.hidden=!models.length;if(!models.length)return;container.append(el('h3','Network reports for '+location),el('p','Additional providers reporting service in this area. Published plans are examples; check exact address, current rates and terms with the provider.'),grid);}
-export async function renderAdditionalProviders(container,zip,active=[]){if(!/^\d{5}$/.test(zip))return;try{const [research,refs]=await Promise.all([loadResearch(zip),loadReferences()]);renderProviderModels(container,additionalProviderRows(research,refs,active).map(cardModel).filter(Boolean),'ZIP '+zip);}catch{/* Primary offers remain available. */}}
+export async function renderAdditionalProviders(container,zip,active=[]){if(!/^\d{5}$/.test(zip))return;try{const [research,refs]=await Promise.all([loadCardResearch(zip),loadReferences()]);renderProviderModels(container,additionalProviderRows(research,refs,active).map(cardModel).filter(Boolean),'ZIP '+zip);}catch{/* Primary offers remain available. */}}
