@@ -1,0 +1,64 @@
+name: Home Internet Match - homepage shopping comparison
+on:
+  push:
+    branches: [him-homepage-shopping-candidate-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run prebuild
+      - name: Compare original and candidate on same runner
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('astro.config.mjs');s=p.read_text();p.write_text(s.replace('defineConfig({','defineConfig({\n  devToolbar: { enabled: false },',1))
+          PY
+          cp src/pages/index.astro "$RUNNER_TEMP/candidate.astro"
+          git show c86840a050c3dfc47de80a038c779771eb91c7ae:src/pages/index.astro > src/pages/index.astro
+          ./node_modules/.bin/astro dev --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          node qa/him-homepage-compare.mjs original
+          cp "$RUNNER_TEMP/candidate.astro" src/pages/index.astro
+          sleep 3
+          node qa/him-homepage-compare.mjs candidate
+          python3 - <<'PY'
+          import json
+          a=json.load(open('evidence/original.json'));b=json.load(open('evidence/candidate.json'))
+          for x,y in zip(a,b):
+              assert x['width']==y['width']
+              assert x['cards']==y['cards'] and x['stateLinks']==y['stateLinks'] and x['faqCount']==y['faqCount'] and x['destination']==y['destination'],(x,y)
+              assert y['htmlBytes']<x['htmlBytes'] and y['gzipBytes']<x['gzipBytes'],(x,y)
+              print(json.dumps({'width':x['width'],'oldHtml':x['htmlBytes'],'newHtml':y['htmlBytes'],'oldGzip':x['gzipBytes'],'newGzip':y['gzipBytes'],'oldShoppingY':x['firstShoppingY'],'newShoppingY':y['firstShoppingY'],'cards':y['cards'],'states':y['stateLinks'],'faqs':y['faqCount'],'destination':y['destination']}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-homepage-comparison
+          path: evidence/
+          retention-days: 14

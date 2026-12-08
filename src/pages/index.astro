@@ -4,7 +4,6 @@ import SupplementalShopping from '@components/SupplementalShopping.astro';
 import {supplementalOffers} from '@lib/supplemental-catalog.mjs';
 const supplemental=supplementalOffers();
 import SearchBar from '@components/SearchBar.astro';
-import ShoppingGeography from '@components/ShoppingGeography.astro';
 import ProviderCard from '@components/ProviderCard.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 import { getNationalAdvertisedMarket } from '@lib/commercial-market.mjs';
@@ -77,10 +76,10 @@ const faqs = [
     <div class="container">
       <div class="home-hero-grid"><div class="home-hero-copy"><div class="hero-center reveal">
         <h1 class="hero-title">
-          Find internet plans <span class="gradient-text">near you.</span>
+          Find the right internet <span class="gradient-text">for your home.</span>
         </h1>
         <p class="hero-subtitle">
-          Compare local providers and prices. 1 Gig fiber from {displayMonthly(gigOffer.monthlyPrice)} in qualifying markets.
+          Compare local internet providers, advertised prices and speeds. Start with your ZIP code, then check service at your address.
         </p>
       </div>
 
@@ -90,15 +89,15 @@ const faqs = [
 
       </div>
 
-      <a class="home-browse-link" href="/internet-providers/">Browse by location →</a></div><div class="home-map-link"><ShoppingGeography /></div></div>
+      <a class="home-browse-link" href="/internet-providers/">Browse by city or state →</a><p class="home-shop-disclosure">Free comparison assistance. We may earn a commission from partner providers. <a href="/methodology/">How we compare</a></p></div><aside class="home-match-panel" aria-label="What you can compare"><p class="match-eyebrow">START WITH YOUR ZIP</p><h2>Find a plan that fits your home</h2><div class="match-offer"><strong>1 Gig fiber from {displayMonthly(gigOffer.monthlyPrice)}</strong><span>In qualifying markets; exact price and service depend on your address.</span></div><ul><li>Compare fiber, cable, wireless and satellite options</li><li>Review plan details before ordering</li><li>Request help with service and installation</li></ul></aside></div>
     </div>
   </section>
   <!-- Top Providers -->
   <section class="section home-shopping" id="compare-providers" style="background: var(--bg-secondary);">
     <div class="container">
       <div class="text-center reveal home-offer-heading">
-        <h2>Explore Internet Providers</h2>
-        <p class="section-subtitle" style="max-width: 550px;">Compare our internet provider options. Advertised plans and prices vary by service address and offer eligibility.</p>
+        <h2>Compare internet providers and plans</h2>
+        <p class="section-subtitle" style="max-width: 550px;">Browse our partner offers below, or enter your ZIP above to narrow your options. Advertised prices and eligibility vary by address.</p>
       </div>
       <div class="flex flex-col gap-md" style="margin-top: var(--space-2xl);">
         {topProviders.slice(0,4).map((p, i) => (
@@ -125,12 +124,35 @@ const faqs = [
     </div>
   </section>
 
-  <section class="section home-network" aria-labelledby="home-network-title"><div class="container">
-    <h2 id="home-network-title">Explore internet coverage across the country</h2>
-    <p>Start with your ZIP to compare local options. Our December 2025 FCC-derived research describes reported networks across {network.measured.toLocaleString('en-US')} ZIP areas.</p>
-    <div class="home-network-grid">{network.rows.map(row=><a class="card" href={row.path}><strong>{row.count.toLocaleString('en-US')}</strong><h3>{row.label}</h3><p>ZIP areas where an individual reported network reaches at least 25% of source locations.</p><span>Explore {row.label.toLowerCase()} →</span></a>)}</div>
-    <p class="text-sm text-secondary">The ZIP counts describe separate technology reports, not a count of homes or confirmation of your address. <a href="/methodology/">Research methodology</a> · <a href="/providers/#provider-references">Browse other provider references</a></p>
-  </div></section>
+  <!-- How It Works -->
+  <section class="section">
+    <div class="container">
+      <div class="text-center reveal">
+        <h2>Find Your Internet in 3 Steps</h2>
+        <p class="section-subtitle">Compare options and confirm service at your address before you order</p>
+      </div>
+      <div class="how-it-works-grid" style="margin-top: var(--space-2xl);">
+        <div class="step-card reveal reveal-delay-1">
+          <div class="step-number step-number-1">1</div>
+          <h4>Enter Your ZIP Code</h4>
+          <p>Enter your ZIP to compare fiber, cable, wireless and satellite options for your home.</p>
+          <div class="step-highlight">✓ Nationwide ZIP lookup</div>
+        </div>
+        <div class="step-card reveal reveal-delay-2">
+          <div class="step-number step-number-2">2</div>
+          <h4>Compare Plans and Terms</h4>
+          <p>Compare advertised download speeds, applicable prices and plan conditions. Ask about equipment, uploads, data allowances and contract terms.</p>
+          <div class="step-highlight">✓ Compare partner options</div>
+        </div>
+        <div class="step-card reveal reveal-delay-3">
+          <div class="step-number step-number-3">3</div>
+          <h4>Talk to an Expert & Get Connected</h4>
+          <p>Request help confirming your service address, selecting a plan and arranging an installation that works for you.</p>
+          <div class="step-highlight">✓ Confirm installation timing</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- What brings you here? (Trigger Grid) -->
   <section class="section">
@@ -219,36 +241,6 @@ const faqs = [
               <p style="font-size: var(--text-sm); color: var(--text-tertiary);">Address qualification</p>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- How It Works -->
-  <section class="section">
-    <div class="container">
-      <div class="text-center reveal">
-        <h2>Find Your Internet in 3 Steps</h2>
-        <p class="section-subtitle">Compare options and confirm service at your address before you order</p>
-      </div>
-      <div class="how-it-works-grid" style="margin-top: var(--space-2xl);">
-        <div class="step-card reveal reveal-delay-1">
-          <div class="step-number step-number-1">1</div>
-          <h4>Enter Your ZIP Code</h4>
-          <p>Enter your ZIP to compare fiber, cable, wireless and satellite options for your home.</p>
-          <div class="step-highlight">✓ Nationwide ZIP lookup</div>
-        </div>
-        <div class="step-card reveal reveal-delay-2">
-          <div class="step-number step-number-2">2</div>
-          <h4>Compare Plans and Terms</h4>
-          <p>Compare advertised download speeds, applicable prices and plan conditions. Ask about equipment, uploads, data allowances and contract terms.</p>
-          <div class="step-highlight">✓ Compare partner options</div>
-        </div>
-        <div class="step-card reveal reveal-delay-3">
-          <div class="step-number step-number-3">3</div>
-          <h4>Talk to an Expert & Get Connected</h4>
-          <p>Request help confirming your service address, selecting a plan and arranging an installation that works for you.</p>
-          <div class="step-highlight">✓ Confirm installation timing</div>
         </div>
       </div>
     </div>
@@ -384,6 +376,13 @@ const faqs = [
     </div>
   </section>
 
+  <section class="section home-network" aria-labelledby="home-network-title"><div class="container">
+    <h2 id="home-network-title">Explore internet coverage across the country</h2>
+    <p>Start with your ZIP to compare local options. Our December 2025 FCC-derived research describes reported networks across {network.measured.toLocaleString('en-US')} ZIP areas.</p>
+    <div class="home-network-grid">{network.rows.map(row=><a class="card" href={row.path}><strong>{row.count.toLocaleString('en-US')}</strong><h3>{row.label}</h3><p>ZIP areas where an individual reported network reaches at least 25% of source locations.</p><span>Explore {row.label.toLowerCase()} →</span></a>)}</div>
+    <p class="text-sm text-secondary">The ZIP counts describe separate technology reports, not a count of homes or confirmation of your address. <a href="/methodology/">Research methodology</a> · <a href="/providers/#provider-references">Browse other provider references</a></p>
+  </div></section>
+
   <!-- FAQ -->
   <section class="section">
     <div class="container container--narrow">
@@ -425,3 +424,7 @@ const faqs = [
 </Base>
 
 <style>.home-network-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem;margin-block:1rem}.home-network-grid a{display:block;padding:1rem;text-decoration:none;color:inherit}.home-network-grid strong{font-size:clamp(1.4rem,3vw,2rem);color:var(--brand-blue)}.home-network-grid h3{margin:.4rem 0}.home-network-grid p{margin:.5rem 0;color:var(--text-secondary)}.home-network-grid span{color:var(--brand-blue);font-weight:700}</style>
+
+<style>
+.home-match-panel{border:1px solid #d5d9e1;border-radius:18px;padding:22px;background:white;color:#162035;max-width:480px;width:100%;justify-self:end;box-shadow:0 6px 24px #1018280b}.home-match-panel .match-eyebrow{color:#28577d;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin:0 0 8px}.home-match-panel h2{font-size:clamp(1.3rem,2vw,1.65rem);line-height:1.15;color:#162035;margin:0 0 16px}.match-offer{display:grid;gap:4px;background:#f1f5fa;border-radius:10px;padding:14px}.match-offer strong{font-size:1.2rem;color:#1246cf}.match-offer span,.home-match-panel li{font-size:.9rem;color:#475467;line-height:1.4}.home-match-panel ul{margin:14px 0 0;padding-left:20px;display:grid;gap:7px}.home-shop-disclosure{font-size:.78rem;line-height:1.4;color:#475467;margin:7px 0 0}.home-shop-disclosure a{color:#28577d;text-decoration:underline}@media(max-width:760px){.home-match-panel{display:none}.home-shop-disclosure{margin-top:5px}}
+</style>
