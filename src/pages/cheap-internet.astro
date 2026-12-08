@@ -3,7 +3,8 @@ import SearchBar from "@components/SearchBar.astro";
 import Base from '@layouts/Base.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
-import { getAllProviders, getPartnerProviders, formatSpeed, formatPrice, getMinPrice, getMaxSpeed } from '@lib/providers';
+import { getAllProviders, formatSpeed, formatPrice } from '@lib/providers';
+import {budgetPlans} from '@lib/him-budget-plans.mjs';
 import { generateBreadcrumbSchema, generateFAQSchema } from '@lib/utils';
 import { stateNames } from '@lib/providers';
 import {homeStateDirectory} from '@lib/homepage-shopping.mjs';
@@ -16,20 +17,16 @@ const month = new Date().toLocaleString('en-US', { month: 'long' });
 
 const allProviders = getAllProviders();
 
-// Build cheap plans array: every plan under $50/mo promo price
-const cheapPlans = allProviders.flatMap(p =>
-  p.plans
-    .filter(plan => plan.promoPrice <= 50)
-    .map(plan => ({ provider: p, plan }))
-).sort((a, b) => a.plan.promoPrice - b.plan.promoPrice);
-
+// A budget price must be a real numeric offer, not a missing price coerced to zero.
+const cheapPlans = budgetPlans(allProviders);
+const cheapestByProvider = new Map();
+for (const {provider, plan} of cheapPlans) {
+  if (!cheapestByProvider.has(provider.slug)) cheapestByProvider.set(provider.slug, plan);
+}
 const cheapProviders = allProviders
-  .filter(p => p.plans.some(plan => plan.promoPrice <= 50))
-  .sort((a, b) => {
-    if (a.isPartner && !b.isPartner) return -1;
-    if (!a.isPartner && b.isPartner) return 1;
-    return getMinPrice(a) - getMinPrice(b);
-  });
+  .filter(p => cheapestByProvider.has(p.slug))
+  .sort((a, b) => Number(b.isPartner)-Number(a.isPartner) ||
+    cheapestByProvider.get(a.slug).promoPrice-cheapestByProvider.get(b.slug).promoPrice);
 
 const cheapStateSet=new Set(stateDirectory().map(s=>s.state));
 const stateList=homeStateDirectory(stateNames).map(s=>({...s,cheapGuide:cheapStateSet.has(s.abbr),href:cheapStateSet.has(s.abbr)?`/cheap-internet/${s.abbr.toLowerCase()}/`:s.path+'/'}));
@@ -60,7 +57,7 @@ const schemas = [
           Cheapest <span class="gradient-text">Internet Plans</span>
         </h1>
         <p class="hero-subtitle" style="max-width: 680px; margin-inline: auto;">
-          Compare {cheapPlans.length} published partner plans under $50/mo. Check your ZIP for plans, prices and offer eligibility.
+          Compare {cheapPlans.length} published partner plans at $50/mo or less. Check your ZIP for plans, prices and offer eligibility.
         </p>
         <div class="conversion-zip"><SearchBar size="large" placeholder="Enter ZIP code"/></div>
         <div class="flex justify-center gap-md mt-xl flex-wrap rebuild-secondary-action">
@@ -74,7 +71,7 @@ const schemas = [
       <div id="budget-plans" class="card reveal rebuild-budget-table" style="margin-bottom: var(--space-3xl); overflow: hidden;">
         <div style="padding: var(--space-xl) var(--space-xl) var(--space-md);">
           <h2>Cheapest Internet Plans Ranked by Price</h2>
-          <p class="text-secondary">All plans under $50/mo, sorted from cheapest to most expensive.</p>
+          <p class="text-secondary">Published plans at $50/mo or less, sorted by price. Offers and eligibility vary by address.</p>
         </div>
         <div style="overflow-x: auto;">
           <table class="comparison-table" style="width:100%;">
@@ -102,7 +99,7 @@ const schemas = [
                   <td>{plan.name}</td>
                   <td style="font-weight:700;color:var(--brand-green);">{formatPrice(plan.promoPrice)}/mo</td>
                   <td>{formatSpeed(plan.speed)}</td>
-                  <td>{p.types.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(', ')}</td>
+                  <td>{plan.type ? plan.type : 'Check connection type'}</td>
                   <td>{plan.priceNote}</td>
                   <td>{plan.contract}</td>
                   <td>
@@ -120,12 +117,12 @@ const schemas = [
       <!-- Quick Stats -->
       <div class="grid grid-4 reveal budget-stat-strip" style="display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))!important; margin-bottom: var(--space-3xl);">
         <div class="card text-center" style="padding: var(--space-xl);">
-          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{formatPrice(cheapPlans[0]?.plan.promoPrice)}</div>
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{cheapPlans.length ? formatPrice(cheapPlans[0].plan.promoPrice) : 'Check plans'}</div>
           <div class="text-secondary" style="font-size: var(--text-sm);">Lowest Price</div>
         </div>
         <div class="card text-center" style="padding: var(--space-xl);">
-          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{cheapPlans.length}+</div>
-          <div class="text-secondary" style="font-size: var(--text-sm);">Plans Under $50</div>
+          <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">{cheapPlans.length}</div>
+          <div class="text-secondary" style="font-size: var(--text-sm);">Plans at $50 or Less</div>
         </div>
         <div class="card text-center" style="padding: var(--space-xl);">
           <div style="font-size: var(--text-3xl); font-weight: 800; color: var(--brand-green);">$0</div>
@@ -142,7 +139,7 @@ const schemas = [
         <h2 style="margin-bottom: var(--space-xl);">Best Cheap Internet Providers in {year}</h2>
         <div class="grid grid-2">
           {cheapProviders.slice(0, 12).map((p, i) => {
-            const cheapestPlan = p.plans.reduce((a, b) => a.promoPrice < b.promoPrice ? a : b);
+            const cheapestPlan = cheapestByProvider.get(p.slug);
             return (
               <div class="card" style={`padding: var(--space-xl); ${!p.isPartner ? 'opacity:0.85;' : ''}`}>
                 <div class="flex items-center gap-md" style="margin-bottom: var(--space-md);">
@@ -158,7 +155,7 @@ const schemas = [
                       {i + 1}. {p.name}
                       {p.isPartner && <span class="badge badge-green" style="margin-left:var(--space-xs);font-size:0.65rem;">RECOMMENDED</span>}
                     </h3>
-                    <span class="text-secondary" style="font-size:var(--text-sm);">Starting at {formatPrice(cheapestPlan.promoPrice)}/mo • Up to {formatSpeed(getMaxSpeed(p))}</span>
+                    <span class="text-secondary" style="font-size:var(--text-sm);">Listed at {formatPrice(cheapestPlan.promoPrice)}/mo • {formatSpeed(cheapestPlan.speed)}</span>
                   </div>
                 </div>
                 <p class="text-secondary" style="font-size:var(--text-sm);margin-bottom:var(--space-md);">{p.description}</p>
@@ -189,7 +186,7 @@ const schemas = [
           </div>
           <div>
             <h3 style="font-size: var(--text-base);">2. Consider 5G Home Internet</h3>
-            <p class="text-secondary" style="font-size:var(--text-sm);">T-Mobile and Verizon 5G plans start at $25-50/mo with no contracts — often cheaper than cable with comparable speeds.</p>
+            <p class="text-secondary" style="font-size:var(--text-sm);">Compare fixed wireless and wired offers at your address, including discounts and service terms.</p>
           </div>
           <div>
             <h3 style="font-size: var(--text-base);">3. Drop to a Lower Speed Tier</h3>
@@ -197,7 +194,7 @@ const schemas = [
           </div>
           <div>
             <h3 style="font-size: var(--text-base);">4. Use Your Own Equipment</h3>
-            <p class="text-secondary" style="font-size:var(--text-sm);">Renting a modem/router costs $10-15/mo. Buying your own pays for itself in 6-8 months and saves hundreds long-term.</p>
+            <p class="text-secondary" style="font-size:var(--text-sm);">Check whether equipment is included, whether your own equipment is supported, and any rental fees before comparing total costs.</p>
           </div>
           <div>
             <h3 style="font-size: var(--text-base);">5. Call the Retention Department</h3>
@@ -205,7 +202,7 @@ const schemas = [
           </div>
           <div>
             <h3 style="font-size: var(--text-base);">6. Check for Low-Income Programs</h3>
-            <p class="text-secondary" style="font-size:var(--text-sm);">Programs like Internet Essentials (Comcast), Access from AT&T, and FCC Lifeline offer $10-30/mo internet for qualifying households.</p>
+            <p class="text-secondary" style="font-size:var(--text-sm);">Check eligibility and current terms for Internet Essentials (Comcast), Access from AT&T and the FCC Lifeline program.</p>
           </div>
           <div>
             <h3 style="font-size: var(--text-base);">7. Skip the Bundle</h3>
