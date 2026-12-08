@@ -1,0 +1,25 @@
+name: Home Internet Match - complete source inventory for final plan
+on:
+  push:
+    branches: [him-final-source-audit-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Export exact tracked text source and inventories (no deployment)
+        run: |
+          mkdir -p evidence/source
+          git ls-tree -r HEAD > evidence/tree.txt
+          git rev-parse HEAD > evidence/commit.txt
+          git archive HEAD src/pages src/components src/layouts src/lib src/styles src/content scripts tests qa docs appscript netlify astro.config.mjs netlify.toml package.json public/robots.txt public/_headers public/site.webmanifest public/llms.txt .github/workflows | tar -x -C evidence/source
+          find evidence/source -type f | sort > evidence/files.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: him-full-source-review
+          path: evidence/
+          retention-days: 7
