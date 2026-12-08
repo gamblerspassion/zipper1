@@ -1,0 +1,11 @@
+# Independent launch preflight — December 8
+This separate branch is preparation only, based on the frozen integrated candidate fa8153dd103b02bdb3c007a946ee44ee7ed91515. No production-mode change, deploy, receiver, secrets or Netlify project creation. The read-only assessor checks owner-approved project identity, canonical domain, actual production context, exact accepted commit and independently approved receiver/privacy/consent/retention/synthetic receipt and publication readiness. Pass evidence must be independently verified; flags are not proof by themselves. It does not replace the existing fail-closed publication guard or enable orders.
+
+## Confirmed configuration constraints
+- Accessible Netlify inventory has no dedicated Home Internet Match project. No site ID is assumed.
+- Current default build uses noindex, disallows crawling and strips sitemap/redirects; private rehearsal separately proved 48,731 eligible sitemap URLs, no inherited 405 redirects.
+- Current publicationMode rejects all live flags. A separate approved production build path is still required; do not bypass the guard.
+- Netlify TOML build env values override matching UI build variables. Current false flags must be deliberately reconciled for an independent authorized production branch, not changed globally. Function runtime values must be scoped in Netlify settings, not committed or placed in client env.
+- Public privacy policy currently contains development-preview wording; final accurate policy, privacy contact, secure restricted storage/retention and consent approval must precede live activation. Do not infer or invent contact, identity requirements or security commitments.
+- Preserve original 20 checkout inputs and backend contract. No other website is a release target. No legacy catchall redirect.
+- After acceptance, record exact commit and dedicated project ID, verify authorized synthetic downstream receiver with non-sensitive data, complete production output and actual private rendered validation, obtain explicit release permission, then perform one production deployment. Verify live robots, sitemap, real canonical/HTTP behavior, form receipt, domain and crawler access, then submit independent search properties.

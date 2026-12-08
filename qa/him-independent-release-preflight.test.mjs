@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {assessIndependentRelease} from '../src/lib/him-independent-release-preflight.mjs';
+const id='11111111-1111-4111-8111-111111111111',sha='a'.repeat(40);
+const env={NETLIFY:'true',CONTEXT:'production',SITE_ID:id,URL:'https://homeinternetmatch.com',COMMIT_REF:sha,I4A_RELEASE_AUTHORIZED:'false'};
+const evidence={acceptedCommit:sha,integratedAcceptance:true,publicationPathValidated:true,ownerReleaseAuthorized:true,privacyContactVerified:true,receiverConfigured:true,receiverAccessReviewed:true,identityRequirementsApproved:true,retentionApproved:true,privacyConsentApproved:true,syntheticDownstreamReceiptVerified:true,senderRecipientApproved:true,productionConfigVerified:true};
+const good={env,evidence,approvedSiteId:id,privacyContact:'privacy@example.test'};
+test('empty config blocks release without emitting values',()=>{const r=assessIndependentRelease();assert.equal(r.ready,false);assert(r.blocked.includes('independent-site'));assert(r.blocked.includes('restricted-receiver'));});
+test('synthetic full approval can satisfy read-only preflight',()=>assert.equal(assessIndependentRelease(good).ready,true));
+for(const [key,value,block] of [['SITE_ID','22222222-2222-4222-8222-222222222222','independent-site'],['URL','https://internet-4-all.com','canonical-origin'],['CONTEXT','deploy-preview','production-context'],['COMMIT_REF','b'.repeat(40),'candidate-identity'],['I4A_RELEASE_AUTHORIZED','true','other-site-release-disabled']])test('reject '+key,()=>{const r=assessIndependentRelease({...good,env:{...env,[key]:value}});assert(!r.ready&&r.blocked.includes(block));});
+for(const key of Object.keys(evidence).filter(k=>k!=='acceptedCommit'))test('missing approval '+key,()=>{const r=assessIndependentRelease({...good,evidence:{...evidence,[key]:false}});assert.equal(r.ready,false);});
+test('missing privacy contact blocks release',()=>assert(!assessIndependentRelease({...good,privacyContact:''}).ready));
