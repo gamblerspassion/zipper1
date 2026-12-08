@@ -12,8 +12,9 @@ export function mapFinLead(payload,geo={}){
  return {...payload,message:[payload.message,context].filter(Boolean).join('\n'),source:'HomeInternetMatch',site_source:'HomeInternetMatch',consent:true,geoLocation:visitorCityRegion(geo),additional_services:'',...(contact?{dob:undefined,ssn:undefined}:{identity_entry_complete:payload.identity_verification_required==='true'&&payload.identity_verification_status==='provided'&&/^\d{9}$/.test(payload.ssn||'')})};
 }
 export async function sendToFinSheet(lead,{fetcher=globalThis.fetch}={}){
- // The unchanged standalone receiver requires address and ZIP for both types.
- if(!lead.address||!/^\d{5}$/.test(lead.zip||'')||!lead.order_ref)return {status:'not_sent'};
+ // Address and ZIP belong to service orders, not general contact inquiries.
+ if(!lead.order_ref)return {status:'not_sent'};
+ if(lead.form_type==='signup'&&(!lead.address||!/^\d{5}$/.test(lead.zip||'')))return {status:'not_sent'};
  const originalRef=lead.order_ref;
  const wireRef=originalRef.replace(/^IA-C-([A-F0-9]{32})$/,'IA-$1');
  if(!/^(?:IA-[A-F0-9]{32}|FIN-[A-F0-9]{8})$/.test(wireRef))return {status:'not_sent'};
