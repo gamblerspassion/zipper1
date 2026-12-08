@@ -53,7 +53,15 @@ import StickyCallBar from '@components/StickyCallBar.astro';
 #ps-results .zip-research-table a{color:#1246cf;text-decoration:underline}
 #ps-results .zip-research-visible ul{padding-left:1.25rem;line-height:1.6;color:#17283b}
 #ps-results .zip-geographic-visible ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}#ps-results .zip-geographic-visible li{border:1px solid #d9e0ea;border-radius:6px;padding:6px 10px;overflow-wrap:anywhere}
-@media(max-width:480px){#ps-results .zip-research-visible,#ps-results .zip-geographic-visible{padding:12px}#ps-results .zip-research-table th,#ps-results .zip-research-table td{padding:8px;font-size:.8rem}}
+@media(max-width:600px){
+ #ps-results .zip-research-visible,#ps-results .zip-geographic-visible{padding:12px}
+ /* Keep full evidence readable; scroll only this secondary table, never the page. */
+ body#i4a-marketplace #ps-results .zip-research-visible .zip-research-scroll{overflow-x:auto!important;max-width:100%!important;min-width:0!important}
+ body#i4a-marketplace #ps-results .zip-research-visible table.zip-research-table{display:table!important;width:100%!important;min-width:560px!important;table-layout:auto!important}
+ body#i4a-marketplace #ps-results .zip-research-visible .zip-research-table :is(th,td){padding:8px 12px!important;font-size:.8rem!important;overflow-wrap:normal!important;word-break:normal!important}
+ body#i4a-marketplace #ps-results .zip-research-visible .zip-research-table :is(th,td):first-child{min-width:148px}
+ body#i4a-marketplace #ps-results .zip-research-visible .zip-research-table :is(th,td):nth-child(n+3){white-space:nowrap}
+}
 </style>
 
 <style is:global>
