@@ -1,0 +1,24 @@
+name: Home Internet Match - archived keyword evidence
+on:
+  push:
+    branches: [home-internet-match-source-2026-12-08]
+    paths: [research/keywords/**,scripts/him-audit-archived-keywords.mjs,.github/workflows/him-archived-keyword-audit.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/him-audit-archived-keywords.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: him-archived-keyword-audit
+          path: evidence/keyword-audit/
+          retention-days: 14

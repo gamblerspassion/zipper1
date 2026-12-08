@@ -1,0 +1,187 @@
+{
+  "repository": "gamblerspassion/zipper1",
+  "branch": "internet4all-website",
+  "commit": "84c2a6da6110a2ef16335482216917f15701b0ff",
+  "files": [
+    {
+      "path": "AllconnectKeywords.txt",
+      "sha": "0549dedb6897e1bb424e4f850e73e2038eda4a31",
+      "size": 56878
+    },
+    {
+      "path": "AltafiberKeywords.txt",
+      "sha": "5bcf7fc19191a6dd4b2ff9a1dc8747b6c7f0f069",
+      "size": 55123
+    },
+    {
+      "path": "At&tAirKeywords.txt",
+      "sha": "ba8df7aac6f5d18acf4fbb5596733b436f71e679",
+      "size": 43393
+    },
+    {
+      "path": "At&tFiberKeywords.txt",
+      "sha": "57d6b5bccbaee3749fb7a78e0a4d2b37000f0ef4",
+      "size": 36855
+    },
+    {
+      "path": "BasicInternerKeywords.txt",
+      "sha": "8ee37c54297c3847fcd7320d5492322403dc8dea",
+      "size": 37847
+    },
+    {
+      "path": "BrightspeedKeywords.txt",
+      "sha": "8f1cc1e7f8903aea92382df78bb3f964474bd506",
+      "size": 59350
+    },
+    {
+      "path": "BroadbandnowKeywords.txt",
+      "sha": "06c57f3aa35aa269ee975e85645437495efa3660",
+      "size": 36122
+    },
+    {
+      "path": "BroadbandsearchKeywords.txt",
+      "sha": "32e209cede8dc43cd743fbf27e9fcd39e96da4e7",
+      "size": 36066
+    },
+    {
+      "path": "CoverageMapKeywordPlan.md",
+      "sha": "3322983d6d8bf52096e9d6782a38f98f417d797d",
+      "size": 17684
+    },
+    {
+      "path": "CoxKeywords.txt",
+      "sha": "a703b4109eb8e614080249822be88b4cd704dc0c",
+      "size": 5874
+    },
+    {
+      "path": "EarthlinkKeywords.txt",
+      "sha": "5e4c6c5890009df606594db4dbff89eb639b1f7b",
+      "size": 32191
+    },
+    {
+      "path": "EasyconnectKeywords.txt",
+      "sha": "b35f3dcee3b6f228fab729ac27b780e5a55c1607",
+      "size": 23159
+    },
+    {
+      "path": "FidiumKeywords.txt",
+      "sha": "587861d148f3a2d368002bb0cd9e9c41f4ce6f9f",
+      "size": 5394
+    },
+    {
+      "path": "FrontierKeywords.txt",
+      "sha": "f3159f34deda21527254c92aa3dca9d97b4fa62e",
+      "size": 30138
+    },
+    {
+      "path": "GeoLinksKeywords.txt",
+      "sha": "e60fb5f87d8a883c70c5b89f60e36402088db305",
+      "size": 5296
+    },
+    {
+      "path": "GoogleFiberKeywords.txt",
+      "sha": "87e1a53d06799ac356a754b79c8400e760cebd99",
+      "size": 6032
+    },
+    {
+      "path": "HughesNetKeywords.txt",
+      "sha": "5887ed5cb725f5af73500fb2beaaf92081231bb3",
+      "size": 5373
+    },
+    {
+      "path": "Internet4ALLKeywords.txt",
+      "sha": "80dd486092552e0626613c2dad96e49642d671fb",
+      "size": 46519
+    },
+    {
+      "path": "InternetSpeedTestKeywords.txt",
+      "sha": "2364a3805d12e5d0eabe91c4c7774add1d04bf4b",
+      "size": 29620
+    },
+    {
+      "path": "KeywordPlan_NonProvider_NonLocation.md",
+      "sha": "19b5bc04659c7de9e0fec9a8ee9b05f4d02c5502",
+      "size": 27465
+    },
+    {
+      "path": "KineticKeywords.txt",
+      "sha": "8feaf56f05f75efd9a24acfb7a58ea7e023de0b7",
+      "size": 54834
+    },
+    {
+      "path": "MasterKeywordPlan_March2026.md",
+      "sha": "4022d4f647809c4bc5f7d2773f7c6dbfc9d4ea9f",
+      "size": 41231
+    },
+    {
+      "path": "MediacomKeywords.txt",
+      "sha": "3a089a1e48f347e650b535d152ddc7902494fa1d",
+      "size": 5491
+    },
+    {
+      "path": "OptimumKeywords.txt",
+      "sha": "5fc3f92e9fdeb7b8c2bc1b06b4f01051770f91c7",
+      "size": 31970
+    },
+    {
+      "path": "SmartmoveKeywords.txt",
+      "sha": "d3cfd54bf1b0c7c81cc302895d36974789969234",
+      "size": 48273
+    },
+    {
+      "path": "SpectrumKeywords.txt",
+      "sha": "90dfcbe75c38f05fdb5b1d06b4c251c1cc88b1f0",
+      "size": 57788
+    },
+    {
+      "path": "SpeedTestKeywords.txt",
+      "sha": "8eb67428a0620eee379099cfba3197d49f906479",
+      "size": 41781
+    },
+    {
+      "path": "StarlinkKeywords.txt",
+      "sha": "a8ed1600106c2a7eda07961aa0d3c645d17832e0",
+      "size": 5872
+    },
+    {
+      "path": "T-FiberKeywords.txt",
+      "sha": "4c7ee759771cce39e0da27e6bf65402464f8b1b3",
+      "size": 46744
+    },
+    {
+      "path": "TMobile5GKeywords.txt",
+      "sha": "b2dad6da4898d260bb8b612b5b03a796c5d8ab6f",
+      "size": 6116
+    },
+    {
+      "path": "USCellularKeywords.txt",
+      "sha": "179ea6434869baeb2ddb69353b689d5c9d277346",
+      "size": 5390
+    },
+    {
+      "path": "Verizon5GKeywords.txt",
+      "sha": "f7ce5f3424a839a706bc576a323c71f583d94c0c",
+      "size": 15666
+    },
+    {
+      "path": "ViasatKeywords.txt",
+      "sha": "0212e6449f8d9e1051362e9b4011f2fb513fc829",
+      "size": 5300
+    },
+    {
+      "path": "WowKeywords.txt",
+      "sha": "885ed195172fa3724b2f3716dd18b17b116d9237",
+      "size": 5375
+    },
+    {
+      "path": "XfinityKeywords.txt",
+      "sha": "40809ca2abb8f36ec1b55487c670046da77b190f",
+      "size": 7154
+    },
+    {
+      "path": "ZiplyKeywords.txt",
+      "sha": "6dd7fe3e374d53a2361a6fb069e98294e416e1e9",
+      "size": 5489
+    }
+  ]
+}

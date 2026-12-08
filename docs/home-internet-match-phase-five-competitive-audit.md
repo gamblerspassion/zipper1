@@ -1,0 +1,38 @@
+# Phase Five: geographic commercial intent and competitor audit
+Date: 2026-12-08. This is evidence and a scoped work order, not final phase signoff or new-page authorization.
+
+## Sources and limitations
+Original branch 84c2a6da6110a2ef16335482216917f15701b0ff; archived exact original Git blobs under research/keywords/legacy (not public or runtime). 33 TSV files plus three historical plans. Google Ads-style header: Avg. monthly searches, Competition, Competition (indexed value), Top of page bid. These are historic rounded estimates, not current Ahrefs KD, traffic, organic positions, or evidence the named competitors ranked for every term. March master plan mislabels some advertiser competition as KD; do not reuse its rankings or unsupported growth claims. Preserve conflicting records rather than pick the largest. Initial actual eleven-file review: 8,296 rows, 6,722 distinct exact normalized phrases, 16 phrases with multiple volumes; 1,003 broad local candidates by heuristic, 220 explicit sampled place/ZIP candidates. No extrapolation to remaining files until script runs. No HighSpeedInternet or InternetAdvisor-specific export identified on this branch. BroadbandSearch export exists; InternetAdvisor homepage redirected to BroadbandSearch on live check. No live Ahrefs account, competitor organic traffic or true KD verified.
+
+## Observed competitor pages
+- BroadbandNow: https://broadbandnow.com/Ohio/Cincinnati and https://broadbandnow.com/Ohio/Columbus — address search, provider cards with footprint, pricing ranges and maximum speeds, cheapest/fastest plan sections, editorial methodology and coverage tools. City sections target multiple intents on a single URL. Price/speed pair needs explicit context; headline recommendation and editorial pick differ in some captures. Do not copy their claims or values.
+- Allconnect: https://www.allconnect.com/local/oh/cincinnati and https://www.allconnect.com/local/oh/columbus — address entry, filtering, provider cards, details, pricing/conditions, snapshot and coverage. https://www.allconnect.com/local/oh/cincinnati/cheap-internet and /fast-internet demonstrate dedicated price/speed intent architecture. Cheap page substantially overlaps general city page in provider content; not evidence of distinct organic demand. Test SERP overlap before new routes.
+- HighSpeedInternet: https://www.highspeedinternet.com/oh/cincinnati and /oh/columbus — providers, speed and user ratings, survey-driven guidance, city/neighborhood descriptions and purchase links. Cincinnati capture includes legacy Cincinnati Bell wording and older 1 Gbps editorial maxima, illustrating consistency/freshness opportunity. Columbus full page fetch blocked; search result only. Never fabricate ratings or measured speeds.
+- InternetAdvisor: https://www.internetadvisor.com/ redirected to https://www.broadbandsearch.net/. Current competitor homepage highlights ZIP shopping, technology/contract navigation, provider labels and cost transparency; https://www.broadbandsearch.net/service/ohio/columbus city page accessible; Cincinnati https://www.broadbandsearch.net/service/ohio/cincinnati search result found but direct fetch blocked. Do not treat historical cached page as live verification. 
+- ZIP 45202 search returned newer specialist directories including https://ispbenchmark.com/zip/45202 displaying footprint, promo and modeled cost; useful additional benchmark, not independently verified plan data.
+These are public page observations in two sample markets; not a comprehensive national ranking audit, not current conversion metrics, no verified organic rank, no claiming competitors lack uninspected functionality.
+
+## Actual current code inventory
+src/pages/internet-providers/[city].astro already has local provider cards, exact ZIP selector, supplemental options, additional network cards, comparison awards, price/speed rankings, plan tables, FAQs, associated neighborhood/provider/city links. GeographicMarketComparison.astro and GeographicMarketGuide.astro expose local prices, speed, connection types, terms, ZIP tables, buying guidance; GeographicIntelligence.astro adds scope-qualified source reports, FinGeographicMatchup, FinLocalContext, FinLocalResearch. LocalBroadbandSnapshot.astro and template-shopping.mjs already compute ZIP report counts, lowest listed wired offer and highest listed download tier separately. NearbyShoppingAreas.astro uses real bordering ZIP adjacency, not arbitrary city names. Metadata module i4a-metadata.mjs already pairs numeric offer hooks with a single offer; don't rebuild this system. One city comparison table displays maximum download and entry rate in separate columns: ensure explicit distinction or paired entry plan, never imply max speed at entry price.
+
+## Archived keyword examples (11-file observed subset)
+cheap internet plans 50,000 / ads index 20 (Allconnect);
+fiber internet plans 50,000 / 1 (Kinetic, Brightspeed, AT&T Fiber);
+internet providers by zip code 5,000 / 55–77 (BroadbandNow, BroadbandSearch, Kinetic, Brightspeed);
+internet availability by zip 500 / 60 (BroadbandNow);
+internet availability by address 50,000 / 76–89 (Allconnect, BroadbandNow, Kinetic, Brightspeed);
+internet providers Dallas 5,000 / 60–87 (Allconnect, Brightspeed);
+internet providers Houston 5,000 / 88 (Allconnect);
+frontier fiber internet plans 5,000 / 1 (Frontier);
+spectrum internet plans 500,000 / 13 (Basic);
+att fiber internet plans 500,000 / 2 (AT&T Fiber).
+These are historic source numbers, not forecasts, verified organic difficulty, or recommended bids; group variants, do not sum duplicated volumes.
+
+## Phase Five ownership / work orders (existing routes first)
+1. City: general, local plans, affordable/cheap, fiber, high speed and provider choice; use existing city page and meaningful sections until separate SERP intent is proven. Improve existing snapshot and comparison area with exact offer pair, entry plan, cheapest qualifying gigabit, under-$50 and fiber facts only where evidence supports them. Keep checkout and source scope intact. Do not count partners as all providers.
+2. State: state summary, ZIP/city coverage, statewide affordability; preserve state city directory and coverage counts, not household percentage. Current route-level metadata already uses commercial hooks.
+3. Neighborhood and ZIP: actual reported service and address handoff; preserve all existing source reports, no neighborhood-specific household percentage inferred from wider ZIP. No arbitrary new city/fiber/cheap ZIP duplicates.
+4. Provider-local: existing /provider/{slug}/{market} for brand + location/availability; local linked plan and provider route only when legitimate. Phase Six owns provider detail refinements. No competitor price copying.
+5. Links: improve discoverability of existing verified neighboring and provider links near relevant buying content; audit exact path+ZIP validity and no broken links; preserve directories.
+6. Search intent acceptance: for sampled partner-relevant markets, manually inspect organic SERP overlap for general/cheap/fiber/deals/provider terms. Need current KD/traffic/ranking exports or Search Console evidence for a priority claim. Page-level clicks matter alongside hidden query data. Test metadata variants with matched controls after launch, don't mass rewrite at this step.
+7. Before Phase Five signoff: actual rendered state/city/neighborhood/ZIP coverage, data-driven summaries, no duplicate claims, visual parity, exact pricing+checkout controls, mobile usability, canonical/index eligibility and no content removal. No site-wide publishing authorization here.
