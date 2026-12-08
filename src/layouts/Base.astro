@@ -1,5 +1,6 @@
 ---
 import {SITE_NAME} from '@lib/site-identity.mjs';
+import {formatSiteTitle} from '@lib/site-title.mjs';
 import '@styles/global.css';
 import '@styles/conversion-refinement.css';
 import '@styles/premium-shell.css';
@@ -45,7 +46,7 @@ const {title,description}=internet4AllMetadata(Astro.url.pathname,{title:origina
 const designPath = Astro.url.pathname.replace(/\/$/,'') || '/';
 const specializedDesign = /^\/(compare)(\/|$)/.test(designPath) ? 'compare' : /^\/deals(\/|$)/.test(designPath) ? 'deals' : /^\/coverage-map(\/|$)/.test(designPath) ? 'coverage' : /^\/speed-test(\/|$)/.test(designPath) ? 'speed' : /^\/bill-analyzer(\/|$)/.test(designPath) ? 'bill' : /^\/quiz(\/|$)/.test(designPath) ? 'quiz' : /^\/(blog|resources|methodology|internet-monopoly-report|internet-affordability-index|about|privacy|terms|contact|why-us)(\/|$)/.test(designPath) ? 'editorial' : /^\/(cheap-internet|affordable-internet|low-income-internet)(\/|$)/.test(designPath) ? 'budget' : /^\/(internet-types|internet-for|switch|best-internet|home-internet|business-internet|broadband-internet|fastest-internet|high-speed-internet|no-contract-internet|wireless-internet|bundles|cable-tv|internet-and-phone|movers|bill-shock|disconnected-internet)(\/|$)/.test(designPath) ? 'guide' : undefined;
 const siteName = SITE_NAME;
-const fullTitle = noSuffix || title === siteName ? title : `${title} | ${siteName}`;
+const fullTitle = formatSiteTitle(title, siteName, noSuffix);
 const canonicalUrl = canonicalFor(Astro.url.pathname);
 if(canonical && new URL(canonical,SITE).href!==canonicalUrl) throw Error('Conflicting canonical for '+Astro.url.pathname);
 const releaseAuthorized=process.env.I4A_RELEASE_AUTHORIZED==='true';
@@ -79,7 +80,7 @@ const schemas = schema
   <meta property="og:site_name" content={siteName} />
 
   <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content={fullTitle} />
   <meta name="twitter:description" content={description} />
 

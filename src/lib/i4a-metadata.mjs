@@ -97,7 +97,7 @@ function comparisonMeta(names,path){return meta(`${names.join(' vs. ')} — Who 
 const nationalOffers=offerRows(wired), low=nationalOffers[0], gig=nationalOffers.find(o=>o.technology==='fiber'&&o.downloadMbps===1000), max=Math.max(...nationalOffers.map(o=>o.downloadMbps||0));
 const noContract=offerRows(wired.filter(p=>/no annual contract/i.test(p.contract||'')))[0];
 Object.assign(staticPages,{
- '/': [`Internet Plans Near You — 1 Gig Fiber From ${dollars(gig.monthlyPrice)}`,`Stop overpaying for home internet. Compare plans from ${dollars(low.monthlyPrice)}, 1 Gig fiber from ${dollars(gig.monthlyPrice)} and speeds up to ${speed(max)}. Find your next plan.`],
+ '/': [`Internet Plans Near You — 1 Gig Fiber From ${dollars(gig.monthlyPrice)}`,`Compare plans from ${dollars(low.monthlyPrice)} and 1 Gig fiber from ${dollars(gig.monthlyPrice)} in qualifying markets. Check your ZIP and confirm service at your address.`],
  '/providers':['Internet Providers — More Speed for Your Money','Compare home internet providers, real monthly prices and speed tiers. Shop fiber, cable, 5G and satellite plans in one place.'],
  '/internet-providers':['Internet Providers Near You — Find Your City & ZIP','Find internet plans where you live. Compare providers, monthly prices and speeds by city, state or ZIP code.'],
  '/check-availability':['What Internet Can You Get? Check Your ZIP','Enter your ZIP to see reported local internet providers, plan prices and speeds. Find a better fit for your home and budget.'],
