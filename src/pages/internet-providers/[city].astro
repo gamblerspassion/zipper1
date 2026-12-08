@@ -3,6 +3,7 @@ import Base from '@layouts/Base.astro';
 import GeographicZipOffers from '@components/GeographicZipOffers.astro';
 import LocalShoppingHero from '@components/LocalShoppingHero.astro';
 import LocalBroadbandSnapshot from '@components/LocalBroadbandSnapshot.astro';
+import LocalBuyingHighlights from '@components/LocalBuyingHighlights.astro';
 import SupplementalShopping from '@components/SupplementalShopping.astro';
 import GeographicIntelligence from '@components/GeographicIntelligence.astro';
 import {getSupplementalMarket} from '@lib/supplemental-market.mjs';
@@ -113,6 +114,7 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
   <AdditionalProviderCards zips={market.zipCodes} location={cityData.name+", "+stateName} active={[...market.providers,...supplemental].map(p=>p.slug)}/>
   </GeographicZipOffers>
   <LocalBroadbandSnapshot path={path} providers={market.providers}/>
+  <LocalBuyingHighlights providers={market.providers} supplemental={supplemental} location={market.name}/>
   <nav class="local-guide-nav" aria-label="On this page"><a href="#best-for">Best For</a><a href="#compare">Compare</a><a href="#plans">Plans</a><a href="#about">About</a><a href="#faq">FAQ</a></nav>
 
   <!-- STATS BAR -->

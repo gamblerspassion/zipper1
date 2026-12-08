@@ -1,0 +1,59 @@
+name: Home Internet Match - Phase Five keyword ownership and buying highlights
+on:
+  push:
+    branches: [him-phase-five-intent-candidate-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run prebuild
+      - run: node scripts/him-audit-archived-keywords.mjs && node scripts/him-keyword-ownership.mjs
+      - run: node --test qa/him-local-buying-highlights.test.mjs
+      - run: npm run validate:commercial && npm run validate:geographic
+      - name: Customer regression and actual screenshots
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('astro.config.mjs');s=p.read_text();p.write_text(s.replace('defineConfig({','defineConfig({\n  devToolbar: { enabled: false },',1))
+          PY
+          ./node_modules/.bin/astro dev --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          node qa/him-combined-customer.mjs
+          node --input-type=module - <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();try{for(const width of [390,1440])for(const [name,path] of [['state','/internet-providers/ohio/'],['city','/internet-providers/cincinnati-oh/'],['neighborhood','/internet-providers/oh/avondale/'],['zip','/internet-providers/zip/01002/']]){
+            const page=await browser.newPage({viewport:{width,height:844}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4173'+path,{waitUntil:'domcontentloaded'});const h=page.locator('.him-buying-summary');await h.waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);assert.equal(await page.locator('#local-offer-entry').count(),1);await h.scrollIntoViewIfNeeded();await h.screenshot({path:'evidence/highlights-'+name+'-'+width+'.png'});assert.deepEqual(errors,[]);console.log(name,width,await h.innerText());await page.close();
+          }}finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-phase-five-intent-evidence
+          path: evidence/
+          retention-days: 14
