@@ -1,0 +1,97 @@
+name: Home Internet Match - Phase A acceptance
+on:
+  push:
+    branches: [him-master-implementation-2026-12-08]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Protected source baseline and focused unit checks
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import subprocess,json
+          from pathlib import Path
+          baseline='cfe42dd307792d60f2d56de711c671bf778505cb'
+          def original(p): return subprocess.check_output(['git','show',baseline+':'+p])
+          protected=['src/components/ProviderCard.astro','src/components/AdditionalProviderCards.astro','src/components/MarketProviderCard.astro','src/components/LocalShoppingHero.astro','src/components/Header.astro','src/components/ShoppingGeography.astro','src/layouts/Base.astro']
+          for p in protected:
+              assert Path(p).read_bytes()==original(p),p
+          p='src/pages/index.astro'
+          boundary=b'  <!-- How It Works -->'
+          assert Path(p).read_bytes().split(boundary,1)[0]==original(p).split(boundary,1)[0],'protected home front'
+          p='src/styles/him-approved-identity.css'
+          assert Path(p).read_bytes().startswith(original(p)),'protected stylesheet prefix'
+          Path('evidence/protected-source.json').write_text(json.dumps({'baseline':baseline,'identicalFiles':protected,'homeFrontIdentical':True,'originalCssIntact':True},indent=2))
+          PY
+          node --test qa/him-master-first-pass.test.mjs | tee evidence/first-pass.log
+      - run: npm ci --no-audit --no-fund
+      - name: National source and catalog regression
+        run: |
+          set -euo pipefail
+          npm run validate:commercial | tee evidence/commercial.log
+          npm run validate:geographic | tee evidence/geographic.log
+          node qa/him-checkout-catalog-parity.mjs | tee evidence/catalog-parity.log
+          node --test qa/him-metadata-quality.test.mjs qa/him-receiver-hardening.test.mjs qa/him-publication-draft.test.mjs netlify/tests/receipt-core.test.mjs | tee evidence/unit.log
+      - name: Build private static candidate
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v npm run build 2>&1 | tee evidence/build.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path('dist')
+          assert 'Disallow: /' in (root/'robots.txt').read_text()
+          assert 'X-Robots-Tag: noindex, nofollow' in (root/'_headers').read_text()
+          assert not list(root.glob('sitemap*.xml'))
+          pages=sum(1 for p in root.rglob('*.html'))
+          assert pages==56812,pages
+          Path('evidence/build-summary.json').write_text(json.dumps({'htmlPages':pages,'previewOnly':True}))
+          PY
+      - name: Actual compiled browser regression and contrast
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          ./node_modules/.bin/astro preview --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          status=0
+          node qa/him-approved-visual.mjs | tee evidence/visual.log || status=1
+          node qa/him-phase-a-contrast.mjs | tee evidence/contrast.log || status=1
+          node qa/him-combined-customer.mjs | tee evidence/browser.log || status=1
+          exit "$status"
+      - name: Check rendered internal paths
+        if: always()
+        run: |
+          if test -d dist; then python3 scripts/audit-rendered-links.py --out evidence/rendered-links.json; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-phase-a-acceptance-evidence
+          path: evidence/
+          retention-days: 14
