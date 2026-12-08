@@ -108,3 +108,13 @@ body#i4a-marketplace[data-him-home] .him-steps .step-number{background:#087d35!i
  body#i4a-marketplace[data-him-home] #compare-providers .him-home-provider-grid .provider-card .pc-col-metrics{padding:8px 10px!important}
  body#i4a-marketplace[data-him-home] main>:is(.him-steps,.him-situations,.him-buying,.him-benefits,.him-resources,.him-states,.him-faq,.home-network){padding:25px 0!important}
 }
+
+/* Keep geographic search areas light; apply the same palette to existing shopping components. */
+body#i4a-marketplace .local-shop-hero{background:#fff!important;border:1px solid #d0dce8!important;color:#0b2d6b!important;border-radius:13px!important}
+body#i4a-marketplace .local-shop-hero h1,body#i4a-marketplace .local-shop-hero h1 span{color:#0b2d6b!important;-webkit-text-fill-color:#0b2d6b!important}
+body#i4a-marketplace .local-shop-hero .local-shop-copy>p{color:#43536b!important}
+body#i4a-marketplace .local-shop-hero .search-bar .btn{background:#087d35!important;color:white!important;border-color:#087d35!important}
+body#i4a-marketplace .local-shop-hero .local-exact-shop{background:#087d35!important;color:white!important}
+body#i4a-marketplace .local-shop-hero .search-bar input{background:#fff!important;color:#0b2d6b!important}
+body#i4a-marketplace .local-shop-hero .search-bar input::placeholder{color:#52627a!important}
+body#i4a-marketplace :is(#static-providers,#provider-plans,#results-section,#ps-results.ps-marketplace:not(:empty),.supplemental-shopping){background:#0b2d6b!important}

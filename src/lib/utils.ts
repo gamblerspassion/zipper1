@@ -76,7 +76,7 @@ export function generateOrganizationSchema() {
     '@type': 'Organization',
     name: 'Home Internet Match',
     url: 'https://homeinternetmatch.com',
-    logo: 'https://homeinternetmatch.com/logo.svg',
+    logo: 'https://homeinternetmatch.com/him-logo.webp',
     description: 'Compare wired internet plans and service areas from participating providers.',
     contactPoint: {
       '@type': 'ContactPoint',
@@ -236,7 +236,7 @@ export function generateArticleSchema(opts: {
       url: 'https://homeinternetmatch.com',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://homeinternetmatch.com/logo.svg',
+        url: 'https://homeinternetmatch.com/him-logo.webp',
       },
     },
   };
