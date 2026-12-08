@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {transform} from '@astrojs/compiler';
+import {lowestAdvertisedPlan,isAdvertisedPrice} from '../src/lib/him-budget-plans.mjs';
+const pages=['movers','deals','affordable-internet','high-speed-internet'];
+test('changed Astro templates compile with no compiler errors',async()=>{
+ for(const page of pages){const filename='src/pages/'+page+'.astro';const source=readFileSync(filename,'utf8');const result=await transform(source,{filename});assert.deepEqual(result.diagnostics.filter(d=>d.severity===1),[],filename);}
+});
+test('entry offers match approved catalog facts and missing prices are not regular-rate substitutes',()=>{
+ const data=JSON.parse(readFileSync('src/data/providers.json','utf8'));
+ for(const provider of data.providers){const plan=lowestAdvertisedPlan(provider);assert(provider.plans.includes(plan),provider.slug);assert(isAdvertisedPrice(plan.promoPrice),provider.slug);assert.equal(plan.promoPrice,provider.startingPrice,provider.slug);}
+ assert.equal(lowestAdvertisedPlan({plans:[{promoPrice:null,price:20}]}),null);
+ const plans=data.providers.flatMap(p=>p.plans).filter(o=>isAdvertisedPrice(o.promoPrice)&&Number.isFinite(o.speed));
+ const tiers=[[100,299],[300,499],[500,1000],[1001,Infinity]].map(([lo,hi])=>{const offers=plans.filter(o=>o.speed>=lo&&o.speed<=hi);return {lo,hi,count:offers.length,min:offers.length?Math.min(...offers.map(o=>o.promoPrice)):null,max:offers.length?Math.max(...offers.map(o=>o.promoPrice)):null};});
+ assert.equal(tiers.reduce((a,t)=>a+t.count,0),plans.filter(o=>o.speed>=100).length);
+ console.log('CATALOG_SPEED_TIER_RANGES',JSON.stringify(tiers));
+});
+test('unsupported consumer claims and regular price fallbacks absent in changed buying pages',()=>{
+ const movers=readFileSync('src/pages/movers.astro','utf8'),deals=readFileSync('src/pages/deals.astro','utf8'),affordable=readFileSync('src/pages/affordable-internet.astro','utf8'),speed=readFileSync('src/pages/high-speed-internet.astro','utf8');
+ assert.doesNotMatch(movers,/Exclusive move-in prices|3-5 business days|every option at your new address|best\.promoPrice \|\| best\.price/);
+ assert.doesNotMatch(deals,/promoPrice \|\| .*\.price|off internet permanently|regardless of your contract status|pays for itself in 6 months/);
+ assert.doesNotMatch(affordable,/Ranked by value/);
+ assert.doesNotMatch(speed,/\$40–60\/mo|\$50–75\/mo|\$60–100\/mo|\$80–300\/mo/);
+ assert.match(movers,/data-signup-plan=\{best\?\.name\}/);
+ assert.match(affordable,/href="\/cheap-internet\/"/);
+});

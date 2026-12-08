@@ -1,0 +1,33 @@
+name: Home Internet Match - focused commercial source checks
+on:
+  push:
+    branches: [him-phase-c-commercial-candidate-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HIM_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Verify templates and protected source
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git diff --exit-code 9c7922120505595c7e0f8fb4fa33043854057f2e HEAD -- src/components/ProviderCard.astro src/components/MarketProviderCard.astro src/components/AdditionalProviderCards.astro src/pages/index.astro src/layouts/Base.astro src/data src/components/SignUpForm.astro
+          node --test qa/him-commercial-guidance.test.mjs | tee evidence/commercial-source.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: commercial-source-evidence
+          path: evidence/
