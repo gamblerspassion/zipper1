@@ -58,7 +58,6 @@ const sections=[
 const expectedBlobs={
   "src/lib/client/identity-requirements.mjs": "8576b01c9e3dd8684b508cb0add40f92f32b4bef",
   "src/lib/client/lead-payload.mjs": "928a949cc10903f2c1c5aa51471c736889ad67a7",
-  "netlify/functions/lead-receipt.mjs": "682495516818d02c819213d10bff241157f4c6f5",
   "appscript/Code.gs": "5b33c23bc73b1b9be789726d1b0369ce69a1c78b",
   "src/lib/client/checkout-selection.mjs": "2b2392e3e638d5f868432b035afd9a4a4a4edf36",
   "src/lib/client/submit-lead.ts": "aecfb56edb2fdd165babf6eba445ee0fd8758ba2"

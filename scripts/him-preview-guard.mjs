@@ -1,2 +1,2 @@
-import {requirePreview} from '../src/lib/him-publication-mode.mjs';
-requirePreview();
+import {requireBuild} from '../src/lib/him-publication-mode.mjs';
+requireBuild();

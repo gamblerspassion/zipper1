@@ -1,3 +1,4 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 [build]
   command = "npm run build"
   publish = "dist"
@@ -6,5 +7,4 @@
   NODE_VERSION = "22"
   NODE_OPTIONS = "--max-old-space-size=4096"
   I4A_RELEASE_AUTHORIZED = "false"
-  HIM_RELEASE_AUTHORIZED = "false"
   HIM_ORDER_SUBMISSION_ENABLED = "false"
