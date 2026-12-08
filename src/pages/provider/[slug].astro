@@ -429,8 +429,8 @@ const schemas=[generateBreadcrumbSchema([{name:'Home',url:'https://homeinternetm
               <div class="plan-rate-block">{plan.pricePrefix && (
                 <div style="font-size: var(--text-xs); color: var(--text-tertiary); margin-top: var(--space-sm);">{plan.pricePrefix}</div>
               )}
-              <div class="plan-price">
-                {formatPrice(plan.promoPrice)} {isAdvertisedPrice(plan.promoPrice)&&<span>/mo</span>}
+              <div class:list={['plan-price',{'him-monthly-price':isAdvertisedPrice(plan.promoPrice)}]}>
+                {formatPrice(plan.promoPrice)}{isAdvertisedPrice(plan.promoPrice)&&<span>/mo</span>}
               </div>
               {plan.price!=null && plan.promoPrice!=null && plan.promoPrice < plan.price && (
                 <div class="plan-original-price">Reg. {formatPrice(plan.price)}/mo</div>

@@ -211,3 +211,20 @@ body#i4a-marketplace .provider-editorial-page .premium-provider-profile .provide
    min-width:0!important;white-space:normal!important;min-height:44px!important
  }
 }
+
+/* Keep the rate and its unit on one line in the existing national provider plan cards.
+   The 62:38 narrow-mobile grid is unchanged. Only numeric monthly rates are targeted. */
+body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .him-monthly-price{
+  display:flex!important;justify-content:flex-end;align-items:baseline;gap:3px;
+  white-space:nowrap!important;letter-spacing:-.045em!important;
+  font-size:clamp(25px,3vw,40px)!important;line-height:1.1!important
+}
+body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .him-monthly-price>span{
+  flex:none;white-space:nowrap!important;letter-spacing:0!important;font-size:11px!important
+}
+@media(max-width:480px){
+ body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .him-monthly-price{
+  font-size:clamp(18px,5.6vw,27px)!important;gap:2px
+ }
+ body#i4a-marketplace .provider-editorial-page #provider-plans .brand-plan-card .him-monthly-price>span{font-size:10px!important}
+}
