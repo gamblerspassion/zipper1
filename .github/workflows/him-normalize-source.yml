@@ -1,0 +1,185 @@
+name: Home Internet Match - normalize development source
+on:
+  push:
+    branches: [home-internet-match-redevelopment-2026-12-07]
+    paths: [.github/workflows/him-normalize-source.yml]
+permissions:
+  contents: write
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      CONTEXT: branch-deploy
+      I4A_RELEASE_AUTHORIZED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct from durable source and compare verified baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:'.release-transfer/build.sh')" = 640d986976502cd91a91a451bf394be80f861421
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('.release-transfer/build.sh').read_text()
+          marker='\nnpm run build --ignore-scripts\n'
+          assert s.count(marker)==1
+          Path('.release-transfer/him-materialize.sh').write_text(s.split(marker)[0]+'\n')
+          PY
+          bash .release-transfer/him-materialize.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          root=Path('release')
+          excluded={'node_modules','dist','.git','.astro','.netlify','.venv'}
+          files={p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file() and not p.is_symlink() and not any(x in excluded or x.startswith('.env') for x in p.relative_to(root).parts)}
+          def digest(rows):return hashlib.sha256(''.join(f'{h}  {n}\n' for n,h in sorted(rows.items())).encode()).hexdigest()
+          assert len(files)==4898,len(files)
+          assert digest(files)=='e0bb53dc7a283d871a83c33888b442977f872a9be7ea700454a32186a4fbb1a1','Recovered source differs from independently verified baseline'
+          generated={n:h for n,h in files.items() if n.startswith(('public/data/markets/','public/maps/markets/'))}
+          assert len(generated)==3617
+          assert digest(generated)=='f1c879121fe555f348c679d2a06a9712dcc3a54ccb7963a638b9d374d85d1357'
+          print('Verified all 4898 original effective files and 3617 reproducible generated files')
+          PY
+      - name: Create ordinary application tree in isolated worktree
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/him-source"
+          # Refuse to replace an existing branch or alter either production branch.
+          if git ls-remote --exit-code --heads origin refs/heads/home-internet-match-source-2026-12-08 >/dev/null; then
+            echo 'Target already exists; refusing to overwrite'; exit 1
+          fi
+          git worktree add -b home-internet-match-source-2026-12-08 "$target" HEAD
+          (cd "$target" && git rm -rf . >/dev/null)
+          rsync -a --exclude=node_modules --exclude=dist --exclude=.astro --exclude=.netlify --exclude='.env*' --exclude=/public/data/markets/ --exclude=/public/maps/markets/ --exclude=/RELEASE_MANIFEST.json --exclude=/RELEASE.md release/ "$target/"
+          cp -a netlify docs qa "$target/"
+          # Only remove the old-domain diagnostic edge function from the new site.
+          rm "$target/netlify/edge-functions/i4a-explicit-crawler-block.js"
+          python3 - "$target" <<'PY'
+          from pathlib import Path
+          import json,re,sys
+          root=Path(sys.argv[1])
+          def edit(name,fn):
+              p=root/name; before=p.read_text(); after=fn(before)
+              assert after!=before,name
+              p.write_text(after)
+          # Root-level hosting function follows the new normal source tree; never reuse the old receiver.
+          def receiver(s):
+              assert s.count('../../release/src/')==1
+              assert s.count("process.env.PUBLIC_LEAD_WEBHOOK_URL||''")==1
+              s=s.replace('../../release/src/','../../src/')
+              s=s.replace("process.env.PUBLIC_LEAD_WEBHOOK_URL||''","process.env.HIM_LEAD_WEBHOOK_URL||''")
+              return s.replace(" if(event.httpMethod!=='POST')"," if(process.env.HIM_ORDER_SUBMISSION_ENABLED!=='true')return respond(503,{status:'not_sent'});\n if(event.httpMethod!=='POST')",1)
+          edit('netlify/functions/lead-receipt.mjs',receiver)
+          # Do not expose or use the original spreadsheet/recipient in the expanded tree.
+          def script(s):
+              for name,prop in [('SHEET_ID','HIM_SHEET_ID'),('INTERNAL','HIM_INTERNAL_EMAIL')]:
+                  s,n=re.subn(r'^const '+name+r'=.*?;$',"const "+name+"=PropertiesService.getScriptProperties().getProperty('"+prop+"')||'';",s,flags=re.M)
+                  assert n==1,name
+              return s
+          edit('appscript/Code.gs',script)
+          # Remove only legacy GA transport. Retain existing event hooks for a future independent ID.
+          def layout(s):
+              start=s.index('  <!-- Google Analytics 4')
+              end=s.index('</script>',start)+len('</script>')
+              assert 'gtag/js?id=' in s[start:end]
+              return s[:start]+'  <!-- Analytics disabled until independent Home Internet Match configuration is approved. -->'+s[end:]
+          edit('src/layouts/Base.astro',layout)
+          p=root/'package.json'
+          d=json.loads(p.read_text());d['name']='home-internet-match';d['description']='Home Internet Match development baseline'
+          d['scripts']['prebuild']='node scripts/him-preview-guard.mjs && node scripts/compile-static-lookup.mjs'
+          d['scripts']['postbuild']='node scripts/him-preview-output.mjs'
+          d['scripts']['validate:commercial']='node qa/him-commercial-baseline.mjs'
+          d['scripts']['validate:geographic']='node qa/him-geographic-baseline.mjs'
+          p.write_text(json.dumps(d,indent=2)+'\n')
+          p=root/'package-lock.json';d=json.loads(p.read_text());d['name']='home-internet-match';d['packages']['']['name']='home-internet-match';p.write_text(json.dumps(d,indent=2)+'\n')
+          (root/'scripts/him-preview-guard.mjs').write_text("if(process.env.I4A_RELEASE_AUTHORIZED==='true'||process.env.HIM_RELEASE_AUTHORIZED==='true'||process.env.HIM_ORDER_SUBMISSION_ENABLED==='true')throw Error('Phase Two preview only: live release and order submission are not authorized');\n")
+          (root/'scripts/him-preview-output.mjs').write_text("""import {readdirSync,readFileSync,writeFileSync,unlinkSync,existsSync} from 'node:fs';
+          for(const n of readdirSync('dist'))if(/^sitemap(?:[-_].*)?\\.xml$/.test(n)||n==='sitemap-debug.json'||n==='_redirects')unlinkSync('dist/'+n);
+          writeFileSync('dist/robots.txt','User-agent: *\\nDisallow: /\\n');
+          const p='dist/_headers',prior=existsSync(p)?readFileSync(p,'utf8'):'';
+          writeFileSync(p,prior+'\\n/*\\n  X-Robots-Tag: noindex, nofollow\\n');
+          console.log('Preview output protected; independent production publication not enabled.');
+          """)
+          (root/'netlify.toml').write_text("""[build]
+            command = "npm run build"
+            publish = "dist"
+            functions = "netlify/functions"
+          [build.environment]
+            NODE_VERSION = "22"
+            NODE_OPTIONS = "--max-old-space-size=4096"
+            I4A_RELEASE_AUTHORIZED = "false"
+            HIM_RELEASE_AUTHORIZED = "false"
+            HIM_ORDER_SUBMISSION_ENABLED = "false"
+          """)
+          (root/'README.md').write_text("""# Home Internet Match — isolated development source
+
+          Normal Astro source tree reconstructed from the verified Phase One baseline. This is NOT a production-ready domain or release. Original UI and commercial data are retained; branding and new publication policy follow separately.
+
+          Node 22: npm ci; npm run prebuild; npm run validate:commercial; npm run validate:geographic; npm run build.
+
+          Generated public/data/markets and public/maps/markets are gitignored and recreated by the compiler. The detailed research files are retained as source inputs. Preview output is noindex and has no legacy sitemap/redirect file. Legacy analytics and live order dispatch are disabled. Do not attach or publish this branch before new-site launch acceptance. No original website configuration should be reused.
+
+          Phase One evidence: docs/home-internet-match-phase-one.md.
+          """)
+          # Explicitly verify all retained inputs except the five intentional source edits
+          # and superseded release/hosting descriptors, against original source hashes.
+          original=Path('release')
+          changes={'appscript/Code.gs','src/layouts/Base.astro','package.json','package-lock.json','netlify.toml','RELEASE_MANIFEST.json','RELEASE.md'}
+          import hashlib
+          count=0
+          for p in original.rglob('*'):
+              r=p.relative_to(original)
+              if not p.is_file() or p.is_symlink() or any(x in {'node_modules','dist','.git','.astro','.netlify','.venv'} or x.startswith('.env') for x in r.parts):continue
+              n=r.as_posix()
+              if n in changes or n.startswith(('public/data/markets/','public/maps/markets/')):continue
+              assert (root/r).is_file() and hashlib.sha256((root/r).read_bytes()).digest()==hashlib.sha256(p.read_bytes()).digest(),n
+              count+=1
+          assert count==1274,count
+          print('Unchanged retained files verified:',count)
+          PY
+          # Avoid accidental legacy release or test payload transmission.
+          (cd "$target" && git add -A && git add -f tests/ && git status --short | tail -15)
+      - name: Regenerate from clean normal source and test commercial integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/him-source"
+          npm ci --no-audit --no-fund
+          npm run prebuild
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          files={p.as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for d in ['public/data/markets','public/maps/markets'] for p in Path(d).rglob('*') if p.is_file()}
+          assert len(files)==3617,len(files)
+          digest=hashlib.sha256(''.join(f'{h}  {n}\n' for n,h in sorted(files.items())).encode()).hexdigest()
+          assert digest=='f1c879121fe555f348c679d2a06a9712dcc3a54ccb7963a638b9d374d85d1357',digest
+          print('All regenerated data/map assets byte-identical.')
+          PY
+          npm run validate:commercial
+          npm run validate:geographic
+          node --test tests/phase5f-address-continuity.test.mjs tests/phase5f-shopping-continuity.test.mjs tests/starlink-direct-handoff.test.mjs netlify/tests/receipt-core.test.mjs
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {handler} from './netlify/functions/lead-receipt.mjs';
+          assert.equal((await handler({httpMethod:'POST'})).statusCode,503);
+          console.log('Unconfigured live receipt endpoint fails closed.');
+          JS
+          test -z "$(git diff --cached --name-only | grep -E '^public/(data/markets|maps/markets)/' || true)"
+      - name: Commit validated normal source only to new isolated branch
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/him-source"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Normalize verified Home Internet Match application source and isolate preview integrations'
+          git push origin HEAD:refs/heads/home-internet-match-source-2026-12-08
+          echo "NORMAL_SOURCE_COMMIT=$(git rev-parse HEAD)"
