@@ -151,7 +151,7 @@ jobs:
                       await page.locator('#su-submit-btn').click();
                       await page.locator('#su-success').waitFor({state:'visible'});
                       assert.equal(mockReceipts.length,previous+1,'exactly one simulated dispatch');
-                      assert.equal((await page.locator('#su-order-ref').innerText()).trim(),mockReceipts.at(-1).ref);
+                      assert.equal((await page.locator('#su-order-ref').innerText()).trim(),'Order #'+mockReceipts.at(-1).ref);
                       row.mockReceipt='matching acknowledgement and one synthetic request; no external transmission';
                       await page.locator('#su-done').click();
                     }else await page.locator('#su-close').click();
