@@ -1,0 +1,17 @@
+# Phase B first candidate — geographic comparison
+Parent 53fe10ce9128209e4f7c5dfe2d0f5b7f105104b7. Isolated branch; not a release and not a declaration of Phase A acceptance.
+
+| Existing presentation | Candidate destination | Preservation / proof |
+|---|---|---|
+| Best-for awards: fastest and lowest | Existing best-for anchor: concise exact-offer summary and comparison table | Exact plan, rate, speed, scope, terms, provider/plan CTA; highest fixed tier remains separately in table. |
+| Connection type badges | Existing connection badges | Same provider counts and links. |
+| Provider table: max speed adjacent to lowest price | Existing compare anchor | Entry and highest tiers each use original offer records; price and speed never spliced. Provider sequence untouched. |
+| Coverage/value table | Existing coverage/value table | All provider ZIP counts, fiber and cable counts, unit disclaimer untouched. |
+| Repeated fastest/cheapest lists | Existing comparison table | Every provider retains both values and its link; no duplicate ranking presentation. |
+| Household activity guidance | Existing guidance block | All four activities retained verbatim. |
+| Expandable all-plan tables | Existing plans anchor | All source plan rows and signup identifiers retained; exact speed formatting and scope added. |
+| New 1 Gig and fiber-specific highlights | Within existing buying summary | Previously tested pure selection logic; no new provider cards or unsupported mixed-technology claim. |
+| Below $50 count | Within existing summary | Strictly below $50; distinct offers, not coverage or household counts. |
+| Hero, provider cards, navigation, signup, research data | Not changed | Separate phase A candidate remains untouched. |
+
+Scope: shared primary geographic comparison component; city manual duplicate layout and supplemental/legacy families still require integration. Guide-wide comparisons are explicitly labeled and not presented as exact selected ZIP quotes. No evidence removed. National template source tests verify object membership and source headline parity; full compiled and browser acceptance still required.
