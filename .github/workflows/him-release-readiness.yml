@@ -1,0 +1,33 @@
+name: Home Internet Match - private launch readiness rehearsal
+on:
+  push:
+    branches: [him-release-readiness-2026-12-08]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Publication and synthetic receiver rehearsal
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node scripts/him-release-readiness.mjs | tee evidence/launch-source.log
+          node --test qa/him-publication-draft.test.mjs qa/him-receiver-hardening.test.mjs qa/him-receiver-rehearsal.test.mjs netlify/tests/receipt-core.test.mjs | tee evidence/receiver-source.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-release-readiness
+          path: evidence/
