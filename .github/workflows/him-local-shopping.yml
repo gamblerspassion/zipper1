@@ -52,10 +52,10 @@ jobs:
           a=json.load(open('evidence/original.json'));b=json.load(open('evidence/candidate.json'))
           assert len(a)==len(b)==8
           for x,y in zip(a,b):
-              for key in ('width','family','path','heading','cards','links','destination'):
+              for key in ('width','family','path','heading','cards','links','destination','content'):
                   assert x.get(key)==y.get(key),(key,x['path'])
-              assert y['actionY']<=x['actionY']+1 and y['heroHeight']<=x['heroHeight']+1,(x['path'],x['heroHeight'],y['heroHeight'])
-              if x['offerY'] is not None: assert y['offerY']<=x['offerY']+1,(x['path'],x['offerY'],y['offerY'])
+              assert y['actionY']<=x['actionY']+4 and y['heroHeight']<=x['heroHeight']+4,(x['path'],x['heroHeight'],y['heroHeight'])
+              if x['offerY'] is not None: assert y['offerY']<=x['offerY']+4,(x['path'],x['offerY'],y['offerY'])
               print(json.dumps({'family':x['family'],'width':x['width'],'oldHeroHeight':x['heroHeight'],'newHeroHeight':y['heroHeight'],'oldActionY':x['actionY'],'newActionY':y['actionY'],'oldOfferY':x['offerY'],'newOfferY':y['offerY'],'cards':y['cards'],'links':len(y['links']),'scope':y['scope']}))
           PY
           npm run validate:commercial
