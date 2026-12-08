@@ -1,0 +1,14 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';import fs from 'node:fs';
+const origin='http://127.0.0.1:4173',browser=await chromium.launch(),rows=[],label=process.argv[2];
+try{for(const width of [390,1440])for(const path of ['/zip-results/?zip=01002','/zip-results/?zip=45202','/zip-results/?zip=00000','/zip-results/','/internet-providers/cincinnati-oh/','/']){
+ const ctx=await browser.newContext({viewport:{width,height:844}});
+ await ctx.addInitScript(()=>{window.shifts=[];new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.shifts.push({value:e.value,sources:e.sources.map(s=>s.node?.id||s.node?.className?.toString()||s.node?.nodeName)})}).observe({type:'layout-shift',buffered:true});});
+ await ctx.route('**/*',async r=>{const u=r.request().url();if(!u.startsWith(origin+'/')||r.request().method()!=='GET')return r.abort();if(u.includes('/data/markets/zip-'))await new Promise(res=>setTimeout(res,1000));return r.continue()});
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+ if(path.includes('?zip=')){await page.waitForFunction(()=>document.querySelector('#ps-results')?.textContent&&!document.querySelector('#ps-results')?.textContent.includes('Finding internet options'));if(!path.includes('00000'))await page.waitForFunction(()=>document.querySelector('#ps-root')?.dataset.selectedZip);}
+ await page.waitForLoadState('networkidle');await page.waitForTimeout(400);
+ const v=await page.evaluate(()=>({shifts:window.shifts,scrollY,overflow:document.documentElement.scrollWidth-innerWidth,heading:document.querySelector('h1')?.textContent,bodyFont:getComputedStyle(document.body).fontFamily,orderControls:[...document.querySelectorAll('#ps-results [data-signup-provider],#ps-results [data-provider-handoff]')].map(e=>[e.dataset.signupProvider||e.dataset.providerHandoff,e.dataset.marketZip||'',e.dataset.signupPlan||'',e.getAttribute('href')]),links:[...document.querySelectorAll('#ps-results a[href]')].map(e=>e.getAttribute('href'))}));
+ const cls=v.shifts.reduce((n,x)=>n+x.value,0);assert.equal(v.overflow,0);assert.deepEqual(errors,[]);
+ if(label==='candidate'){assert(!v.bodyFont.includes('Inter'));if(path.includes('?zip='))assert(cls<=.12,'Layout shift '+cls+' '+path+' '+JSON.stringify(v.shifts));if(path==='/zip-results/')assert.equal(await page.locator('#ps-results').evaluate(e=>e.getBoundingClientRect().height),0);}
+ rows.push({width,path,cls,...v});await page.screenshot({path:'evidence/'+label+'-'+width+'-'+path.replace(/[^a-z0-9]/gi,'_')+'.png'});await ctx.close();
+}}finally{await browser.close();fs.writeFileSync('evidence/'+label+'.json',JSON.stringify(rows,null,2));}console.log(JSON.stringify(rows.map(({shifts,orderControls,links,...r})=>({...r,orderControls:orderControls.length,links:links.length}))));

@@ -5,6 +5,10 @@ import ProviderSearch from '@components/ProviderSearch.astro';
 import StickyCallBar from '@components/StickyCallBar.astro';
 ---
 <Base title="Compare internet plans by ZIP" description="Compare reported internet options, published plans and local network research for your selected ZIP. Confirm exact address availability separately." noindex>
+ <script is:inline>
+  // Reserve room for a query-driven result before the first paint, not after the fetch.
+  if (/^\d{5}$/.test(new URLSearchParams(location.search).get('zip') || '')) document.body.dataset.himZipEntry='true';
+ </script>
  <section class="section zip-plan-workspace"><div class="container">
   <Breadcrumb items={[{name:'Internet providers',url:'/internet-providers/'},{name:'ZIP shopping results'}]}/>
   <div class="zip-shop-heading"><h1 id="zip-shop-title">Internet plans in your area</h1><p id="zip-shop-description">Compare providers, speeds and monthly prices.</p></div>
@@ -50,4 +54,14 @@ import StickyCallBar from '@components/StickyCallBar.astro';
 #ps-results .zip-research-visible ul{padding-left:1.25rem;line-height:1.6;color:#17283b}
 #ps-results .zip-geographic-visible ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}#ps-results .zip-geographic-visible li{border:1px solid #d9e0ea;border-radius:6px;padding:6px 10px;overflow-wrap:anywhere}
 @media(max-width:480px){#ps-results .zip-research-visible,#ps-results .zip-geographic-visible{padding:12px}#ps-results .zip-research-table th,#ps-results .zip-research-table td{padding:8px;font-size:.8rem}}
+</style>
+
+<style is:global>
+/* Keep all initially visible controls stationary when asynchronous results arrive.
+   The reserve is limited to ZIP-entry pages; no-query shopping remains compact. */
+body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace #ps-results{min-height:max(260px,calc(100svh - 180px))}
+body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace .zip-shop-heading h1{min-height:2.4em}
+@media(min-width:800px){body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace .zip-shop-heading h1{min-height:1.25em}}
+body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace #ps-results[aria-busy="true"]{display:block;padding:16px 0}
+body#i4a-marketplace[data-him-zip-entry] .zip-plan-workspace #ps-results[aria-busy="true"] .him-results-loading{color:#43536b;background:#f3f6f9;border:1px solid #d0dce8;border-radius:10px;padding:16px;font-size:14px}
 </style>

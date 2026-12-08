@@ -100,8 +100,8 @@
     --gradient-text: #243c50;
 
     /* Typography */
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-    --font-display: 'DM Sans', 'Inter', system-ui, sans-serif;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     --text-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
     --text-sm: clamp(0.875rem, 0.85rem + 0.2vw, 1rem);
