@@ -63,7 +63,7 @@ const expectedBlobs={
   "src/lib/client/checkout-selection.mjs": "2b2392e3e638d5f868432b035afd9a4a4a4edf36",
   "src/lib/client/submit-lead.ts": "aecfb56edb2fdd165babf6eba445ee0fd8758ba2"
 };
-test('all twenty original checkout inputs retain identical markup and requirements',()=>{assert.deepEqual([...source.matchAll(/<(input|select|textarea)\\b[^>]*>/g)].map(m=>m[0].replace(/\\s+/g,' ')),expectedFields);});
+test('all twenty original checkout inputs retain identical markup and requirements',()=>{assert.deepEqual([...source.matchAll(/<(input|select|textarea)\b[^>]*>/g)].map(m=>m[0].replace(/\s+/g,' ')),expectedFields);});
 for(const {name,start,end,expected} of sections)test('original checkout '+name+' contract',()=>{const i=source.indexOf(start),j=source.indexOf(end,i+start.length);assert(i>=0&&j>i);assert.equal(source.slice(i,j).replace(/consent_version: 'service-request-2026-12-(?:03|08-compact)'/g,"consent_version: '<version>'"),expected);});
-for(const [path,sha] of Object.entries(expectedBlobs))test('original unchanged '+path,()=>{const b=readFileSync(new URL('../'+path,import.meta.url));assert.equal(createHash('sha1').update('blob '+b.length+'\\0').update(b).digest('hex'),sha);});
+for(const [path,sha] of Object.entries(expectedBlobs))test('original unchanged '+path,()=>{const b=readFileSync(new URL('../'+path,import.meta.url));assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),sha);});
 test('compact consent version and required checkbox remain in place',()=>{assert.match(source,/consent_version: 'service-request-2026-12-08-compact'/);assert.match(source,/<input type="checkbox" id="su-consent" name="consent" required/);assert.match(source,/<button type="submit"[^>]*id="su-submit-btn" disabled/);});
