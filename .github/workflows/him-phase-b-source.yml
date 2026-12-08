@@ -7,7 +7,7 @@ permissions:
 jobs:
   source:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       HIM_RELEASE_AUTHORIZED: 'false'
       HIM_ORDER_SUBMISSION_ENABLED: 'false'
@@ -24,6 +24,29 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           node --test qa/him-local-buying-highlights.test.mjs qa/him-geographic-comparison.test.mjs 2>&1 | tee evidence/geographic-source.log
+      - name: Compile and validate complete private candidate
+        run: |
+          set -euo pipefail
+          npm run build 2>&1 | tee evidence/build.log
+          python3 scripts/audit-rendered-links.py --out evidence/rendered-links.json
+          npm run validate:commercial | tee evidence/commercial.log
+          npm run validate:geographic | tee evidence/geographic.log
+          node qa/him-checkout-catalog-parity.mjs | tee evidence/checkout.log
+      - name: Browser regression and protected home
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          ./node_modules/.bin/astro preview --host 127.0.0.1 --port 4173 > evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat evidence/server.log; exit 1; fi
+            sleep 2
+          done
+          node qa/him-approved-visual.mjs | tee evidence/visual.log
+          node qa/him-combined-customer.mjs | tee evidence/browser.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {comparisonRows} from '../src/lib/him-geographic-comparison.mjs';
 import {listTemplatePaths,getTemplateMarket} from '../src/lib/template-market.mjs';
+import {listRecoveredCityPaths} from '../src/lib/recovered-city-shopping.mjs';
 import {localBuyingHighlights} from '../src/lib/local-buying-highlights.mjs';
 test('entry and highest tier retain separate prices, scopes, exact plan and order',()=>{
  const a={name:'Entry',monthlyPrice:30,downloadMbps:100,priceScope:'published-guide',priceNote:'A'};
@@ -18,7 +19,7 @@ test('every primary template market preserves provider order, headline facts and
  const counts={};
  for(const family of ['state','city','neighborhood','zip']){
   counts[family]=0;
-  for(const path of listTemplatePaths(family)){
+  for(const path of new Set([...listTemplatePaths(family),...(family==='city'?listRecoveredCityPaths():[])])){
    const m=getTemplateMarket(path);if(!m)continue;
    const rows=comparisonRows(m.providers);
    assert.deepEqual(rows.map(x=>x.provider),m.providers,path);
