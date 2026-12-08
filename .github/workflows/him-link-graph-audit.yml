@@ -1,0 +1,59 @@
+name: Home Internet Match - national rendered graph comparison
+on:
+  push:
+    branches: [him-link-graph-audit-2026-12-08]
+    paths: [.github/workflows/him-link-graph-audit.yml, scripts/audit-him-link-graph.py, qa/him-link-graph-test.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: approved-baseline
+            ref: cfe42dd307792d60f2d56de711c671bf778505cb
+          - label: phase-a-candidate
+            ref: e0233c131322a7d50106866f2f92145edd357089
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+      HIM_RELEASE_AUTHORIZED: 'false'
+      I4A_RELEASE_AUTHORIZED: 'false'
+      HIM_ORDER_SUBMISSION_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: audit
+          persist-credentials: false
+      - run: python3 audit/qa/him-link-graph-test.py
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile exact pinned source in preview mode
+        working-directory: site
+        run: |
+          set -euo pipefail
+          mkdir -p ../evidence
+          git rev-parse HEAD > ../evidence/source-sha.txt
+          npm ci --no-audit --no-fund
+          npm run build 2>&1 | tee ../evidence/build.log
+          node --input-type=module -e "import {listSeoDispositions} from './src/lib/seo-publication.mjs';import {writeFileSync} from 'node:fs';writeFileSync('../evidence/registry.json',JSON.stringify(listSeoDispositions().map(({path,family,decision})=>({path,family,decision}))))"
+          grep -q 'Disallow: /' dist/robots.txt
+      - name: Analyze rendered links, eligibility, fragments and depth
+        run: python3 audit/scripts/audit-him-link-graph.py --dist site/dist --registry evidence/registry.json --out evidence/graph
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: him-link-graph-${{ matrix.label }}
+          path: evidence/
+          retention-days: 14
